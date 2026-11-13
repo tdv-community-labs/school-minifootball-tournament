@@ -25,8 +25,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   
+  <meta name="color-scheme" content="light dark">
+
   <!-- FontAwesome for Football & System Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t0mVD1TL5x9fVw+Lq9L2gq8sQ/j0r9d9N1M3xQxT9m4T2f5h4m7u5w==" crossOrigin="anonymous" referrerPolicy="no-referrer">
   
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="styles.css">
@@ -58,9 +60,11 @@
     // 1. Instant theme hydration to prevent FOUC
     (function() {
       try {
+        const meta = document.querySelector('meta[name="color-scheme"]');
         const theme = localStorage.getItem('btl_theme') || localStorage.getItem('tdv_theme') || 'system';
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+        if (meta) meta.content = isDark ? 'dark' : 'light';
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.classList.remove('light');

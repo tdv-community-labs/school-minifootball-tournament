@@ -155,6 +155,8 @@ export default function App() {
   const applyTheme = (currentTheme) => {
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const shouldBeDark = currentTheme === 'dark' || (currentTheme === 'system' && prefersDark);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = shouldBeDark ? 'dark' : 'light';
     if (shouldBeDark) {
       document.documentElement.classList.add('dark');
       document.documentElement.classList.remove('light');
