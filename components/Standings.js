@@ -333,17 +333,17 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
   const selectedOutcome = selectedMatch ? getMatchWinner(selectedMatch) : null;
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // RENDER SINGLE BRACKET MATCH CARD
+  // RENDER SINGLE BRACKET MATCH CARD (UEFA Champions League × Sofascore)
   // ─────────────────────────────────────────────────────────────────────────────
-  const renderBracketMatchCard = (match, label, index) => {
+  const renderBracketMatchCard = (match, label, index, isGrandFinal = false) => {
     if (!match) {
       return html`
-        <div className="border-2 border-dashed border-zinc-200 dark:border-white/10 bg-zinc-50/40 dark:bg-[#080808] dark:backdrop-blur-xl/30 rounded-[20px] p-3 flex flex-col justify-center items-center h-[102px] w-60 text-center select-none tabular-nums">
-          <span className="text-[9px] text-zinc-400 dark:text-zinc-500 font-black uppercase tracking-wider">
+        <div className="border border-dashed border-zinc-300 dark:border-purple-400/25 bg-zinc-50/60 dark:bg-[#19173A]/50 rounded-2xl p-3 flex flex-col justify-center items-center h-[100px] w-[216px] sm:w-[232px] text-center select-none tabular-nums">
+          <span className="text-[9px] text-zinc-400 dark:text-purple-200/50 font-bold uppercase tracking-widest">
             ${label} #${index + 1}
           </span>
-          <span className="text-[11px] text-zinc-400 dark:text-zinc-500 font-bold mt-1 flex items-center gap-1 tabular-nums">
-            <i className="fas fa-hourglass-start text-[10px]"></i> Təyin edilməyib
+          <span className="text-[11px] text-zinc-400 dark:text-purple-200/40 font-semibold mt-1 flex items-center gap-1.5">
+            <i className="fas fa-clock text-[10px]"></i> ${lang === 'az' ? 'Təyin edilməyib' : 'TBD'}
           </span>
         </div>
       `;
@@ -355,133 +355,111 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
     const isTeamBWinner = outcome && outcome.winner === match.teamB;
     const isTeamALoser  = outcome && outcome.loser === match.teamA;
     const isTeamBLoser  = outcome && outcome.loser === match.teamB;
-    const isFinalStage  = normalizeStage(match.stage) === 'final';
+    const isFinalStage  = isGrandFinal || normalizeStage(match.stage) === 'final';
     const hasPenalties = match.penaltyScoreA !== null && match.penaltyScoreA !== undefined && match.penaltyScoreA !== '';
 
     return html`
       <div 
         onClick=${() => setSelectedMatch(match)}
-        className=${`group bg-white dark:bg-[#080808] dark:backdrop-blur-xl border rounded-[20px] p-2.5 shadow-xs hover:border-emerald-500/50 dark:hover:border-emerald-500/50 hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col justify-between w-60 min-h-[104px] relative select-none ${
-          isFinished ? 'border-zinc-200 dark:border-white/10' : 'border-zinc-200/80 dark:border-white/10/80'
+        className=${`group rounded-2xl overflow-hidden cursor-pointer flex flex-col w-[216px] sm:w-[232px] relative select-none transition-all duration-150 hover:-translate-y-0.5 ${
+          isFinalStage
+            ? 'bg-white dark:bg-[#211E4D] border border-amber-400/55 shadow-[0_8px_28px_rgba(251,191,36,0.16)] hover:border-amber-300'
+            : 'bg-white dark:bg-[#1E1B44] border border-zinc-200 dark:border-purple-400/25 hover:border-purple-400/60 shadow-sm'
         }`}
       >
-        <!-- Stage & Status Tag -->
-        <div className="flex items-center justify-between text-[9px] font-extrabold pb-1">
-          <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-0.5 rounded uppercase tracking-wider">
-            ${label} #${index + 1}
-          </span>
-          
+        <!-- Minimal Header Strip -->
+        <div className=${`flex items-center justify-between px-3 py-1.5 text-[9px] font-bold tracking-wider border-b ${
+          isFinalStage
+            ? 'bg-amber-500/10 border-amber-400/20 text-amber-700 dark:text-amber-300'
+            : 'bg-zinc-50 dark:bg-[#161336]/80 border-zinc-100 dark:border-white/[0.06] text-zinc-500 dark:text-purple-200/65'
+        }`}>
+          <span className="uppercase">${label}${isFinalStage ? '' : ` #${index + 1}`}</span>
           <div className="flex items-center gap-1.5">
-            ${match.videoUrl ? html`<span className="text-red-500 font-black text-[9px]"><i className="fab fa-youtube"></i></span>` : null}
-            ${match.date ? html`<span className="text-zinc-400 font-medium">${match.date}</span>` : null}
-            ${isFinished 
-              ? html`<span className="text-emerald-600 dark:text-emerald-400 font-black flex items-center"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span>Bitib</span>`
-              : html`<span className="text-zinc-400 dark:text-zinc-500">Gözlənilir</span>`
+            ${match.videoUrl ? html`<i className="fab fa-youtube text-rose-500 text-[10px]"></i>` : null}
+            ${match.date ? html`<span className="tabular-nums opacity-80">${match.date}</span>` : null}
+            ${isFinished
+              ? html`<span className="text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">${lang === 'az' ? 'Bitib' : 'FT'}</span>`
+              : html`<span className="opacity-65 uppercase">${lang === 'az' ? 'Tezliklə' : 'TBD'}</span>`
             }
           </div>
         </div>
 
-        <!-- Team A Row -->
-        <div className=${`flex items-center justify-between px-2.5 py-1.5 rounded-[8px] border transition-all ${
-          (isTeamAWinner || (isFinalStage && match.teamA === '?'))
-            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200 font-black shadow-2xs'
-            : isTeamALoser
-            ? 'bg-rose-500/10 border-rose-500/20 text-rose-900 dark:text-rose-200 font-semibold'
-            : isFinished
-            ? 'bg-zinc-50 dark:bg-white/5 dark:backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/40 text-zinc-600 dark:text-zinc-400 font-medium'
-            : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-white/20 font-bold text-zinc-900 dark:text-zinc-100'
-        }`}>
-          <div className="flex items-center space-x-2 truncate pr-1">
-            <span className=${`w-5 h-5 rounded-md text-[9px] font-black flex items-center justify-center shrink-0 shadow-2xs ${
-              (isTeamAWinner || (isFinalStage && match.teamA === '?'))
-                ? 'bg-emerald-600 text-white'
-                : isTeamALoser
-                ? 'bg-rose-600 text-white'
-                : 'bg-zinc-800 dark:bg-zinc-700 text-white'
-            }`}>
-              ${(match.teamA || '').substring(0, 3)}
-            </span>
-            <div className="flex items-center gap-1.5 truncate">
-              ${(isTeamAWinner || (isFinalStage && match.teamA === '?')) ? html`
-                <span className="bg-emerald-600 text-white font-black text-[9px] px-1.5 py-0.2 rounded shrink-0 shadow-2xs" title="Qalib (W)">W</span>
-              ` : null}
-              ${isTeamALoser ? html`
-                <span className="bg-rose-600 text-white font-black text-[9px] px-1.5 py-0.2 rounded shrink-0 shadow-2xs" title="Məğlub (L)">L</span>
-              ` : null}
-              <span className="text-xs truncate font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
-                ${match.teamA}
+        <!-- Team Rows -->
+        <div className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
+          <!-- Team A -->
+          <div className=${`flex items-center justify-between px-3 py-2 transition-colors ${
+            isTeamAWinner
+              ? (isFinalStage
+                  ? 'border-l-[3px] border-amber-400 bg-amber-400/[0.08]'
+                  : 'border-l-[3px] border-emerald-400 bg-emerald-500/[0.08]')
+              : 'border-l-[3px] border-transparent'
+          }`}>
+            <div className="flex items-center gap-2 min-w-0 pr-2">
+              <span className=${`w-1.5 h-1.5 rounded-full shrink-0 ${
+                isTeamAWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-purple-300/25'
+              }`}></span>
+              <span className=${`text-xs truncate tracking-tight ${
+                isTeamAWinner
+                  ? 'font-extrabold text-zinc-900 dark:text-white'
+                  : isTeamALoser
+                  ? 'font-medium text-zinc-400 dark:text-purple-200/45'
+                  : 'font-bold text-zinc-800 dark:text-zinc-200'
+              }`}>
+                ${match.teamA || '—'}
               </span>
             </div>
-            ${isTeamAWinner ? html`<i className="fas fa-check-circle text-emerald-600 dark:text-emerald-400 text-[10px] ml-0.5"></i>` : null}
-          </div>
-          
-          <div className="flex items-center space-x-1 shrink-0">
-            ${hasPenalties && html`
-              <span className="text-[9px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.2 rounded font-bold tabular-nums">
-                (${match.penaltyScoreA})
-              </span>
-            `}
-            <span className=${`text-xs min-w-[14px] text-right ${
-              (isTeamAWinner || (isFinalStage && match.teamA === '?'))
-                ? 'font-black text-emerald-600 dark:text-emerald-400'
-                : isTeamALoser
-                ? 'font-bold text-rose-600 dark:text-rose-400'
-                : 'font-black text-zinc-900 dark:text-white'
-            }`}>
-              ${match.scoreA ?? 0}
-            </span>
-          </div>
-        </div>
-
-        <!-- Team B Row -->
-        <div className=${`flex items-center justify-between px-2.5 py-1.5 rounded-[8px] border transition-all ${
-          (isTeamBWinner || (isFinalStage && match.teamB === '?'))
-            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200 font-black shadow-2xs'
-            : isTeamBLoser
-            ? 'bg-rose-500/10 border-rose-500/20 text-rose-900 dark:text-rose-200 font-semibold'
-            : isFinished
-            ? 'bg-zinc-50 dark:bg-white/5 dark:backdrop-blur-xl border-zinc-200/60 dark:border-zinc-700/40 text-zinc-600 dark:text-zinc-400 font-medium'
-            : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-white/20 font-bold text-zinc-900 dark:text-zinc-100'
-        }`}>
-          <div className="flex items-center space-x-2 truncate pr-1">
-            <span className=${`w-5 h-5 rounded-md text-[9px] font-black flex items-center justify-center shrink-0 shadow-2xs ${
-              (isTeamBWinner || (isFinalStage && match.teamB === '?'))
-                ? 'bg-emerald-600 text-white'
-                : isTeamBLoser
-                ? 'bg-rose-600 text-white'
-                : 'bg-zinc-800 dark:bg-zinc-700 text-white'
-            }`}>
-              ${(match.teamB || '').substring(0, 3)}
-            </span>
-            <div className="flex items-center gap-1.5 truncate">
-              ${(isTeamBWinner || (isFinalStage && match.teamB === '?')) ? html`
-                <span className="bg-emerald-600 text-white font-black text-[9px] px-1.5 py-0.2 rounded shrink-0 shadow-2xs" title="Qalib (W)">W</span>
-              ` : null}
-              ${isTeamBLoser ? html`
-                <span className="bg-rose-600 text-white font-black text-[9px] px-1.5 py-0.2 rounded shrink-0 shadow-2xs" title="Məğlub (L)">L</span>
-              ` : null}
-              <span className="text-xs truncate font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
-                ${match.teamB}
+            <div className="flex items-center gap-1 shrink-0 tabular-nums">
+              ${hasPenalties && html`
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300">(${match.penaltyScoreA})</span>
+              `}
+              <span className=${`text-sm min-w-[18px] text-right ${
+                isTeamAWinner
+                  ? (isFinalStage ? 'font-black text-amber-500 dark:text-amber-300' : 'font-black text-emerald-600 dark:text-emerald-400')
+                  : isTeamALoser
+                  ? 'font-semibold text-zinc-400 dark:text-purple-200/45'
+                  : 'font-bold text-zinc-700 dark:text-zinc-200'
+              }`}>
+                ${match.scoreA ?? 0}
               </span>
             </div>
-            ${isTeamBWinner ? html`<i className="fas fa-check-circle text-emerald-600 dark:text-emerald-400 text-[10px] ml-0.5"></i>` : null}
           </div>
 
-          <div className="flex items-center space-x-1 shrink-0">
-            ${hasPenalties && html`
-              <span className="text-[9px] text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-1 py-0.2 rounded font-bold tabular-nums">
-                (${match.penaltyScoreB})
+          <!-- Team B -->
+          <div className=${`flex items-center justify-between px-3 py-2 transition-colors ${
+            isTeamBWinner
+              ? (isFinalStage
+                  ? 'border-l-[3px] border-amber-400 bg-amber-400/[0.08]'
+                  : 'border-l-[3px] border-emerald-400 bg-emerald-500/[0.08]')
+              : 'border-l-[3px] border-transparent'
+          }`}>
+            <div className="flex items-center gap-2 min-w-0 pr-2">
+              <span className=${`w-1.5 h-1.5 rounded-full shrink-0 ${
+                isTeamBWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-purple-300/25'
+              }`}></span>
+              <span className=${`text-xs truncate tracking-tight ${
+                isTeamBWinner
+                  ? 'font-extrabold text-zinc-900 dark:text-white'
+                  : isTeamBLoser
+                  ? 'font-medium text-zinc-400 dark:text-purple-200/45'
+                  : 'font-bold text-zinc-800 dark:text-zinc-200'
+              }`}>
+                ${match.teamB || '—'}
               </span>
-            `}
-            <span className=${`text-xs min-w-[14px] text-right ${
-              (isTeamBWinner || (isFinalStage && match.teamB === '?'))
-                ? 'font-black text-emerald-600 dark:text-emerald-400'
-                : isTeamBLoser
-                ? 'font-bold text-rose-600 dark:text-rose-400'
-                : 'font-black text-zinc-900 dark:text-white'
-            }`}>
-              ${match.scoreB ?? 0}
-            </span>
+            </div>
+            <div className="flex items-center gap-1 shrink-0 tabular-nums">
+              ${hasPenalties && html`
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-300">(${match.penaltyScoreB})</span>
+              `}
+              <span className=${`text-sm min-w-[18px] text-right ${
+                isTeamBWinner
+                  ? (isFinalStage ? 'font-black text-amber-500 dark:text-amber-300' : 'font-black text-emerald-600 dark:text-emerald-400')
+                  : isTeamBLoser
+                  ? 'font-semibold text-zinc-400 dark:text-purple-200/45'
+                  : 'font-bold text-zinc-700 dark:text-zinc-200'
+              }`}>
+                ${match.scoreB ?? 0}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -489,7 +467,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
   };
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // RENDER MATCH PAIR (WITH TREE BRANCH CONNECTOR)
+  // RENDER MATCH PAIR (WITH VISIBLE TREE BRANCH CONNECTOR)
   // ─────────────────────────────────────────────────────────────────────────────
   const renderMatchPair = (pair, label, pairIndex, hasConnector = true) => {
     const [match1, match2] = pair;
@@ -501,8 +479,8 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
 
         <!-- Right Connector Line leading to next round -->
         ${hasConnector && html`
-          <div className="hidden lg:block bracket-connector-branch"></div>
-          <div className="hidden lg:block bracket-connector-stem"></div>
+          <div className="bracket-connector-branch"></div>
+          <div className="bracket-connector-stem"></div>
         `}
       </div>
     `;
@@ -770,7 +748,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           }
 
           <!-- Abbreviations Legend -->
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-[#080808] dark:backdrop-blur-xl/60 p-4 rounded-[20px] border border-zinc-200 dark:border-white/10">
+          <div className="broadcast-card grid grid-cols-2 md:grid-cols-6 gap-3 text-[11px] font-semibold text-zinc-500 dark:text-purple-200/70 p-4">
             <div><span className="text-zinc-900 dark:text-zinc-200 font-extrabold mr-1">O:</span> ${lang === 'az' ? 'Oyun Sayı' : 'Played'}</div>
             <div><span className="text-emerald-600 dark:text-emerald-400 font-extrabold mr-1">Q:</span> ${lang === 'az' ? 'Qələbə' : 'Won'}</div>
             <div><span className="text-zinc-700 dark:text-zinc-300 font-extrabold mr-1">H:</span> ${lang === 'az' ? 'Heç-heçə' : 'Drawn'}</div>
@@ -937,7 +915,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           </div>
 
           <!-- DREAM TEAM (RƏMZİ 5-LİK) EXPANDER -->
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-4 shadow-xs transition-colors duration-200">
+          <div className="broadcast-card p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className="w-7 h-7 bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-lg flex items-center justify-center font-black text-xs border border-amber-500/20">
@@ -992,20 +970,20 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           <!-- ════════════════════════════════════════════════════════════════════ -->
           ${playoffMatches.length === 0 && !showEmptyPreview 
             ? html`
-                <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-10 text-center shadow-xs space-y-4 transition-colors duration-200 tabular-nums">
-                  <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white rounded-[20px] flex items-center justify-center mx-auto text-2xl border border-zinc-200 dark:border-zinc-700">
+                <div className="broadcast-card p-8 sm:p-10 text-center space-y-4 tabular-nums">
+                  <div className="w-14 h-14 bg-purple-500/15 text-purple-600 dark:text-purple-300 rounded-2xl flex items-center justify-center mx-auto text-xl border border-purple-500/25">
                     <i className="fas fa-sitemap"></i>
                   </div>
                   <div className="max-w-md mx-auto">
-                    <h3 className="text-lg font-black text-zinc-900 dark:text-white">Bu qrupda pley-off oyunları hələ qeydə alınmayıb</h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                    <h3 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white">Bu qrupda pley-off oyunları hələ qeydə alınmayıb</h3>
+                    <p className="text-xs text-zinc-500 dark:text-purple-200/65 mt-1.5 leading-relaxed">
                       Qrup mərhələsi yekunlaşdıqdan sonra Admin panelindən daxil edilən pley-off qarşılaşmaları (16/1, 8/1, 4/1, Yarımfinal və Final) avtomatik olaraq bu ağac üzərində canlı görünəcəkdir.
                     </p>
                   </div>
                   <div>
                     <button
                       onClick=${() => setShowEmptyPreview(true)}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-5 py-2.5 rounded-[8px] transition inline-flex items-center gap-2 shadow-xs cursor-pointer tabular-nums"
+                      className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer pressable"
                     >
                       <i className="fas fa-eye"></i> Pley-off Torunun Boş Şablonuna Bax
                     </button>
@@ -1013,17 +991,17 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 </div>
               `
             : html`
-                <div className="bg-zinc-50/60 dark:bg-[#080808] dark:backdrop-blur-xl/40 border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xs overflow-x-auto no-scrollbar transition-colors duration-200">
+                <div className="broadcast-card relative p-4 sm:p-6 overflow-x-auto no-scrollbar">
                   
                   <!-- Tournament Track Switcher (For seasons with multiple playoff tournaments like 2017-2018) -->
                   ${activeYear === '2017-2018' && html`
-                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-[20px] border border-zinc-200 dark:border-white/10 shadow-2xs w-fit">
+                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-zinc-100 dark:bg-[#161336] rounded-xl border border-zinc-200 dark:border-purple-400/20 w-fit">
                       <button
                         onClick=${() => setTournamentTrack('main')}
-                        className=${`px-3.5 py-1.5 rounded-[8px] text-xs font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+                        className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'main'
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
                         <i className="fas fa-sitemap text-xs"></i>
@@ -1031,26 +1009,27 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                       </button>
                       <button
                         onClick=${() => setTournamentTrack('group_cup')}
-                        className=${`px-3.5 py-1.5 rounded-[8px] text-xs font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+                        className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'group_cup'
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
-                        <i className="fas fa-trophy text-xs text-amber-500"></i>
+                        <i className="fas fa-trophy text-xs text-amber-400"></i>
                         <span>11-ci Siniflər Kuboku (Qrup Pley-offu)</span>
                       </button>
                     </div>
                   `}
 
                   <!-- Instruction banner -->
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-200 dark:border-white/10 mb-6 text-xs text-zinc-500 dark:text-zinc-400 font-semibold">
-                    <span className="flex items-center gap-1.5 text-zinc-900 dark:text-white font-bold tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-200 dark:border-purple-400/15 mb-5 text-xs text-zinc-500 dark:text-purple-200/70 font-medium">
+                    <span className="flex items-center gap-2 text-zinc-800 dark:text-white font-semibold">
                       <i className="fas fa-info-circle text-emerald-500"></i>
-                      <span>İstənilən oyuna klikləyərək matç detallarına, video icmalına və Sofascore oyunçu reytinqlərinə baxa bilərsiniz.</span>
+                      <span>İstənilən oyuna klikləyərək matç detallarına və reytinqlərə baxa bilərsiniz.</span>
                     </span>
-                    <span className="text-[10px] text-zinc-700 dark:text-zinc-300 font-extrabold flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
-                      👈 Sağa/sola sürüşdürün 👉
+                    <span className="text-[10px] text-purple-700 dark:text-purple-200 font-bold flex items-center gap-1.5 bg-purple-500/10 border border-purple-500/25 px-2.5 py-1 rounded-full shrink-0">
+                      <i className="fas fa-arrows-alt-h text-[10px]"></i>
+                      <span>${lang === 'az' ? 'Sürüşdürün' : 'Scroll'}</span>
                     </span>
                   </div>
 
@@ -1133,14 +1112,14 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                       <!-- Grand Final Card -->
                       <div>
                         <div className="text-center mb-4 tabular-nums">
-                          <span className="text-[10px] font-black text-white bg-zinc-900 dark:bg-[#030303] border border-zinc-700 px-3.5 py-1 rounded-full uppercase tracking-widest shadow-sm flex items-center justify-center gap-1.5 mx-auto w-max">
+                          <span className="text-[10px] font-black text-amber-950 dark:text-amber-200 bg-amber-400/20 border border-amber-400/45 px-3.5 py-1 rounded-full uppercase tracking-widest shadow-sm flex items-center justify-center gap-1.5 mx-auto w-max">
                             <i className="fas fa-trophy text-amber-400"></i> BÖYÜK FİNAL
                           </span>
                           <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold block mt-1 tabular-nums">Çempionluq Matçı</span>
                         </div>
 
                         <div className="relative">
-                          ${renderBracketMatchCard(slotsFinal[0], 'Final', 0)}
+                          ${renderBracketMatchCard(slotsFinal[0], 'Final', 0, true)}
                         </div>
                       </div>
 

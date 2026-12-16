@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v20';
-import Standings from './components/Standings.js?v=20261216_v20';
-import Matches from './components/Matches.js?v=20261216_v20';
-import Players from './components/Players.js?v=20261216_v20';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch, IconBracket } from './components/icons.js?v=20261216_v20';
+import Dashboard from './components/Dashboard.js?v=20261216_v21';
+import Standings from './components/Standings.js?v=20261216_v21';
+import Matches from './components/Matches.js?v=20261216_v21';
+import Players from './components/Players.js?v=20261216_v21';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v21';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -338,7 +338,6 @@ export default function App() {
   const navItems = [
     { id: 'dashboard', label: t('navHome', lang), Icon: IconHome },
     { id: 'standings', label: t('navStandings', lang), Icon: IconTable },
-    { id: 'playoffs', label: lang === 'az' ? 'Pley-off' : 'Playoffs', Icon: IconBracket },
     { id: 'matches', label: t('navMatches', lang), Icon: IconBall },
     { id: 'players', label: t('navPlayers', lang), Icon: IconUsers }
   ];
