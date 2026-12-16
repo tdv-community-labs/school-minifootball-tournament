@@ -1051,9 +1051,9 @@ export default function App() {
         lang=${lang}
       />
 
-      <!-- Native Mobile 5-Tab Bottom Navigation Bar (360px+ Safe, >=48px touch targets) -->
+      <!-- Native Mobile 4-Tab Bottom Navigation Bar (360px+ Safe, >=50px touch targets) -->
       <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-1 pt-1 grid grid-cols-5 gap-0.5 shadow-lg"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-2 pt-1 grid grid-cols-4 gap-1 shadow-lg"
         style=${{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}
       >
         ${navItems.map(item => {

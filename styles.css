@@ -243,9 +243,9 @@ body {
   border-radius: inherit;
 }
 
-/* Ensure minimum touch targets for mobile */
+/* Ensure minimum touch targets ONLY on explicit tap-target elements (do NOT bloat inline pills/buttons) */
 @media (max-width: 768px) {
-  button, a.tap-target, .tap-target {
+  a.tap-target, .tap-target {
     min-height: 44px;
     min-width: 44px;
   }
