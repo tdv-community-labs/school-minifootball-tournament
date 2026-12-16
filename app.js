@@ -16,7 +16,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v11';
+import Dashboard from './components/Dashboard.js?v=20261216_v12';
 import Standings from './components/Standings.js?v=20261216_v7';
 import Matches from './components/Matches.js?v=20261216_v7';
 import Players from './components/Players.js?v=20261216_v7';
@@ -395,43 +395,39 @@ export default function App() {
 
   return html`
     <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#0C0E18] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
-      <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
-      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#0E1120]/90 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.09] no-print flex flex-col">
+      <!-- Top UEFA-Inspired Competition Navbar (TDVBTLFOOTBALL) -->
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#220C54]/95 via-[#140D36]/95 to-[#0B2228]/95 backdrop-blur-xl border-b border-purple-400/25 shadow-lg shadow-purple-950/30 no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
           <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
             
-            <!-- Left Logo Section: Authentic TDV BTL School Crest -->
+            <!-- Left Logo Section: TDVBTLFOOTBALL Brand + School Crest -->
             <div className="flex items-center space-x-2.5 shrink-0">
               <button
                 type="button"
                 className="flex items-center space-x-2.5 cursor-pointer shrink-0 group pressable text-left"
                 onClick=${() => handleTabChange('dashboard')}
               >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-purple-700/25 to-emerald-500/20 border border-purple-500/35 flex items-center justify-center p-1.5 shadow-xs shrink-0 overflow-hidden">
-                  <img src="assets/tdv-logo.png" alt="TDV BTL" className="w-full h-full object-contain" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center p-1 shadow-md shadow-purple-950/50 shrink-0 overflow-hidden">
+                  <img src="assets/tdv-logo.png" alt="TDVBTLFOOTBALL" className="w-full h-full object-contain" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-display text-lg sm:text-xl font-extrabold tracking-wide text-zinc-900 dark:text-white uppercase leading-none">
-                      TDV BTL <span className="text-purple-600 dark:text-purple-400">SPORTS</span>
-                    </span>
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      5v5
+                    <span className="font-display text-lg sm:text-2xl font-extrabold tracking-wider text-white uppercase leading-none">
+                      TDVBTL<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">FOOTBALL</span>
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 tracking-wider uppercase hidden min-[480px]:inline leading-tight mt-0.5">
-                    ${lang === 'az' ? 'Məktəb Futbol Liqası & Arxiv' : 'School Football League & Archive'}
+                  <span className="text-[10px] font-semibold text-purple-200/75 tracking-widest uppercase hidden min-[480px]:inline leading-tight mt-0.5">
+                    ${lang === 'az' ? 'Rəsmi Məktəb Çempionlar Liqası' : 'Official School Football League'}
                   </span>
                 </div>
               </button>
             </div>
 
             <!-- Desktop 4-Tab Nav with Sliding Pill Indicator -->
-            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#0B0B10] border border-zinc-200/80 dark:border-white/[0.09] p-1 rounded-2xl shadow-xs">
+            <nav className="hidden lg:flex items-center relative bg-black/30 border border-white/15 p-1 rounded-full backdrop-blur-md">
               <div
                 aria-hidden="true"
-                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-xl bg-white dark:bg-gradient-to-r dark:from-purple-600/35 dark:to-emerald-500/20 border border-purple-300/70 dark:border-purple-400/40 shadow-sm pointer-events-none"
+                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-full bg-gradient-to-r from-purple-600/85 to-emerald-500/75 border border-white/25 shadow-md pointer-events-none"
                 style=${{
                   transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
                   width: `${sliderStyle.width}px`,
@@ -446,13 +442,13 @@ export default function App() {
                     key=${item.id}
                     ref=${(el) => { navRefs.current[item.id] = el; }}
                     onClick=${() => handleTabChange(item.id)}
-                    className=${`relative z-10 px-4 py-1.5 rounded-md font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer pressable ${
+                    className=${`relative z-10 px-4 py-1.5 rounded-full font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer pressable ${
                       isActive
-                        ? 'text-purple-700 dark:text-white'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        ? 'text-white'
+                        : 'text-purple-100/75 hover:text-white'
                     }`}
                   >
-                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-purple-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'}`} />
+                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-white' : 'text-purple-200/70'}`} />
                     <span>${item.label}</span>
                   </button>
                 `;

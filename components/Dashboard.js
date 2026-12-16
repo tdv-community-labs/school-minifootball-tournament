@@ -264,102 +264,125 @@ export default function Dashboard({
     leaderTab === 'rating' ? topPlayers : leaderTab === 'goals' ? topScorers : topAssists;
 
   return html`
-    <div className="space-y-5">
-      <!-- 1. UEFA CHAMPIONS LEAGUE STYLE: TOP MATCHDAY SCOREBOARD CAROUSEL -->
-      ${recentMatches.length > 0 && html`
-        <section className="relative">
-          <div className="flex items-center justify-between mb-2 px-0.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
-              <span className="font-display text-xs font-extrabold uppercase tracking-widest text-zinc-600 dark:text-zinc-300">
-                ${activeYear} • ${fallbackGetDivisionLabel(activeDivision, lang)} • ${lang === 'az' ? 'MATÇ ZOLAĞI' : 'MATCHDAY STRIP'}
-              </span>
-            </div>
+    <div className="space-y-6">
+      <!-- CHAMPIONS LEAGUE CONTINUOUS STADIUM NIGHT-SKY SHOWCASE (Matchday Strip + 65/35 Split Hero) -->
+      <div className="relative rounded-3xl overflow-hidden border border-purple-400/30 bg-gradient-to-br from-[#1B0B47] via-[#100D30] to-[#081A24] p-4 sm:p-5 shadow-2xl shadow-purple-950/50 space-y-4">
+        <!-- Champions League Style Luminous Geometric Stadium Arcs (SVG Vector Backdrop) -->
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 500"
+          fill="none"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full opacity-45"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <linearGradient id="clArc1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#A855F7" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="#34D399" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.1" />
+            </linearGradient>
+          </defs>
+          <circle cx="980" cy="90" r="340" stroke="url(#clArc1)" strokeWidth="1.5" />
+          <circle cx="980" cy="90" r="240" stroke="url(#clArc1)" strokeWidth="1" strokeDasharray="6 8" />
+          <circle cx="140" cy="460" r="300" stroke="url(#clArc1)" strokeWidth="1.2" />
+          <path d="M0 360 Q 420 180 1200 280" stroke="url(#clArc1)" strokeWidth="1.2" />
+        </svg>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick=${() => scrollTicker(-1)}
-                aria-label="Previous matches"
-                className="hidden sm:flex w-7 h-7 rounded-full bg-zinc-200/80 dark:bg-white/[0.07] hover:bg-purple-500/20 border border-zinc-300/70 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 items-center justify-center cursor-pointer pressable"
-              >
-                <i className="fas fa-chevron-left text-[10px]"></i>
-              </button>
-              <button
-                type="button"
-                onClick=${() => scrollTicker(1)}
-                aria-label="Next matches"
-                className="hidden sm:flex w-7 h-7 rounded-full bg-zinc-200/80 dark:bg-white/[0.07] hover:bg-purple-500/20 border border-zinc-300/70 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 items-center justify-center cursor-pointer pressable"
-              >
-                <i className="fas fa-chevron-right text-[10px]"></i>
-              </button>
-              <button
-                type="button"
-                onClick=${() => setActiveTab('matches')}
-                className="px-3 py-1 rounded-full border border-emerald-500/45 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/12 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer pressable"
-              >
-                ${lang === 'az' ? 'Bütün Matçlar' : 'All Matches'}
-              </button>
-            </div>
-          </div>
+        <!-- 1. UEFA CHAMPIONS LEAGUE STYLE: TOP MATCHDAY SCOREBOARD CAROUSEL -->
+        ${recentMatches.length > 0 && html`
+          <section className="relative z-10">
+            <div className="flex items-center justify-between mb-2.5 px-0.5">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.95)]"></span>
+                <span className="font-display text-xs font-extrabold uppercase tracking-widest text-purple-100/90">
+                  TDVBTLFOOTBALL • ${fallbackGetDivisionLabel(activeDivision, lang)} • ${activeYear}
+                </span>
+              </div>
 
-          <div
-            ref=${tickerRef}
-            className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory"
-          >
-            ${recentMatches.map((m) => {
-              const sA = Number(m.scoreA);
-              const sB = Number(m.scoreB);
-              const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
-              const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
-
-              return html`
+              <div className="flex items-center gap-1.5">
                 <button
-                  key=${m.id}
                   type="button"
-                  onClick=${() => setSelectedMatch(m)}
-                  className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-white dark:bg-[#151928]/90 hover:bg-zinc-50 dark:hover:bg-[#1D2236] border border-zinc-200/90 dark:border-white/[0.11] hover:border-purple-400/55 p-3 text-left cursor-pointer pressable shadow-md shadow-black/20 flex flex-col justify-between gap-2"
+                  onClick=${() => scrollTicker(-1)}
+                  aria-label="Previous matches"
+                  className="hidden sm:flex w-7 h-7 rounded-full bg-white/10 hover:bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 items-center justify-center cursor-pointer pressable"
                 >
-                  <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
-                    <span className="text-purple-600 dark:text-purple-400 uppercase truncate">
-                      ${m.stage || 'Qrup'}
-                    </span>
-                    <span className="text-zinc-400 tabular-nums shrink-0">FT</span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <${MiniCrest} name=${m.teamA} won=${aWon} />
-                        <span className=${`text-xs font-bold truncate ${aWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                          ${m.teamA}
-                        </span>
-                      </div>
-                      <span className=${`font-display text-base font-extrabold tabular-nums ${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                        ${m.scoreA}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <${MiniCrest} name=${m.teamB} won=${bWon} />
-                        <span className=${`text-xs font-bold truncate ${bWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                          ${m.teamB}
-                        </span>
-                      </div>
-                      <span className=${`font-display text-base font-extrabold tabular-nums ${bWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                        ${m.scoreB}
-                      </span>
-                    </div>
-                  </div>
+                  <i className="fas fa-chevron-left text-[10px]"></i>
                 </button>
-              `;
-            })}
-          </div>
-        </section>
-      `}
+                <button
+                  type="button"
+                  onClick=${() => scrollTicker(1)}
+                  aria-label="Next matches"
+                  className="hidden sm:flex w-7 h-7 rounded-full bg-white/10 hover:bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 items-center justify-center cursor-pointer pressable"
+                >
+                  <i className="fas fa-chevron-right text-[10px]"></i>
+                </button>
+                <button
+                  type="button"
+                  onClick=${() => setActiveTab('matches')}
+                  className="px-3.5 py-1 rounded-full border border-cyan-300/60 text-cyan-200 hover:bg-cyan-400/15 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer pressable"
+                >
+                  ${lang === 'az' ? 'Bütün Matçlar' : 'All Matches'}
+                </button>
+              </div>
+            </div>
 
-      <!-- 2. UEFA 65% / 35% SPLIT STADIUM HERO (Immersive Match Feature + Stacked Headlines) -->
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div
+              ref=${tickerRef}
+              className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory"
+            >
+              ${recentMatches.map((m) => {
+                const sA = Number(m.scoreA);
+                const sB = Number(m.scoreB);
+                const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
+                const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
+
+                return html`
+                  <button
+                    key=${m.id}
+                    type="button"
+                    onClick=${() => setSelectedMatch(m)}
+                    className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-[#0D1029]/80 hover:bg-[#171B42]/90 backdrop-blur-md border border-white/15 hover:border-cyan-300/55 p-3 text-left cursor-pointer pressable shadow-md shadow-black/30 flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
+                      <span className="text-cyan-300 uppercase truncate">
+                        ${m.stage || 'Qrup'}
+                      </span>
+                      <span className="text-purple-200/60 tabular-nums shrink-0">FT</span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <${MiniCrest} name=${m.teamA} won=${aWon} />
+                          <span className=${`text-xs font-bold truncate ${aWon ? 'text-white' : 'text-purple-200/65'}`}>
+                            ${m.teamA}
+                          </span>
+                        </div>
+                        <span className=${`font-display text-base font-extrabold tabular-nums ${aWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
+                          ${m.scoreA}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <${MiniCrest} name=${m.teamB} won=${bWon} />
+                          <span className=${`text-xs font-bold truncate ${bWon ? 'text-white' : 'text-purple-200/65'}`}>
+                            ${m.teamB}
+                          </span>
+                        </div>
+                        <span className=${`font-display text-base font-extrabold tabular-nums ${bWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
+                          ${m.scoreB}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              })}
+            </div>
+          </section>
+        `}
+
+        <!-- 2. UEFA 65% / 35% SPLIT STADIUM HERO (Immersive Match Feature + Stacked Headlines) -->
+        <section className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- LEFT 8 COLS (65%): Full-Bleed Royal Purple + Emerald Stadium Feature Card -->
         <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[300px] sm:min-h-[350px] flex flex-col justify-between group">
           <!-- Real YouTube Match Atmosphere Background -->
@@ -440,25 +463,25 @@ export default function Dashboard({
         </div>
 
         <!-- RIGHT 4 COLS (35%): UEFA-Style Stacked "Headlines" Panel -->
-        <aside className="lg:col-span-4 broadcast-card overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-between bg-zinc-50/70 dark:bg-white/[0.02]">
-            <h3 className="font-display text-base font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white flex items-center gap-2">
-              <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-orange-500 to-purple-500"></span>
+        <aside className="lg:col-span-4 rounded-2xl bg-[#0D1029]/80 backdrop-blur-md border border-white/15 overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-white/[0.03]">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-purple-400"></span>
               ${lang === 'az' ? 'Başlıqlar & Liderlər' : 'Headlines & Leaders'}
             </h3>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 tabular-nums">
               ${stats.totalMatches} ${lang === 'az' ? 'OYUN' : 'MP'} • ${stats.totalGoals} ${lang === 'az' ? 'QOL' : 'G'}
             </span>
           </div>
 
-          <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.07] flex-1 flex flex-col justify-between">
+          <div className="divide-y divide-white/[0.08] flex-1 flex flex-col justify-between">
             ${heroHeadlines.map(
               (item) => html`
                 <button
                   key=${item.id}
                   type="button"
                   onClick=${item.onClick}
-                  className="w-full text-left p-3 hover:bg-zinc-50 dark:hover:bg-white/[0.04] flex items-center gap-3 cursor-pointer pressable group flex-1"
+                  className="w-full text-left p-3 hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer pressable group flex-1"
                 >
                   ${item.thumb
                     ? html`
@@ -489,10 +512,10 @@ export default function Dashboard({
                     }`}>
                       ${item.tag}
                     </span>
-                    <div className="font-display text-base font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors leading-tight truncate">
+                    <div className="font-display text-base font-extrabold text-white group-hover:text-cyan-300 transition-colors leading-tight truncate">
                       ${item.title}
                     </div>
-                    <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums truncate mt-0.5">
+                    <div className="text-[11px] font-semibold text-purple-200/70 tabular-nums truncate mt-0.5">
                       ${item.meta}
                     </div>
                   </div>
@@ -502,6 +525,7 @@ export default function Dashboard({
           </div>
         </aside>
       </section>
+      </div>
 
       <!-- 3. SOFASCORE 2-COLUMN LIVE DATA HUB (Standings + Compact Fixtures | MVP Race + Season Records) -->
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
