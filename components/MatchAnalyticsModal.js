@@ -3,6 +3,7 @@ import htm from 'htm';
 import { getMatchAnalytics, loadAnalyticsData, YOUTUBE_CONFIG } from '../services/matchAnalyticsData.js?v=20260912_0120';
 import { getSofascoreBadgeStyle } from '../services/database.js';
 import MatchPlayerProfileModal from './MatchPlayerProfileModal.js';
+import PL2026LineupStage from './PL2026LineupStage.js';
 import { TeamBadge } from './ui.js';
 import { getClassPalette, ClassCrest } from './icons.js';
 
@@ -471,116 +472,15 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
                 </div>
               </div>
 
-              <!--  BROADCAST TACTICAL PITCH WITH PINNED PL SCOREBUG  -->
-              <div className="w-full h-[400px] sm:h-[470px] bg-gradient-to-r from-[#081f13] via-[#103420] to-[#081f13] rounded-2xl border-2 border-[#00FF85]/45 relative overflow-hidden shadow-2xl p-4">
-
-                <!-- Pinned Top-Left Official PL Broadcast Scorebug -->
-                <div className="absolute top-3 left-3 z-30 hidden sm:block">
-                  <div className="pl-scorebug-chassis">
-                    <div className="pl-lion-tab">
-                      <img src="assets/tdv-logo.png" alt="TDV" />
-                    </div>
-                    <div className="pl-sb-team">
-                      <span>${match.teamA}</span>
-                      <span className="pl-team-strip home" style=${{ background: colorA }}></span>
-                    </div>
-                    <div className="pl-sb-scores">
-                      <span>${match.scoreA}</span>
-                      <span className="opacity-35 text-xs">-</span>
-                      <span>${match.scoreB}</span>
-                    </div>
-                    <div className="pl-sb-team">
-                      <span className="pl-team-strip away" style=${{ background: colorB }}></span>
-                      <span>${match.teamB}</span>
-                    </div>
-                    <div className="pl-sb-clock">FT</div>
-                  </div>
-                </div>
-                
-                <div className="absolute inset-0 opacity-15 pointer-events-none" style=${{
-                  backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 40px, transparent 40px, transparent 80px)'
-                }}></div>
-
-                <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0 border-r-2 border-white/45"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border-2 border-white/45"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white"></div>
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-24 sm:w-36 h-44 sm:h-56 border-r-2 border-y-2 border-white/45 rounded-r-full bg-white/5 pointer-events-none"></div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-24 sm:w-36 h-44 sm:h-56 border-l-2 border-y-2 border-white/45 rounded-l-full bg-white/5 pointer-events-none"></div>
-
-                <!--  Team A Lineup  -->
-                ${analytics?.lineupA?.map(p => html`
-                  <div
-                    key=${p.id}
-                    onClick=${() => setSelectedPlayer(p)}
-                    style=${{ left: `${p.x}%`, top: `${p.y}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-20"
-                  >
-                    <div className="relative">
-                      <div
-                        style=${{ background: colorA }}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white font-broadcast text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-[0_6px_18px_rgba(0,0,0,0.6)] group-hover:scale-110 transition-transform"
-                      >
-                        ${p.number}
-                      </div>
-                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
-                        ${p.rating}
-                      </span>
-                      ${p.goals > 0 ? html`
-                        <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#00FF85] text-[#19001B] text-[9px] font-black flex items-center justify-center shadow">
-                          ${p.goals}
-                        </span>
-                      ` : null}
-                    </div>
-
-                    ${showAvgPositions && p.avgVector ? html`
-                      <div className="absolute top-full mt-1 w-6 h-0.5 opacity-80 flex items-center justify-end" style=${{ background: colorA }}>
-                        <span className="w-1 h-1 border-t-2 border-r-2 rotate-45" style=${{ borderColor: colorA }}></span>
-                      </div>
-                    ` : null}
-
-                    <span className="text-[10px] sm:text-xs font-bold text-white bg-[#19001b]/80 px-1.5 py-0.5 rounded mt-1 shadow text-center max-w-[95px] truncate">
-                      ${p.name}
-                    </span>
-                  </div>
-                `)}
-
-                <!--  Team B Lineup  -->
-                ${analytics?.lineupB?.map(p => html`
-                  <div
-                    key=${p.id}
-                    onClick=${() => setSelectedPlayer(p)}
-                    style=${{ left: `${p.x}%`, top: `${p.y}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-20"
-                  >
-                    <div className="relative">
-                      <div
-                        style=${{ background: colorB }}
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white font-broadcast text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-[0_6px_18px_rgba(0,0,0,0.6)] group-hover:scale-110 transition-transform"
-                      >
-                        ${p.number}
-                      </div>
-                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
-                        ${p.rating}
-                      </span>
-                      ${p.goals > 0 ? html`
-                        <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#00FF85] text-[#19001B] text-[9px] font-black flex items-center justify-center shadow">
-                          ${p.goals}
-                        </span>
-                      ` : null}
-                    </div>
-
-                    ${showAvgPositions && p.avgVector ? html`
-                      <div className="absolute top-full mt-1 w-6 h-0.5 opacity-80 flex items-center justify-end" style=${{ background: colorB }}>
-                        <span className="w-1 h-1 border-t-2 border-r-2 rotate-45" style=${{ borderColor: colorB }}></span>
-                      </div>
-                    ` : null}
-
-                    <span className="text-[10px] sm:text-xs font-bold text-white bg-[#19001b]/80 px-1.5 py-0.5 rounded mt-1 shadow text-center max-w-[95px] truncate">
-                      ${p.name}
-                    </span>
-                  </div>
-                `)}
-              </div>
+              <!--  TDV BTL • PL 2026 BROADCAST LINEUP STUDIO ENGINE (4 INTERACTIVE SCENES)  -->
+              <${PL2026LineupStage}
+                match=${match}
+                analytics=${analytics}
+                colorA=${colorA}
+                colorB=${colorB}
+                onSelectPlayer=${(p) => setSelectedPlayer(p)}
+                showAvgPositions=${showAvgPositions}
+              />
 
               <!--  BROADCAST STARTING LINEUP ROSTER PLATES  -->
               ${showSubstitutions ? html`

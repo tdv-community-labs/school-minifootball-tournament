@@ -13,6 +13,7 @@ import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js';
+import SmartScorebar from './SmartScorebar.js';
 import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
 import { FEATURED_MATCH_ARTICLE } from '../data/matchArticle.js';
 import {
@@ -536,27 +537,18 @@ export default function Dashboard({
             className="pointer-events-none select-none absolute top-5 right-5 w-24 h-24 sm:w-32 sm:h-32 rounded-full object-contain opacity-20"
           />
 
-          <!-- Top Bar inside Hero: Official PL Broadcast Scorebug -->
-          <div className="relative z-10 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-2">
-            <div className="pl-scorebug-chassis">
-              <div className="pl-lion-tab">
-                <img src="assets/tdv-logo.png" alt="TDV" />
-              </div>
-              <div className="pl-sb-team">
-                <span>10F</span>
-                <span className="pl-team-strip home" style=${{ background: '#8A0C4A' }}></span>
-              </div>
-              <div className="pl-sb-scores">
-                <span className="text-[#00FF85]">5</span>
-                <span className="opacity-35 text-xs">-</span>
-                <span>4</span>
-              </div>
-              <div className="pl-sb-team">
-                <span className="pl-team-strip away" style=${{ background: '#0057B8' }}></span>
-                <span>11A</span>
-              </div>
-              <div className="pl-sb-clock">FT</div>
-            </div>
+          <!-- Top Bar inside Hero: Exact Smart-Mogrt 3D Broadcast Scorebar -->
+          <div className="relative z-10 p-4 sm:p-6 flex flex-wrap items-start justify-between gap-2">
+            <${SmartScorebar}
+              homeCode="10F"
+              awayCode="11A"
+              homeScore=${5}
+              awayScore=${4}
+              homeColor="#5C0632"
+              awayColor="#0057B8"
+              clockText="FT"
+              scale=${0.78}
+            />
 
             <span className="px-2.5 py-1 rounded bg-[#00FF85] text-[#19001B] font-broadcast text-[10px] uppercase tracking-widest">
               ${FEATURED_MATCH_ARTICLE.tag}
