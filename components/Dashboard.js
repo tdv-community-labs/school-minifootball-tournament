@@ -286,7 +286,7 @@ export default function Dashboard({
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.95)]"></span>
                 <span className="font-display text-xs font-extrabold uppercase tracking-widest text-purple-100/90">
-                  TDVBTLFOOTBALL • ${fallbackGetDivisionLabel(activeDivision, lang)} • ${activeYear}
+                  TDVBTLFOOTBALL • ${lang === 'az' ? 'SON OYUNLAR' : 'LATEST FIXTURES'}
                 </span>
               </div>
 
@@ -394,8 +394,8 @@ export default function Dashboard({
                 ${FEATURED_MATCH_ARTICLE.tag}
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                <${IconCalendar} className="w-3 h-3" />
-                ${activeYear} • ${fallbackGetDivisionLabel(activeDivision, lang)}
+                <${IconPitch} className="w-3 h-3" />
+                5v5 • TDV BTL
               </span>
             </div>
           </div>

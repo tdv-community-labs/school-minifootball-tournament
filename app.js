@@ -16,7 +16,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v21';
+import Dashboard from './components/Dashboard.js?v=20261216_v23';
 import Standings from './components/Standings.js?v=20261216_v21';
 import Matches from './components/Matches.js?v=20261216_v22';
 import Players from './components/Players.js?v=20261216_v21';
@@ -699,7 +699,8 @@ export default function App() {
           </div>
         `}
 
-        <!-- Tournament Controls Bar (Season & Division) -->
+        <!-- Tournament Controls Bar (Season & Division — shown on Standings/Matches/Players/Admin, hidden on Home) -->
+        ${activeTab !== 'dashboard' && html`
         <div className="bg-zinc-100/80 dark:bg-[#161336]/95 border-t border-zinc-200/80 dark:border-purple-400/15 py-2 w-full">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             
@@ -753,6 +754,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        `}
       </header>
 
       <!-- Main Content Area with Crisp Directional View Transition (Zero Blur) -->
