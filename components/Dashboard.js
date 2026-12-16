@@ -257,7 +257,7 @@ export default function Dashboard({
   return html`
     <div className="space-y-6">
       <!-- CHAMPIONS LEAGUE CONTINUOUS STADIUM NIGHT-SKY SHOWCASE (Matchday Strip + 65/35 Split Hero) -->
-      <div className="relative rounded-3xl overflow-hidden border border-purple-400/30 bg-gradient-to-br from-[#1B0B47] via-[#100D30] to-[#081A24] p-4 sm:p-5 shadow-2xl shadow-purple-950/50 space-y-4">
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/30 bg-gradient-to-br from-[#1B0B47] via-[#100D30] to-[#081A24] p-3 sm:p-5 shadow-2xl shadow-purple-950/50 space-y-3.5 sm:space-y-4">
         <!-- Champions League Style Luminous Geometric Stadium Arcs (SVG Vector Backdrop) -->
         <svg
           aria-hidden="true"
@@ -332,7 +332,7 @@ export default function Dashboard({
                     key=${m.id}
                     type="button"
                     onClick=${() => setSelectedMatch(m)}
-                    className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-[#0D1029]/80 hover:bg-[#171B42]/90 backdrop-blur-md border border-white/15 hover:border-cyan-300/55 p-3 text-left cursor-pointer pressable shadow-md shadow-black/30 flex flex-col justify-between gap-2"
+                    className="snap-start shrink-0 w-[148px] sm:w-[184px] rounded-2xl bg-[#0D1029]/80 hover:bg-[#171B42]/90 backdrop-blur-md border border-white/15 hover:border-cyan-300/55 p-2.5 sm:p-3 text-left cursor-pointer pressable shadow-md shadow-black/30 flex flex-col justify-between gap-2"
                   >
                     <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
                       <span className="text-cyan-300 uppercase truncate">
@@ -365,7 +365,7 @@ export default function Dashboard({
         <!-- 2. UEFA 65% / 35% SPLIT STADIUM HERO (Immersive Match Feature + Stacked Headlines) -->
         <section className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- LEFT 8 COLS (65%): Full-Bleed Royal Purple + Emerald Stadium Feature Card -->
-        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[300px] sm:min-h-[350px] flex flex-col justify-between group">
+        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[245px] sm:min-h-[340px] flex flex-col justify-between group">
           <!-- Real YouTube Match Atmosphere Background -->
           <img
             src=${FEATURED_MATCH_ARTICLE.thumbnail}
@@ -401,42 +401,42 @@ export default function Dashboard({
           </div>
 
           <!-- Bottom Editorial Copy + Actions -->
-          <div className="relative z-10 p-5 sm:p-7 space-y-3.5">
+          <div className="relative z-10 p-4 sm:p-7 space-y-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">
+              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">
                 ${TDV_YOUTUBE_CHANNEL.name} • ${YOUTUBE_RECAPS[0]?.duration || '31:40'}
               </div>
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-wide text-white leading-[0.95] drop-shadow">
+              <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold uppercase tracking-wide text-white leading-[1.02] drop-shadow">
                 ${FEATURED_MATCH_ARTICLE.headline}
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-200/90 mt-2 max-w-xl leading-relaxed line-clamp-2">
+              <p className="text-xs sm:text-sm text-zinc-200/90 mt-1.5 max-w-xl leading-relaxed line-clamp-2">
                 ${FEATURED_MATCH_ARTICLE.excerpt}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick=${() => YOUTUBE_RECAPS[0] && setActiveYoutubeVideo(YOUTUBE_RECAPS[0])}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-display text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-emerald-950/50 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-emerald-950/50 cursor-pointer pressable"
               >
-                <${IconPlay} className="w-4 h-4" />
+                <${IconPlay} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>${lang === 'az' ? 'Oyunu İzlə' : 'Watch Match'}</span>
               </button>
               <button
                 type="button"
                 onClick=${() => setIsArticleOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white font-display text-xs sm:text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 cursor-pointer pressable"
               >
-                <${IconNews} className="w-4 h-4 text-amber-300" />
+                <${IconNews} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
                 <span>${lang === 'az' ? 'Tam Məqalə' : 'Full Article'}</span>
               </button>
               <button
                 type="button"
                 onClick=${() => setActiveTab('standings')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600/85 hover:bg-purple-500 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-purple-400/40 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-purple-600/85 hover:bg-purple-500 text-white font-display text-xs sm:text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-purple-400/40 cursor-pointer pressable"
               >
-                <${IconTable} className="w-4 h-4" />
+                <${IconTable} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>${lang === 'az' ? 'Cədvəl' : 'Standings'}</span>
               </button>
             </div>

@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v19';
-import Standings from './components/Standings.js?v=20261216_v19';
-import Matches from './components/Matches.js?v=20261216_v19';
-import Players from './components/Players.js?v=20261216_v19';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch, IconBracket } from './components/icons.js?v=20261216_v19';
+import Dashboard from './components/Dashboard.js?v=20261216_v20';
+import Standings from './components/Standings.js?v=20261216_v20';
+import Matches from './components/Matches.js?v=20261216_v20';
+import Players from './components/Players.js?v=20261216_v20';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch, IconBracket } from './components/icons.js?v=20261216_v20';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -32,7 +32,7 @@ import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
 import PlayerProfileModal from './components/PlayerProfileModal.js?v=20261216_v15';
 import TeamProfileModal from './components/TeamProfileModal.js?v=20261216_v15';
 import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v15';
-import PublicAiChatbot from './components/PublicAiChatbot.js?v=20261216_v16';
+import PublicAiChatbot from './components/PublicAiChatbot.js?v=20261216_v20';
 import { db } from './services/database.js?v=20260912_0120';
 import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
 import { verifyAdminPassword, isSessionValid, logoutAdmin, checkBruteForceLockout } from './services/security.js?v=20260912_0120';
@@ -401,25 +401,25 @@ export default function App() {
       <!-- Top UEFA-Inspired Competition Navbar (TDVBTLFOOTBALL) -->
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#220C54]/95 via-[#140D36]/95 to-[#0B2228]/95 backdrop-blur-xl border-b border-purple-400/25 shadow-lg shadow-purple-950/30 no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
-          <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
             
             <!-- Left Logo Section: TDVBTLFOOTBALL Brand + School Crest -->
-            <div className="flex items-center space-x-2.5 shrink-0">
+            <div className="flex items-center space-x-2 shrink-0 min-w-0">
               <button
                 type="button"
-                className="flex items-center space-x-2.5 cursor-pointer shrink-0 group pressable text-left"
+                className="flex items-center space-x-2 cursor-pointer shrink-0 group pressable text-left"
                 onClick=${() => handleTabChange('dashboard')}
               >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center p-1 shadow-md shadow-purple-950/50 shrink-0 overflow-hidden">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center p-1 shadow-md shadow-purple-950/50 shrink-0 overflow-hidden">
                   <img src="assets/tdv-logo.png" alt="TDVBTLFOOTBALL" className="w-full h-full object-contain" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-display text-lg sm:text-2xl font-extrabold tracking-wider text-white uppercase leading-none">
+                    <span className="font-display text-[15px] min-[400px]:text-lg sm:text-2xl font-extrabold tracking-wide sm:tracking-wider text-white uppercase leading-none">
                       TDVBTL<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">FOOTBALL</span>
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-purple-200/75 tracking-widest uppercase hidden min-[480px]:inline leading-tight mt-0.5">
+                  <span className="text-[10px] font-semibold text-purple-200/75 tracking-widest uppercase hidden min-[520px]:inline leading-tight mt-0.5">
                     ${lang === 'az' ? 'Rəsmi Məktəb Çempionlar Liqası' : 'Official School Football League'}
                   </span>
                 </div>
@@ -476,7 +476,7 @@ export default function App() {
               `}
               <!-- Active User Profile Chip & Logout -->
               ${userSession ? html`
-                <div className="flex items-center gap-1.5 bg-zinc-100 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] px-2 sm:px-2.5 py-1 rounded-lg">
+                <div className="flex items-center gap-1 sm:gap-1.5 bg-zinc-100 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] px-1.5 sm:px-2.5 py-1 rounded-lg">
                   <div className="w-5 h-5 rounded bg-purple-600/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs uppercase">
                     ${(userSession.fullName || userSession.username || 'T').slice(0, 1)}
                   </div>
@@ -636,26 +636,24 @@ export default function App() {
                 <button
                   type="button"
                   onClick=${() => handleLangChange('en')}
-                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center space-x-1 cursor-pointer ${
+                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center cursor-pointer ${
                     lang === 'en'
                       ? 'bg-white dark:bg-zinc-700 text-purple-600 dark:text-purple-400 shadow-xs'
                       : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
-                  <span>🇬🇧</span>
-                  <span className="text-[10px] uppercase font-bold">EN</span>
+                  <span className="text-[11px] uppercase font-bold">EN</span>
                 </button>
                 <button
                   type="button"
                   onClick=${() => handleLangChange('az')}
-                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center space-x-1 cursor-pointer ${
+                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center cursor-pointer ${
                     lang === 'az'
                       ? 'bg-white dark:bg-zinc-700 text-purple-600 dark:text-purple-400 shadow-xs'
                       : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
-                  <span>🇦🇿</span>
-                  <span className="text-[10px] uppercase font-bold">AZ</span>
+                  <span className="text-[11px] uppercase font-bold">AZ</span>
                 </button>
               </div>
 
@@ -1054,9 +1052,9 @@ export default function App() {
         lang=${lang}
       />
 
-      <!-- Native Mobile 5-Tab Bottom Navigation Bar (Sofascore Standard, >=44px touch targets) -->
+      <!-- Native Mobile 5-Tab Bottom Navigation Bar (360px+ Safe, >=48px touch targets) -->
       <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-1.5 pt-1 grid grid-cols-5 gap-1 shadow-lg"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-1 pt-1 grid grid-cols-5 gap-0.5 shadow-lg"
         style=${{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}
       >
         ${navItems.map(item => {
@@ -1069,17 +1067,17 @@ export default function App() {
                 handleTabChange(item.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className=${`relative flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-lg cursor-pointer pressable ${
+              className=${`relative flex flex-col items-center justify-center min-h-[50px] py-1.5 px-0.5 rounded-xl cursor-pointer pressable min-w-0 ${
                 isActive
-                  ? 'text-purple-600 dark:text-white bg-purple-500/10 dark:bg-purple-500/15'
-                  : 'text-zinc-500 dark:text-zinc-400'
+                  ? 'text-purple-600 dark:text-white bg-purple-500/12 dark:bg-purple-500/20'
+                  : 'text-zinc-500 dark:text-purple-200/65'
               }`}
             >
               ${isActive && html`
-                <span className="absolute top-0 left-1/4 right-1/4 h-[2px] rounded-full bg-emerald-500"></span>
+                <span className="absolute top-0 left-1/4 right-1/4 h-[2px] rounded-full bg-emerald-400"></span>
               `}
-              <${NavIcon} className=${`w-5 h-5 mb-0.5 ${isActive ? 'text-purple-600 dark:text-emerald-400' : ''}`} />
-              <span className="font-display text-[11px] font-bold tracking-wider uppercase leading-none">${item.label}</span>
+              <${NavIcon} className=${`w-[18px] h-[18px] mb-1 ${isActive ? 'text-purple-600 dark:text-emerald-400' : ''}`} />
+              <span className="font-display text-[9.5px] font-bold tracking-tight uppercase leading-none truncate w-full text-center">${item.label}</span>
             </button>
           `;
         })}

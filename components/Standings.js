@@ -519,7 +519,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
               ${getDivisionLabel(activeDivision)}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 tabular-nums">
-              ⚡ 5v5 Minifutbol
+              5v5 Minifutbol
             </span>
             <span className="text-zinc-300 dark:text-zinc-700 text-xs">•</span>
             <span className="text-zinc-500 dark:text-zinc-400 text-xs font-bold tabular-nums">${activeYear}</span>
@@ -534,14 +534,14 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           </p>
         </div>
         
-        <!-- View Switcher Tabs -->
-        <div className="flex bg-zinc-100 dark:bg-[#050505] p-1.5 rounded-[20px] border border-zinc-200 dark:border-white/20 shadow-xs">
+        <!-- View Switcher Tabs (Full-width 2-col on mobile for easy thumb tap) -->
+        <div className="grid grid-cols-2 sm:flex w-full sm:w-auto bg-zinc-100 dark:bg-[#161336] p-1 rounded-xl border border-zinc-200 dark:border-purple-400/20 shadow-xs">
           <button
             onClick=${() => setViewMode('table')}
-            className=${`px-4 py-2 rounded-md font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-2 cursor-pointer pressable ${
+            className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'table' 
                 ? 'bg-purple-600 text-white shadow-xs' 
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
             <i className="fas fa-list-ol text-xs"></i>
@@ -550,10 +550,10 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           
           <button
             onClick=${() => setViewMode('bracket')}
-            className=${`px-4 py-2 rounded-md font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-2 cursor-pointer pressable ${
+            className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'bracket' 
                 ? 'bg-purple-600 text-white shadow-xs' 
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
             <i className="fas fa-sitemap text-xs"></i>
@@ -616,7 +616,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   
                   <!-- Group Card Header -->
                   ${hasMultipleGroups && html`
-                    <div className="bg-zinc-900 dark:bg-[#030303] text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800">
+                    <div className="bg-zinc-900 dark:bg-[#161336] text-white px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-zinc-800 dark:border-purple-400/20">
                       <div className="flex items-center gap-2.5">
                         <span className=${`w-3.5 h-3.5 rounded-full ring-4 ring-white/20 ${
                           grp === 'A' ? 'bg-emerald-400' :
@@ -644,34 +644,34 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <div className="overflow-x-auto no-scrollbar">
                     <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#19173A] text-zinc-800 dark:text-zinc-100">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[11px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-purple-400/20">
-                          <th className="py-3 px-2 sm:py-4 sm:px-6 text-center w-8 sm:w-14 tabular-nums">#</th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
+                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-purple-400/20">
+                          <th className="py-2.5 px-1.5 sm:py-4 sm:px-6 text-center w-7 sm:w-14 tabular-nums">#</th>
+                          <th className="py-2.5 px-1.5 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('played')}>
+                          <th className="py-2.5 px-1 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('played')}>
                             ${t('colPlayed')} ${sortField === 'played' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('won')}>
+                          <th className="py-2.5 px-1 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('won')}>
                             ${t('colWon')} ${sortField === 'won' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('drawn')}>
+                          <th className="py-2.5 px-1 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('drawn')}>
                             ${t('colDrawn')} ${sortField === 'drawn' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('lost')}>
+                          <th className="py-2.5 px-1 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('lost')}>
                             ${t('colLost')} ${sortField === 'lost' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors hidden md:table-cell tabular-nums" onClick=${() => handleSort('goalsFor')}>
+                          <th className="py-2.5 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors hidden md:table-cell tabular-nums" onClick=${() => handleSort('goalsFor')}>
                             ${t('colGF')} ${sortField === 'goalsFor' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors hidden md:table-cell tabular-nums" onClick=${() => handleSort('goalsAgainst')}>
+                          <th className="py-2.5 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors hidden md:table-cell tabular-nums" onClick=${() => handleSort('goalsAgainst')}>
                             ${t('colGA')} ${sortField === 'goalsAgainst' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" title="Top Fərqi (Vurulan - Buraxılan)" onClick=${() => handleSort('goalDifference')}>
+                          <th className="py-2.5 px-1 sm:py-4 sm:px-4 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" title="Top Fərqi (Vurulan - Buraxılan)" onClick=${() => handleSort('goalDifference')}>
                             ${t('colGD')} ${sortField === 'goalDifference' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-3 text-center hidden md:table-cell font-black tracking-wider uppercase tabular-nums">Forma</th>
-                          <th className="py-3 px-2 sm:py-4 sm:px-6 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('points')}>
+                          <th className="py-2.5 px-2 sm:py-4 sm:px-3 text-center hidden md:table-cell font-black tracking-wider uppercase tabular-nums">Forma</th>
+                          <th className="py-2.5 px-1.5 sm:py-4 sm:px-6 text-center cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors tabular-nums" onClick=${() => handleSort('points')}>
                             ${t('colPoints')} ${sortField === 'points' ? (sortAsc ? '▲' : '▼') : ''}
                           </th>
                         </tr>
@@ -698,7 +698,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
 
                               return html`
                                 <tr key=${row.class} className=${`transition-colors duration-150 even:bg-zinc-50/40 dark:even:bg-white/[0.025] hover:bg-purple-50/40 dark:hover:bg-purple-500/10 ${rowClass}`}>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center font-black tabular-nums">
+                                  <td className="py-2.5 px-1.5 sm:py-3.5 sm:px-4 text-center font-black tabular-nums">
                                     ${isFirst 
                                       ? html`<span className="bg-emerald-500 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs font-black shadow-xs">1</span>`
                                       : isSecond && hasMultipleGroups
@@ -706,16 +706,16 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                                       : html`<span className="text-zinc-500 dark:text-zinc-400 font-bold text-[11px] sm:text-xs tabular-nums">${index + 1}</span>`
                                     }
                                   </td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 font-bold flex items-center gap-1.5 sm:gap-2">
+                                  <td className="py-2.5 px-1.5 sm:py-3.5 sm:px-4 font-bold flex items-center gap-1.5 sm:gap-2">
                                     <button
                                       type="button"
                                       onClick=${() => onOpenTeamProfile && onOpenTeamProfile(row.class)}
                                       className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white hover:text-purple-500 dark:hover:text-purple-400 transition-colors whitespace-nowrap cursor-pointer text-left"
                                     >
-                                      ${row.class} Sinfi
+                                      ${row.class}<span className="hidden min-[400px]:inline"> Sinfi</span>
                                     </button>
                                     ${isQualified && html`
-                                      <span className=${`inline-flex items-center text-[8px] sm:text-[9px] font-black uppercase px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full shadow-2xs ${
+                                      <span className=${`hidden sm:inline-flex items-center text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-2xs ${
                                         isFirst 
                                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-700'
                                           : 'bg-zinc-100 text-zinc-800 border border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'
@@ -724,14 +724,14 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                                       </span>
                                     `}
                                   </td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center font-bold text-zinc-700 dark:text-zinc-200 tabular-nums tabular-nums">${row.played}</td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center text-emerald-600 dark:text-emerald-400 font-extrabold tabular-nums">${row.won}</td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center text-zinc-500 dark:text-zinc-400 font-semibold tabular-nums">${row.drawn}</td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center text-rose-600 dark:text-rose-400 font-extrabold tabular-nums">${row.lost}</td>
+                                  <td className="py-2.5 px-1 sm:py-3.5 sm:px-4 text-center font-bold text-zinc-700 dark:text-zinc-200 tabular-nums">${row.played}</td>
+                                  <td className="py-2.5 px-1 sm:py-3.5 sm:px-4 text-center text-emerald-600 dark:text-emerald-400 font-extrabold tabular-nums">${row.won}</td>
+                                  <td className="py-2.5 px-1 sm:py-3.5 sm:px-4 text-center text-zinc-500 dark:text-zinc-400 font-semibold tabular-nums">${row.drawn}</td>
+                                  <td className="py-2.5 px-1 sm:py-3.5 sm:px-4 text-center text-rose-600 dark:text-rose-400 font-extrabold tabular-nums">${row.lost}</td>
                                   <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center text-zinc-600 dark:text-zinc-300 font-medium hidden md:table-cell tabular-nums">${row.goalsFor}</td>
                                   <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center text-zinc-600 dark:text-zinc-300 font-medium hidden md:table-cell tabular-nums">${row.goalsAgainst}</td>
                                   <td 
-                                    className=${`py-2.5 px-2 sm:py-3.5 sm:px-4 text-center font-black ${
+                                    className=${`py-2.5 px-1 sm:py-3.5 sm:px-4 text-center font-black tabular-nums ${
                                       row.goalDifference > 0 ? 'text-emerald-600 dark:text-emerald-400' :
                                       row.goalDifference < 0 ? 'text-rose-600 dark:text-rose-400' :
                                       'text-zinc-500 dark:text-zinc-400'
@@ -751,8 +751,8 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                                       `)}
                                     </div>
                                   </td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-6 text-center tabular-nums">
-                                    <span className="inline-block min-w-[1.75rem] sm:min-w-[2rem] py-0.5 sm:py-1 px-1.5 sm:px-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-black text-xs sm:text-sm shadow-2xs border border-zinc-200 dark:border-zinc-700">
+                                  <td className="py-2.5 px-1.5 sm:py-3.5 sm:px-6 text-center tabular-nums">
+                                    <span className="inline-block min-w-[1.6rem] sm:min-w-[2rem] py-0.5 sm:py-1 px-1.5 sm:px-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-black text-xs sm:text-sm shadow-2xs border border-zinc-200 dark:border-zinc-700">
                                       ${row.points}
                                     </span>
                                   </td>

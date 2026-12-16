@@ -104,20 +104,20 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
       className="fixed bottom-20 right-3.5 lg:bottom-6 lg:right-6 z-40 font-sans pointer-events-none transition-colors duration-200"
       style=${{ marginBottom: 'max(0px, env(safe-area-inset-bottom, 0px))' }}
     >
-      <!-- Floating Action Button (FAB) -->
+      <!-- Floating Action Button (Compact 46x46 circle on mobile, pill on desktop) -->
       ${!isOpen && html`
         <button
+          type="button"
           onClick=${() => setIsOpen(true)}
-          className="pointer-events-auto group flex items-center gap-2 bg-gradient-to-r from-purple-800 via-purple-900 to-indigo-950 hover:from-purple-700 hover:to-indigo-900 text-white px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-full shadow-2xl transition transform hover:scale-105 active:scale-95 border border-purple-500/40 cursor-pointer"
+          className="pointer-events-auto group flex items-center justify-center gap-2 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-2xl border border-purple-400/40 cursor-pointer pressable"
           title="Turnir AI Köməkçisi"
+          aria-label="Turnir AI Köməkçisi"
         >
           <div className="relative">
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
-            <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full inline-block absolute -top-1 -right-1"></span>
-            <i className="fas fa-robot text-base sm:text-lg text-purple-200"></i>
+            <span className="w-2 h-2 bg-emerald-400 rounded-full inline-block absolute -top-1 -right-1"></span>
+            <i className="fas fa-robot text-base text-white"></i>
           </div>
-          <span className="text-xs font-black tracking-wide pr-1">Turnir AI</span>
-          <i className="fas fa-futbol text-emerald-400 text-xs sm:text-sm group-hover:rotate-45 transition"></i>
+          <span className="hidden sm:inline text-xs font-extrabold tracking-wide pr-0.5">Turnir AI</span>
         </button>
       `}
 
