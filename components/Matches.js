@@ -138,16 +138,51 @@ export default function Matches({
       .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   }, [divisionMatches, selectedStage, searchQuery]);
 
-  // Group filtered matches by stage name cleanly
+  // Build chronological Matchday / Tur map from all group-stage dates in this division
+  const groupDateToRound = useMemo(() => {
+    const groupDates = Array.from(
+      new Set(
+        divisionMatches
+          .filter((m) => isStageMatch(m.stage, 'Qrup Mərhələsi') && m.date)
+          .map((m) => m.date)
+      )
+    ).sort((a, b) => a.localeCompare(b));
+    const map = new Map();
+    groupDates.forEach((dt, idx) => map.set(dt, idx + 1));
+    return { map, total: groupDates.length };
+  }, [divisionMatches]);
+
+  const formatRoundDate = (isoDate) => {
+    if (!isoDate) return '';
+    const d = new Date(isoDate + 'T00:00:00');
+    if (isNaN(d.getTime())) return isoDate;
+    const monthsAz = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'İyn', 'İyl', 'Avq', 'Sen', 'Okt', 'Noy', 'Dek'];
+    const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = lang === 'az' ? monthsAz : monthsEn;
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  };
+
+  // Group filtered matches: Playoff stages first, then Group Stage split chronologically by date into Turlar (Matchdays)
   const groupedMatches = useMemo(() => {
     const groups = new Map();
     filteredMatches.forEach((m) => {
-      const key = m.stage || (lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage');
+      const isGroup = isStageMatch(m.stage, 'Qrup Mərhələsi');
+      let key;
+      if (isGroup && m.date && groupDateToRound.total > 1) {
+        const roundNum = groupDateToRound.map.get(m.date) || 1;
+        const label = lang === 'az' ? `Tur ${roundNum}` : `Round ${roundNum}`;
+        key = `${label} • ${formatRoundDate(m.date)}`;
+      } else if (isGroup && m.date) {
+        const label = lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage';
+        key = `${label} • ${formatRoundDate(m.date)}`;
+      } else {
+        key = m.stage || (lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage');
+      }
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(m);
     });
     return Array.from(groups.entries());
-  }, [filteredMatches, lang]);
+  }, [filteredMatches, groupDateToRound, lang]);
 
   return html`
     <div className="space-y-5">

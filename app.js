@@ -18,7 +18,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
 import Dashboard from './components/Dashboard.js?v=20261216_v21';
 import Standings from './components/Standings.js?v=20261216_v21';
-import Matches from './components/Matches.js?v=20261216_v21';
+import Matches from './components/Matches.js?v=20261216_v22';
 import Players from './components/Players.js?v=20261216_v21';
 import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v21';
 import Compare from './components/Compare.js';

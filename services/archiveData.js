@@ -1392,12 +1392,6 @@ export const ARCHIVE_CLASSES = [
     "year": "2022-2023"
   },
   {
-    "id": "c_22_10c_e",
-    "name": "10C/E",
-    "division": "9-10",
-    "year": "2022-2023"
-  },
-  {
     "id": "c_22_11e",
     "name": "11E",
     "division": "11",
@@ -4248,7 +4242,7 @@ export const ARCHIVE_MATCHES = [
     "division": "11",
     "year": "2022-2023",
     "teamA": "11D",
-    "teamB": "10C/E",
+    "teamB": "10C/10E",
     "scoreA": 3,
     "scoreB": 1,
     "penaltyScoreA": null,
@@ -9175,7 +9169,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_hseyn_mirzcanov__11a_e",
-    "name": "Hüseyn Mirzəcanov 🟨🟨",
+    "name": "Hüseyn Mirzəcanov",
     "class": "11A/E",
     "division": "11",
     "year": "2022-2023",
@@ -9187,7 +9181,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_ouzxan_piriyev__6e",
-    "name": "Oğuzxan Piriyev 🟨",
+    "name": "Oğuzxan Piriyev",
     "class": "6E",
     "division": "6",
     "year": "2022-2023",
@@ -9199,7 +9193,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_brahim_mhrrmli__6c",
-    "name": "Ibrahim Məhərrəmli 🟨",
+    "name": "Ibrahim Məhərrəmli",
     "class": "6C",
     "division": "6",
     "year": "2022-2023",
@@ -9211,7 +9205,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_yusif_eyyublu__6f",
-    "name": "Yusif Eyyublu 🟨",
+    "name": "Yusif Eyyublu",
     "class": "6F",
     "division": "6",
     "year": "2022-2023",
@@ -9235,7 +9229,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_li_mmmdli__7a",
-    "name": "Əli Məmmədli 🟨🟨",
+    "name": "Əli Məmmədli",
     "class": "7A",
     "division": "7-8",
     "year": "2022-2023",
@@ -9247,7 +9241,7 @@ export const ARCHIVE_PLAYERS = [
   },
   {
     "id": "p_22_valehov_brahim__8a",
-    "name": "Valehov Ibrahim 🟨",
+    "name": "Valehov Ibrahim",
     "class": "8A",
     "division": "7-8",
     "year": "2022-2023",
