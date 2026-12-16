@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v18';
-import Standings from './components/Standings.js?v=20261216_v18';
-import Matches from './components/Matches.js?v=20261216_v18';
-import Players from './components/Players.js?v=20261216_v18';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v17';
+import Dashboard from './components/Dashboard.js?v=20261216_v19';
+import Standings from './components/Standings.js?v=20261216_v19';
+import Matches from './components/Matches.js?v=20261216_v19';
+import Players from './components/Players.js?v=20261216_v19';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch, IconBracket } from './components/icons.js?v=20261216_v19';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -107,7 +107,7 @@ export default function App() {
   }, [isCheckingAuth]);
   const [activeTab, setActiveTabState] = useState('dashboard');
   const [tabDirection, setTabDirection] = useState('none');
-  const tabOrder = ['dashboard', 'standings', 'matches', 'players', 'admin'];
+  const tabOrder = ['dashboard', 'standings', 'playoffs', 'matches', 'players', 'admin'];
 
   const handleTabChange = (tab) => {
     if (tab === activeTab) return;
@@ -321,7 +321,9 @@ export default function App() {
       case 'dashboard':
         return html`<${Dashboard} setActiveTab=${handleTabChange} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'standings':
-        return html`<${Standings} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
+        return html`<${Standings} initialViewMode="table" activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
+      case 'playoffs':
+        return html`<${Standings} initialViewMode="bracket" activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'matches':
         return html`<${Matches} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} />`;
       case 'players':
@@ -336,6 +338,7 @@ export default function App() {
   const navItems = [
     { id: 'dashboard', label: t('navHome', lang), Icon: IconHome },
     { id: 'standings', label: t('navStandings', lang), Icon: IconTable },
+    { id: 'playoffs', label: lang === 'az' ? 'Pley-off' : 'Playoffs', Icon: IconBracket },
     { id: 'matches', label: t('navMatches', lang), Icon: IconBall },
     { id: 'players', label: t('navPlayers', lang), Icon: IconUsers }
   ];
@@ -394,7 +397,7 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#0C0E18] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#110F29] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
       <!-- Top UEFA-Inspired Competition Navbar (TDVBTLFOOTBALL) -->
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#220C54]/95 via-[#140D36]/95 to-[#0B2228]/95 backdrop-blur-xl border-b border-purple-400/25 shadow-lg shadow-purple-950/30 no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
@@ -700,7 +703,7 @@ export default function App() {
         `}
 
         <!-- Tournament Controls Bar (Season & Division) -->
-        <div className="bg-zinc-100/80 dark:bg-[#050508]/95 border-t border-zinc-200/80 dark:border-white/[0.06] py-2 w-full">
+        <div className="bg-zinc-100/80 dark:bg-[#161336]/95 border-t border-zinc-200/80 dark:border-purple-400/15 py-2 w-full">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             
             <!-- Season Selector -->
@@ -1051,9 +1054,9 @@ export default function App() {
         lang=${lang}
       />
 
-      <!-- Native Mobile 4-Tab Bottom Navigation Bar (Sofascore Standard, >=44px touch targets) -->
+      <!-- Native Mobile 5-Tab Bottom Navigation Bar (Sofascore Standard, >=44px touch targets) -->
       <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0D0F15]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] px-2 pt-1 grid grid-cols-4 gap-1 shadow-lg"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-1.5 pt-1 grid grid-cols-5 gap-1 shadow-lg"
         style=${{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}
       >
         ${navItems.map(item => {

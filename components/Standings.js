@@ -33,11 +33,11 @@ const normalizeStage = (stage) => {
   return s;
 };
 
-export default function Standings({ activeDivision, activeYear, lang = 'en', t = (k) => fallbackT(k, lang), onOpenPlayerProfile, onOpenTeamProfile }) {
+export default function Standings({ initialViewMode = 'table', activeDivision, activeYear, lang = 'en', t = (k) => fallbackT(k, lang), onOpenPlayerProfile, onOpenTeamProfile }) {
   const [table, setTable] = useState([]);
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'bracket'
+  const [viewMode, setViewMode] = useState(initialViewMode); // 'table' or 'bracket'
   const [tournamentTrack, setTournamentTrack] = useState('main'); // 'main' (1/8 Final Tree) or 'group_cup' (Group Playoff)
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [sortField, setSortField] = useState('points');
@@ -57,12 +57,12 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
     loadStandingsData();
   }, [activeDivision, activeYear]);
 
-  // Reset view mode, preview toggle, and group filter when division or year changes
+  // Sync view mode when navigating directly to Playoffs tab vs Standings tab
   useEffect(() => {
-    setViewMode('table');
+    setViewMode(initialViewMode);
     setShowEmptyPreview(false);
     setSelectedGroup('ALL');
-  }, [activeDivision, activeYear]);
+  }, [initialViewMode, activeDivision, activeYear]);
 
   const handleSort = (field) => {
     if (sortField === field) {
@@ -642,9 +642,9 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                   `}
 
                   <div className="overflow-x-auto no-scrollbar">
-                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#121624] text-zinc-800 dark:text-zinc-200">
+                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#19173A] text-zinc-800 dark:text-zinc-100">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#1A2033]/70 text-zinc-600 dark:text-zinc-400 text-[11px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-white/[0.08]">
+                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[11px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-purple-400/20">
                           <th className="py-3 px-2 sm:py-4 sm:px-6 text-center w-8 sm:w-14 tabular-nums">#</th>
                           <th className="py-3 px-2 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
@@ -697,7 +697,7 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                                 : 'srow-other';
 
                               return html`
-                                <tr key=${row.class} className=${`transition-colors duration-150 ${rowClass}`}>
+                                <tr key=${row.class} className=${`transition-colors duration-150 even:bg-zinc-50/40 dark:even:bg-white/[0.025] hover:bg-purple-50/40 dark:hover:bg-purple-500/10 ${rowClass}`}>
                                   <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-center font-black tabular-nums">
                                     ${isFirst 
                                       ? html`<span className="bg-emerald-500 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs font-black shadow-xs">1</span>`
