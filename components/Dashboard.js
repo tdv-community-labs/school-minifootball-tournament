@@ -36,10 +36,10 @@ const MiniCrest = ({ name, won }) => {
   const short = String(name || '?').replace(/\s+/g, '').slice(0, 3).toUpperCase();
   return html`
     <span
-      className=${`w-5 h-5 rounded text-[9px] font-display font-extrabold flex items-center justify-center shrink-0 border ${
+      className=${`w-6 h-6 rounded-full text-[9px] font-display font-extrabold flex items-center justify-center shrink-0 border ${
         won
-          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-400/40'
-          : 'bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 border-zinc-300/60 dark:border-white/[0.1]'
+          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-400/45 shadow-[0_0_10px_-2px_rgba(16,185,129,0.5)]'
+          : 'bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 border-zinc-300/60 dark:border-white/[0.12]'
       }`}
     >
       ${short}
@@ -305,7 +305,7 @@ export default function Dashboard({
                   key=${m.id}
                   type="button"
                   onClick=${() => setSelectedMatch(m)}
-                  className="snap-start shrink-0 w-[168px] sm:w-[182px] rounded-xl bg-white dark:bg-[#121521]/95 hover:bg-zinc-50 dark:hover:bg-[#181C2C] border border-zinc-200/90 dark:border-white/[0.1] hover:border-purple-500/50 p-2.5 text-left cursor-pointer pressable shadow-xs flex flex-col justify-between gap-2"
+                  className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-white dark:bg-[#0A0A0F] hover:bg-zinc-50 dark:hover:bg-[#111118] border border-zinc-200/90 dark:border-white/[0.09] hover:border-purple-500/50 p-3 text-left cursor-pointer pressable shadow-xs flex flex-col justify-between gap-2"
                 >
                   <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
                     <span className="text-purple-600 dark:text-purple-400 uppercase truncate">
@@ -347,23 +347,24 @@ export default function Dashboard({
 
       <!-- 2. UEFA 65% / 35% SPLIT STADIUM HERO (Immersive Match Feature + Stacked Headlines) -->
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <!-- LEFT 8 COLS (65%): Full-Bleed Stadium Feature Card -->
-        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl shadow-purple-950/30 min-h-[300px] sm:min-h-[350px] flex flex-col justify-between bg-[#0E0B1A] group">
+        <!-- LEFT 8 COLS (65%): Full-Bleed Royal Purple + Emerald Stadium Feature Card -->
+        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[300px] sm:min-h-[350px] flex flex-col justify-between group">
           <!-- Real YouTube Match Atmosphere Background -->
           <img
             src=${FEATURED_MATCH_ARTICLE.thumbnail}
             alt=${FEATURED_MATCH_ARTICLE.matchTitle}
-            className="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-[1.03] transition-transform duration-500"
+            className="absolute inset-0 w-full h-full object-cover opacity-38 mix-blend-luminosity group-hover:scale-[1.03] transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-tr from-[#0B0817] via-[#140E29]/80 to-emerald-950/35"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090A10] via-transparent to-black/30"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-950/90 via-purple-900/70 to-[#050507]/95"></div>
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-purple-500/25 blur-3xl"></div>
+          <div aria-hidden="true" className="pointer-events-none absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl"></div>
 
-          <!-- Embossed TDV School Crest Watermark -->
+          <!-- Embossed Circular TDV School Crest Watermark -->
           <img
             src="assets/tdv-logo.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute top-4 right-4 w-24 h-24 sm:w-32 sm:h-32 object-contain opacity-20"
+            className="pointer-events-none select-none absolute top-5 right-5 w-28 h-28 sm:w-36 sm:h-36 rounded-full object-contain opacity-20"
           />
 
           <!-- Top Bar inside Hero -->
@@ -400,7 +401,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => YOUTUBE_RECAPS[0] && setActiveYoutubeVideo(YOUTUBE_RECAPS[0])}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-display text-sm font-bold uppercase tracking-wider shadow-lg shadow-orange-950/50 cursor-pointer pressable"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-display text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-emerald-950/50 cursor-pointer pressable"
               >
                 <${IconPlay} className="w-4 h-4" />
                 <span>${lang === 'az' ? 'Oyunu İzlə' : 'Watch Match'}</span>
@@ -408,7 +409,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setIsArticleOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 cursor-pointer pressable"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 cursor-pointer pressable"
               >
                 <${IconNews} className="w-4 h-4 text-amber-300" />
                 <span>${lang === 'az' ? 'Tam Məqalə' : 'Full Article'}</span>
@@ -416,7 +417,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setActiveTab('standings')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600/80 hover:bg-purple-500 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-purple-400/35 cursor-pointer pressable"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600/85 hover:bg-purple-500 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-purple-400/40 cursor-pointer pressable"
               >
                 <${IconTable} className="w-4 h-4" />
                 <span>${lang === 'az' ? 'Cədvəl' : 'Standings'}</span>
@@ -744,12 +745,12 @@ export default function Dashboard({
 
                       ${leaderTab === 'rating'
                         ? html`
-                            <span className=${`px-2.5 py-1 rounded-lg font-display text-base font-extrabold tabular-nums shrink-0 ${getRatingClass(metricValue)}`}>
+                            <span className=${`w-11 h-11 rounded-full flex items-center justify-center font-display text-base font-extrabold tabular-nums shrink-0 shadow-sm ${getRatingClass(metricValue)}`}>
                               ${metricValue}
                             </span>
                           `
                         : html`
-                            <span className="px-2.5 py-1 rounded-lg bg-purple-600/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-display text-base font-extrabold tabular-nums shrink-0">
+                            <span className="w-11 h-11 rounded-full bg-purple-600/20 text-purple-700 dark:text-purple-300 border border-purple-500/35 flex items-center justify-center font-display text-base font-extrabold tabular-nums shrink-0">
                               ${metricValue}
                             </span>
                           `}

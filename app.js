@@ -16,7 +16,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v9';
+import Dashboard from './components/Dashboard.js?v=20261216_v10';
 import Standings from './components/Standings.js?v=20261216_v7';
 import Matches from './components/Matches.js?v=20261216_v7';
 import Players from './components/Players.js?v=20261216_v7';
@@ -400,9 +400,9 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F5F8] dark:bg-[#0A0B0F] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-zinc-50 dark:bg-[#030305] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
       <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
-      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#0D0F15]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
+      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#060609]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
           <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
             
@@ -433,11 +433,11 @@ export default function App() {
               </button>
             </div>
 
-            <!-- Desktop 4-Tab Nav with Sliding Active Indicator -->
-            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#12141C]/90 border border-zinc-200/80 dark:border-white/[0.09] p-1 rounded-xl shadow-xs">
+            <!-- Desktop 4-Tab Nav with Sliding Pill Indicator -->
+            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#0B0B10] border border-zinc-200/80 dark:border-white/[0.09] p-1 rounded-2xl shadow-xs">
               <div
                 aria-hidden="true"
-                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-lg bg-white dark:bg-gradient-to-r dark:from-purple-600/30 dark:to-emerald-500/20 border border-purple-300/70 dark:border-purple-400/35 shadow-sm pointer-events-none"
+                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-xl bg-white dark:bg-gradient-to-r dark:from-purple-600/35 dark:to-emerald-500/20 border border-purple-300/70 dark:border-purple-400/40 shadow-sm pointer-events-none"
                 style=${{
                   transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
                   width: `${sliderStyle.width}px`,
@@ -710,7 +710,7 @@ export default function App() {
         `}
 
         <!-- Tournament Controls Bar (Season & Division) -->
-        <div className="bg-zinc-100/80 dark:bg-[#0A0B0F]/95 border-t border-zinc-200/80 dark:border-white/[0.06] py-2 w-full">
+        <div className="bg-zinc-100/80 dark:bg-[#050508]/95 border-t border-zinc-200/80 dark:border-white/[0.06] py-2 w-full">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             
             <!-- Season Selector -->
@@ -750,10 +750,10 @@ export default function App() {
                   <button
                     key=${div.id}
                     onClick=${() => setActiveDivision(div.id)}
-                    className=${`px-3 py-1.5 rounded-md text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer pressable ${
+                    className=${`px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer pressable ${
                       isSelected 
-                        ? 'bg-purple-600 text-white border border-purple-500/60 shadow-xs' 
-                        : 'bg-white dark:bg-[#12141C] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
+                        ? 'bg-gradient-to-r from-purple-600 to-purple-500 text-white border border-purple-400/50 shadow-sm shadow-purple-600/30' 
+                        : 'bg-white dark:bg-[#0D0D13] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
                     }`}
                   >
                     ${div.label}
