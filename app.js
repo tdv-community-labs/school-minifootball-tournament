@@ -417,14 +417,14 @@ export default function App() {
             </div>
 
             <!-- Desktop Nav Items -->
-            <nav className="hidden lg:flex items-center space-x-1 bg-zinc-100/80 dark:bg-[#030303]/60 border border-zinc-200/60 dark:border-white/[0.06] p-1 rounded-2xl backdrop-blur-md">
+            <nav className="hidden lg:flex items-center space-x-1 bg-zinc-100/80 dark:bg-[#030303]/60 border border-zinc-200/60 dark:border-white/[0.06] p-1 rounded-2xl backdrop-blur-md overflow-x-auto no-scrollbar max-w-full">
               ${navItems.map(item => {
                 const isActive = activeTab === item.id;
                 return html`
                   <button
                     key=${item.id}
                     onClick=${() => handleTabChange(item.id)}
-                    className=${`px-3.5 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-150 flex items-center space-x-2 cursor-pointer ${
+                    className=${`px-2.5 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-150 flex items-center space-x-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive 
                         ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-sm border border-purple-200/80 dark:border-purple-800/40' 
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-white/50 dark:hover:bg-zinc-900/50'
