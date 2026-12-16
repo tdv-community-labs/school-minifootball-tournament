@@ -58,6 +58,8 @@ export default function Dashboard({
     leader: '-'
   });
   const [miniStandings, setMiniStandings] = useState([]);
+  const [allDivisionMatches, setAllDivisionMatches] = useState([]);
+  const [allStandings, setAllStandings] = useState([]);
   const [topPlayers, setTopPlayers] = useState([]);
   const [topScorers, setTopScorers] = useState([]);
   const [topAssists, setTopAssists] = useState([]);
@@ -98,7 +100,9 @@ export default function Dashboard({
       const leader = standings && standings[0] ? standings[0].class : '-';
 
       setStats({ totalPlayers, totalMatches, totalGoals, leader });
+      setAllStandings(standings || []);
       setMiniStandings((standings || []).slice(0, 5));
+      setAllDivisionMatches(matches);
 
       const rankedPlayers = [...players]
         .filter((p) => p.matchesPlayed > 0 || p.goals > 0 || p.assists > 0)
@@ -225,6 +229,45 @@ export default function Dashboard({
   const featuredMatch = recentMatches[0] || null;
   const secondaryMatches = recentMatches.slice(1);
 
+  // Real data-driven Season Recap (MVP, Biggest Win, Highest Scoring Match, Best Attack, Best Defense)
+  const seasonRecap = useMemo(() => {
+    let biggestWin = null;
+    let maxMargin = -1;
+    let highestScoring = null;
+    let maxGoals = -1;
+
+    allDivisionMatches.forEach((m) => {
+      const sA = Number(m.scoreA);
+      const sB = Number(m.scoreB);
+      if (!Number.isFinite(sA) || !Number.isFinite(sB)) return;
+      const margin = Math.abs(sA - sB);
+      const total = sA + sB;
+      if (margin > maxMargin && margin > 0) {
+        maxMargin = margin;
+        biggestWin = { match: m, winner: sA > sB ? m.teamA : m.teamB, score: `${sA}–${sB}`, margin };
+      }
+      if (total > maxGoals) {
+        maxGoals = total;
+        highestScoring = { match: m, score: `${sA}–${sB}`, total };
+      }
+    });
+
+    const bestAttack = allStandings.length > 0
+      ? [...allStandings].sort((a, b) => Number(b.gf || 0) - Number(a.gf || 0))[0]
+      : null;
+
+    const bestDefense = allStandings.length > 0
+      ? [...allStandings]
+          .filter((t) => Number(t.played || 0) > 0)
+          .sort((a, b) => Number(a.ga || 0) - Number(b.ga || 0))[0]
+      : null;
+
+    const mvp = topPlayers[0] || null;
+    const videoMatches = allDivisionMatches.filter((m) => m.videoUrl || m.youtubeUrl).slice(0, 4);
+
+    return { biggestWin, highestScoring, bestAttack, bestDefense, mvp, videoMatches };
+  }, [allDivisionMatches, allStandings, topPlayers]);
+
   return html`
     <div className="space-y-6">
       <!-- Signature TDV BTL Royal Purple & Pitch Emerald Hero Banner (Elevated Broadcast Identity) -->
@@ -329,6 +372,117 @@ export default function Dashboard({
           </div>
         </div>
       </section>
+
+      <!-- Season Recap Strip (Real Data Highlights: MVP, Biggest Win, Goal Fest, Best Attack) -->
+      ${(seasonRecap.mvp || seasonRecap.biggestWin || seasonRecap.highestScoring || seasonRecap.bestAttack) && html`
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-purple-500 to-emerald-400"></span>
+              <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                ${lang === 'az' ? 'Mövsüm İcmalı & Rekordlar' : 'Season Recap & Highlights'}
+              </h3>
+            </div>
+            <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 tabular-nums">
+              ${activeYear} • ${fallbackGetDivisionLabel(activeDivision, lang)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${seasonRecap.mvp && html`
+              <button
+                type="button"
+                onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(seasonRecap.mvp.name)}
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">
+                    ${lang === 'az' ? 'Mövsümün MVP-si' : 'Season MVP'}
+                  </span>
+                  <span className=${`px-2 py-0.5 rounded-md font-display text-sm font-extrabold tabular-nums ${getRatingClass(seasonRecap.mvp.overallRating)}`}>
+                    ${seasonRecap.mvp.overallRating}
+                  </span>
+                </div>
+                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-500 transition-colors truncate">
+                  ${seasonRecap.mvp.name}
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${seasonRecap.mvp.class} • ${seasonRecap.mvp.goals || 0}G / ${seasonRecap.mvp.assists || 0}A
+                </div>
+              </button>
+            `}
+
+            ${seasonRecap.biggestWin && html`
+              <button
+                type="button"
+                onClick=${() => setSelectedMatch(seasonRecap.biggestWin.match)}
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                    ${lang === 'az' ? 'Ən Böyük Qələbə' : 'Biggest Win'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-display text-sm font-extrabold tabular-nums">
+                    ${seasonRecap.biggestWin.score}
+                  </span>
+                </div>
+                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
+                  ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                  ${seasonRecap.biggestWin.winner} (+${seasonRecap.biggestWin.margin} ${lang === 'az' ? 'fərq' : 'GD'})
+                </div>
+              </button>
+            `}
+
+            ${seasonRecap.highestScoring && html`
+              <button
+                type="button"
+                onClick=${() => setSelectedMatch(seasonRecap.highestScoring.match)}
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">
+                    ${lang === 'az' ? 'Ən Qollu Matç' : 'Goal Fest'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-300 font-display text-sm font-extrabold tabular-nums">
+                    ${seasonRecap.highestScoring.total} ${lang === 'az' ? 'QOL' : 'GLS'}
+                  </span>
+                </div>
+                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-400 transition-colors truncate">
+                  ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                  ${seasonRecap.highestScoring.match.stage || activeYear}
+                </div>
+              </button>
+            `}
+
+            ${seasonRecap.bestAttack && html`
+              <button
+                type="button"
+                onClick=${() => setActiveTab('standings')}
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                    ${lang === 'az' ? 'Ən Güclü Hücum' : 'Top Attack'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-display text-sm font-extrabold tabular-nums">
+                    ${seasonRecap.bestAttack.gf} ${lang === 'az' ? 'QOL' : 'GF'}
+                  </span>
+                </div>
+                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
+                  ${seasonRecap.bestAttack.class}
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                  ${seasonRecap.bestAttack.played} ${lang === 'az' ? 'oyun' : 'matches'} • ${seasonRecap.bestDefense ? `${lang === 'az' ? 'Ən yaxşı müdafiə' : 'Best def'}: ${seasonRecap.bestDefense.class} (${seasonRecap.bestDefense.ga})` : `${seasonRecap.bestAttack.points} pts`}
+                </div>
+              </button>
+            `}
+          </div>
+        </section>
+      `}
 
       <!-- Main Sofascore 2-Column Data Grid -->
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

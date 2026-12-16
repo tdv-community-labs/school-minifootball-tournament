@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v3';
-import Standings from './components/Standings.js?v=20261216_v3';
-import Matches from './components/Matches.js?v=20261216_v3';
-import Players from './components/Players.js?v=20261216_v3';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v3';
+import Dashboard from './components/Dashboard.js?v=20261216_v4';
+import Standings from './components/Standings.js?v=20261216_v4';
+import Matches from './components/Matches.js?v=20261216_v4';
+import Players from './components/Players.js?v=20261216_v4';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v4';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -412,8 +412,8 @@ export default function App() {
                 className="flex items-center space-x-2.5 cursor-pointer shrink-0 group pressable text-left"
                 onClick=${() => handleTabChange('dashboard')}
               >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-purple-700/20 to-emerald-500/15 border border-purple-500/30 dark:border-purple-400/25 flex items-center justify-center p-1 shadow-xs shrink-0">
-                  <${SiteLogo} className="w-full h-full object-contain" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-purple-700/25 to-emerald-500/20 border border-purple-500/35 flex items-center justify-center p-1.5 shadow-xs shrink-0 overflow-hidden">
+                  <img src="assets/tdv-logo.png" alt="TDV BTL" className="w-full h-full object-contain" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -524,21 +524,19 @@ export default function App() {
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="text-[11px]">🇬🇧</span>
-                  <span className="text-[10px] uppercase font-bold">EN</span>
+                  <span className="text-[11px] uppercase font-bold">EN</span>
                 </button>
                 <button
                   type="button"
                   title="Azərbaycan dili"
                   onClick=${() => handleLangChange('az')}
-                  className=${`px-2 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer ${
+                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center cursor-pointer ${
                     lang === 'az'
                       ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-xs'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="text-[11px]">🇦🇿</span>
-                  <span className="text-[10px] uppercase font-bold">AZ</span>
+                  <span className="text-[11px] uppercase font-bold">AZ</span>
                 </button>
               </div>
 
