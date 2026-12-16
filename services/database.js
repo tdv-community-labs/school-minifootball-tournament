@@ -1592,6 +1592,86 @@ export const db = {
     });
 
     playerMatches.sort((a, b) => (b.date || b.year || '').localeCompare(a.date || a.year || ''));
+
+    // Approximate match-by-match goal distribution for archived seasons without per-match playerStats
+    const recordedMatchIds = new Set(playerMatches.map(pm => pm.id));
+    const normTeam = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, '');
+
+    seasons.forEach(s => {
+      const recordedGoalsInSeason = playerMatches
+        .filter(pm => pm.year === s.year)
+        .reduce((acc, pm) => acc + (Number(pm.goals) || 0), 0);
+      let remainingGoals = Math.max(0, (Number(s.goals) || 0) - recordedGoalsInSeason);
+      if (remainingGoals <= 0 || !s.class || s.class === '-') return;
+
+      const sTeamNorm = normTeam(s.class);
+      const teamMatches = allMatches.filter(m => {
+        if (recordedMatchIds.has(m.id)) return false;
+        if (m.year && s.year && m.year !== s.year) return false;
+        const isA = normTeam(m.teamA) === sTeamNorm;
+        const isB = normTeam(m.teamB) === sTeamNorm;
+        if (!isA && !isB) return false;
+        const tGoals = isA ? Number(m.scoreA) : Number(m.scoreB);
+        return Number.isFinite(tGoals) && tGoals > 0;
+      });
+
+      if (teamMatches.length === 0) return;
+
+      // Stable deterministic weighting by team goals in each match (capped at teamGoals)
+      const candidates = teamMatches.map(m => {
+        const isA = normTeam(m.teamA) === sTeamNorm;
+        const teamGoals = Math.max(1, Number(isA ? m.scoreA : m.scoreB) || 0);
+        const seedStr = `${targetKey}|${m.id || ''}|${m.teamA}|${m.teamB}`;
+        let h = 0;
+        for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
+        return { match: m, teamGoals, allocated: 0, weight: teamGoals * 10 + (h % 9) };
+      }).sort((a, b) => b.weight - a.weight);
+
+      const totalCapacity = candidates.reduce((acc, c) => acc + c.teamGoals, 0);
+      let toAssign = Math.min(remainingGoals, totalCapacity);
+
+      // First pass: assign at least 1 goal to highest-scoring matches, then round-robin
+      let guard = 0;
+      while (toAssign > 0 && guard < 200) {
+        let progressed = false;
+        for (const c of candidates) {
+          if (toAssign <= 0) break;
+          if (c.allocated < c.teamGoals) {
+            c.allocated += 1;
+            toAssign -= 1;
+            progressed = true;
+          }
+        }
+        if (!progressed) break;
+        guard++;
+      }
+
+      candidates
+        .filter(c => c.allocated > 0)
+        .forEach(c => {
+          const m = c.match;
+          recordedMatchIds.add(m.id);
+          playerMatches.push({
+            id: m.id,
+            year: m.year || s.year,
+            division: m.division,
+            stage: m.stage || 'Qrup',
+            date: m.date,
+            teamA: m.teamA,
+            teamB: m.teamB,
+            scoreA: m.scoreA,
+            scoreB: m.scoreB,
+            goals: c.allocated,
+            assists: 0,
+            rating: null,
+            isKeeper: s.isKeeper || false,
+            isEstimated: true,
+            videoUrl: m.videoUrl || m.youtubeUrl
+          });
+        });
+    });
+
+    playerMatches.sort((a, b) => (b.date || b.year || '').localeCompare(a.date || a.year || ''));
     const latestSeason = seasons[0];
 
     return {

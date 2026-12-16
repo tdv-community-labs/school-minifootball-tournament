@@ -1,0 +1,9 @@
+# TDV BTL Match Video Analytics — Hybrid Gemini 4 Hydrogen + YOLO11/ByteTrack CV Stack
+# Install: pip install -r tools/requirements-analytics.txt
+requests>=2.31.0
+yt-dlp>=2024.10.0
+opencv-python>=4.10.0
+numpy>=1.26.0
+scikit-learn>=1.5.0
+ultralytics>=8.3.0
+supervision>=0.24.0

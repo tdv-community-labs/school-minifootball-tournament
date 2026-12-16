@@ -33,6 +33,7 @@ import argparse
 import base64
 import json
 import os
+from typing import Dict, Optional, Tuple
 import re
 import subprocess
 import sys
@@ -270,7 +271,7 @@ def call_gemini(
             "responseMimeType": "application/json",
         },
     }
-    fallback_models = [model] + [m for m in ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3-flash-preview"] if m != model]
+    fallback_models = [model] + [m for m in ["gemini-4-hydrogen", "gemini-3.1-pro-preview", "gemini-3-flash-preview"] if m != model]
     last_err = None
     for idx, cur_model in enumerate(fallback_models):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={api_key}"
@@ -465,73 +466,221 @@ def call_deepseek(sheets: list[tuple[str, str]], prompt: str, model: str, api_ke
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 3. OPTIONAL FUTURE HEATMAP PASS (YOLO11 + BYTETRACK + HOMOGRAPHY)
+# 3. HYBRID CV ENGINE: YOLO11 + BYTETRACK + JERSEY K-MEANS + HOMOGRAPHY HEATMAP
+#    (Inspired by roboflow/sports & supervision football tracking architecture)
 # ─────────────────────────────────────────────────────────────────────────────
-def run_optional_bytetrack_heatmap(video_path: str, sample_fps: float = 1.5, yolo_model: str = "yolo11n.pt") -> dict:
-    """Lazy-imported optional CV heatmap pass for tripod-mounted matches."""
-    import cv2
-    import numpy as np
-    from sklearn.cluster import KMeans
-    from ultralytics import YOLO
+def run_optional_bytetrack_heatmap(
+    video_path: str,
+    sample_fps: float = 2.0,
+    yolo_model: str = "yolo11n.pt",
+    team_a: str = "Team A",
+    team_b: str = "Team B",
+    pitch_points: Optional[str] = None,
+) -> dict:
+    """
+    Runs YOLO11/YOLOv8 + ByteTrack multi-object tracking on a match video:
+      1. Tracks players (class 0) & ball (class 32) with persistent ByteTrack IDs.
+      2. Filters green pitch pixels out of torso crops before K-Means team clustering.
+      3. Projects foot coordinates onto a 100x100 tactical pitch via OpenCV Homography.
+      4. Outputs Team A/B heatmaps, per-track-ID player heatmaps, average positions,
+         and CV-estimated ball possession %.
+    """
+    try:
+        import cv2
+        import numpy as np
+        from sklearn.cluster import KMeans
+        from ultralytics import YOLO
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Missing CV dependency ({exc}). Install with:\n"
+            "  pip install -r tools/requirements-analytics.txt"
+        ) from exc
 
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    step = max(1, int(round(fps / sample_fps)))
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    step = max(1, int(round(fps / max(0.5, sample_fps))))
     ret, first_frame = cap.read()
     if not ret:
-        raise RuntimeError("Could not read first frame for heatmap.")
+        cap.release()
+        raise RuntimeError("Could not read first frame for ByteTrack heatmap.")
 
     h, w = first_frame.shape[:2]
-    src = np.array([[w * 0.05, h * 0.15], [w * 0.95, h * 0.15], [w * 0.98, h * 0.95], [w * 0.02, h * 0.95]], dtype=np.float32)
+    if pitch_points:
+        # Expected format: "x1,y1;x2,y2;x3,y3;x4,y4" (TL, TR, BR, BL in normalized 0..1 or pixels)
+        pts = []
+        for pair in pitch_points.split(";"):
+            px_s, py_s = pair.strip().split(",")
+            px_f, py_f = float(px_s), float(py_s)
+            if px_f <= 1.0 and py_f <= 1.0:
+                px_f, py_f = px_f * w, py_f * h
+            pts.append([px_f, py_f])
+        src = np.array(pts[:4], dtype=np.float32)
+    else:
+        # Default perspective trapezoid for elevated school minifootball sideline camera
+        src = np.array(
+            [[w * 0.05, h * 0.16], [w * 0.95, h * 0.16], [w * 0.98, h * 0.95], [w * 0.02, h * 0.95]],
+            dtype=np.float32,
+        )
     dst = np.array([[0, 0], [100, 0], [100, 100], [0, 100]], dtype=np.float32)
     homography, _ = cv2.findHomography(src, dst)
 
-    print(f"[Heatmap] Running optional {yolo_model} + ByteTrack...")
+    print(f"[ByteTrack] Running {yolo_model} + ByteTrack @ {sample_fps} FPS ({total_frames} total frames)...")
     model = YOLO(yolo_model)
-    detections = []
+
+    detections = []  # (frame_idx, track_id, px, py, hsv_vec)
+    ball_frames = {}  # frame_idx -> (bx, by)
     frame_idx = 0
+    sampled = 0
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+
     while True:
         ret, frame = cap.read()
         if not ret:
             break
         if frame_idx % step == 0:
-            res = model.track(frame, classes=[0], persist=True, tracker="bytetrack.yaml", verbose=False)
-            if res and res[0].boxes is not None:
-                for box in res[0].boxes.xyxy.cpu().numpy():
+            sampled += 1
+            res = model.track(
+                frame,
+                classes=[0, 32],
+                persist=True,
+                tracker="bytetrack.yaml",
+                conf=0.28,
+                verbose=False,
+            )
+            if res and res[0].boxes is not None and len(res[0].boxes) > 0:
+                boxes_xyxy = res[0].boxes.xyxy.cpu().numpy()
+                classes = res[0].boxes.cls.cpu().numpy().astype(int)
+                track_ids = (
+                    res[0].boxes.id.cpu().numpy().astype(int)
+                    if res[0].boxes.id is not None
+                    else np.arange(len(boxes_xyxy))
+                )
+                for box, cls_id, tid in zip(boxes_xyxy, classes, track_ids):
                     x1, y1, x2, y2 = [int(v) for v in box]
                     cx, foot_y = (x1 + x2) / 2.0, float(y2)
                     pt = cv2.perspectiveTransform(np.array([[[cx, foot_y]]], dtype=np.float32), homography)[0][0]
                     px, py = float(pt[0]), float(pt[1])
                     if not (0 <= px <= 100 and 0 <= py <= 100):
                         continue
-                    crop = frame[max(0, y1):min(h, y2), max(0, x1):min(w, x2)]
-                    if crop.size == 0 or crop.shape[0] < 12 or crop.shape[1] < 8:
+                    if cls_id == 32:
+                        ball_frames[frame_idx] = (px, py)
                         continue
-                    torso = crop[int(crop.shape[0]*0.2):int(crop.shape[0]*0.55), int(crop.shape[1]*0.25):int(crop.shape[1]*0.75)]
-                    if torso.size > 0:
-                        hsv = cv2.cvtColor(torso, cv2.COLOR_BGR2HSV).reshape(-1, 3).mean(axis=0)
-                        detections.append((px, py, hsv))
+                    crop = frame[max(0, y1):min(h, y2), max(0, x1):min(w, x2)]
+                    if crop.size == 0 or crop.shape[0] < 14 or crop.shape[1] < 8:
+                        continue
+                    torso = crop[
+                        int(crop.shape[0] * 0.18):int(crop.shape[0] * 0.52),
+                        int(crop.shape[1] * 0.22):int(crop.shape[1] * 0.78),
+                    ]
+                    if torso.size == 0:
+                        continue
+                    hsv_img = cv2.cvtColor(torso, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+                    # Mask out green pitch background (H in [35, 85] & S > 45)
+                    non_green = hsv_img[~((hsv_img[:, 0] >= 35) & (hsv_img[:, 0] <= 85) & (hsv_img[:, 1] > 45))]
+                    sample_pixels = non_green if len(non_green) >= 8 else hsv_img
+                    jersey_hsv = np.median(sample_pixels, axis=0)
+                    detections.append((frame_idx, int(tid), px, py, jersey_hsv))
+            if sampled % 60 == 0:
+                print(f"  [ByteTrack] Processed {sampled} sampled frames ({len(detections)} player tracks)...")
         frame_idx += 1
     cap.release()
 
-    if len(detections) < 10:
-        return {"teamA": [], "teamB": [], "playerHeatmaps": {}}
+    if len(detections) < 12:
+        return {"teamA": [], "teamB": [], "playerHeatmaps": {}, "ballPossession": None}
 
-    labels = KMeans(n_clusters=2, n_init=10, random_state=42).fit(np.array([d[2] for d in detections])).labels_
-    swap = np.mean([d[0] for d, lb in zip(detections, labels) if lb == 0]) > np.mean([d[0] for d, lb in zip(detections, labels) if lb == 1])
+    # Team clustering via K-Means on non-green jersey HSV
+    hsv_matrix = np.array([d[4] for d in detections], dtype=np.float32)
+    raw_labels = KMeans(n_clusters=2, n_init=10, random_state=42).fit(hsv_matrix).labels_
+
+    # Majority-vote team assignment per persistent ByteTrack track_id for temporal stability
+    tid_votes: Dict[int, list] = {}
+    for (_, tid, _, _, _), lb in zip(detections, raw_labels):
+        tid_votes.setdefault(tid, []).append(int(lb))
+    tid_team = {tid: (1 if sum(v) >= len(v) / 2.0 else 0) for tid, v in tid_votes.items()}
+
+    # Ensure Team A = left side average X, Team B = right side average X
+    xs_0 = [d[2] for d in detections if tid_team[d[1]] == 0]
+    xs_1 = [d[2] for d in detections if tid_team[d[1]] == 1]
+    swap = (np.mean(xs_0) if xs_0 else 50.0) > (np.mean(xs_1) if xs_1 else 50.0)
+
+    def resolve_team(tid: int) -> int:
+        lb = tid_team[tid]
+        return (1 - lb) if swap else lb
 
     def to_grid(pts, gx=12, gy=8):
-        bins = {}
+        bins: Dict[Tuple[int, int], int] = {}
         for px, py in pts:
-            bx, by = min(gx - 1, int(px / (100.0 / gx))), min(gy - 1, int(py / (100.0 / gy)))
+            bx = min(gx - 1, max(0, int(px / (100.0 / gx))))
+            by = min(gy - 1, max(0, int(py / (100.0 / gy))))
             bins[(bx, by)] = bins.get((bx, by), 0) + 1
         mx = max(bins.values(), default=1)
-        return [{"x": round((bx + 0.5) * (100.0 / gx), 1), "y": round((by + 0.5) * (100.0 / gy), 1), "v": round(c / mx, 3)} for (bx, by), c in bins.items() if c / mx >= 0.08]
+        return [
+            {
+                "x": round((bx + 0.5) * (100.0 / gx), 1),
+                "y": round((by + 0.5) * (100.0 / gy), 1),
+                "v": round(c / mx, 3),
+            }
+            for (bx, by), c in bins.items()
+            if c / mx >= 0.08
+        ]
 
-    pts_a = [(d[0], d[1]) for d, lb in zip(detections, labels) if ((1 - lb) if swap else lb) == 0]
-    pts_b = [(d[0], d[1]) for d, lb in zip(detections, labels) if ((1 - lb) if swap else lb) == 1]
-    return {"teamA": to_grid(pts_a), "teamB": to_grid(pts_b), "playerHeatmaps": {}}
+    pts_a, pts_b = [], []
+    by_track: Dict[int, list] = {}
+    frame_players: Dict[int, list] = {}
+    for fidx, tid, px, py, _ in detections:
+        team_idx = resolve_team(tid)
+        if team_idx == 0:
+            pts_a.append((px, py))
+        else:
+            pts_b.append((px, py))
+        by_track.setdefault(tid, []).append((px, py))
+        frame_players.setdefault(fidx, []).append((team_idx, px, py))
+
+    # Top 5 most-tracked persistent players per team -> playerHeatmaps
+    player_heatmaps = {}
+    for team_idx, t_name in [(0, team_a), (1, team_b)]:
+        t_tracks = sorted(
+            [(tid, pts) for tid, pts in by_track.items() if resolve_team(tid) == team_idx and len(pts) >= 10],
+            key=lambda kv: len(kv[1]),
+            reverse=True,
+        )[:5]
+        for slot, (tid, pts) in enumerate(t_tracks, start=1):
+            player_heatmaps[f"{t_name} #{slot} (ID {tid})"] = to_grid(pts, gx=10, gy=6)
+
+    # CV Ball Possession Estimation (nearest player to ball per frame)
+    poss_a = 0
+    poss_b = 0
+    for fidx, (bx, by) in ball_frames.items():
+        players_in_f = frame_players.get(fidx, [])
+        if not players_in_f:
+            continue
+        nearest_team = min(players_in_f, key=lambda p: (p[1] - bx) ** 2 + (p[2] - by) ** 2)[0]
+        if nearest_team == 0:
+            poss_a += 1
+        else:
+            poss_b += 1
+
+    ball_possession = None
+    if poss_a + poss_b >= 10:
+        pct_a = int(round(100.0 * poss_a / (poss_a + poss_b)))
+        ball_possession = [pct_a, 100 - pct_a]
+
+    print(
+        f"[ByteTrack] Complete! Team A points: {len(pts_a)} | Team B points: {len(pts_b)} | "
+        f"Tracked Players: {len(player_heatmaps)} | Ball frames: {len(ball_frames)}"
+    )
+    return {
+        "teamA": to_grid(pts_a),
+        "teamB": to_grid(pts_b),
+        "playerHeatmaps": player_heatmaps,
+        "ballPossession": ball_possession,
+        "meta": {
+            "engine": f"{yolo_model}+ByteTrack+Homography",
+            "sampledFrames": sampled,
+            "ballFrames": len(ball_frames),
+        },
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -547,75 +696,96 @@ def main():
     parser.add_argument("--score-a", type=int, default=None, help="Optional known final score for Team A")
     parser.add_argument("--score-b", type=int, default=None, help="Optional known final score for Team B")
     parser.add_argument("--provider", choices=["gemini", "deepseek"], default="gemini", help="Multimodal AI provider")
-    parser.add_argument("--model", default=None, help="Override model name (default: gemini-2.5-flash or deepseek-v4.1-flash-1214)")
+    parser.add_argument("--model", default=None, help="Override model name (default: gemini-4-hydrogen or deepseek-v4.1-flash-1214)")
     parser.add_argument("--api-key", default=None, help="API key (or set GEMINI_API_KEY / DEEPSEEK_API_KEY env var)")
     parser.add_argument("--deepseek-base-url", default="https://api.deepseek.com/v1", help="OpenAI-compatible DeepSeek endpoint")
     parser.add_argument("--interval", type=float, default=4.0, help="Seconds between sampled frames (default: 4.0)")
     parser.add_argument("--max-sheets", type=int, default=45, help="Max 3x2 storyboard sheets to send (default: 45)")
     parser.add_argument("--chunk-minutes", type=int, default=4, help="Window size in minutes for chunked YouTube precision scan (0 = single pass)")
     parser.add_argument("--duration-minutes", type=int, default=20, help="Total video duration in minutes for chunked scan (default: 20)")
-    parser.add_argument("--with-heatmap", action="store_true", help="Also run optional YOLO+ByteTrack heatmap extraction")
+    parser.add_argument("--with-heatmap", action="store_true", help="Also run YOLO11+ByteTrack heatmap & possession extraction")
+    parser.add_argument("--heatmap-only", action="store_true", help="Run ONLY YOLO11+ByteTrack CV heatmap pass (no AI API call)")
+    parser.add_argument("--track-fps", type=float, default=2.0, help="Sampling FPS for ByteTrack CV pass (default: 2.0)")
+    parser.add_argument("--yolo-model", default="yolo11n.pt", help="YOLO weights for ByteTrack pass (default: yolo11n.pt)")
+    parser.add_argument("--pitch-points", default=None, help="Optional 4 pitch corners 'x1,y1;x2,y2;x3,y3;x4,y4' for homography")
     args = parser.parse_args()
 
     if not args.youtube and not args.video:
         parser.error("Provide either --youtube URL or --video path.")
 
     api_key = args.api_key or (os.environ.get("GEMINI_API_KEY") if args.provider == "gemini" else os.environ.get("DEEPSEEK_API_KEY"))
-    if not api_key:
+    if not args.heatmap_only and not api_key:
         env_var = "GEMINI_API_KEY" if args.provider == "gemini" else "DEEPSEEK_API_KEY"
         parser.error(f"Missing API key. Set {env_var} environment variable or pass --api-key.")
 
-    model = args.model or ("gemini-3.1-flash-lite" if args.provider == "gemini" else "deepseek-v4.1-flash-1214")
+    model = args.model or ("gemini-4-hydrogen" if args.provider == "gemini" else "deepseek-v4.1-flash-1214")
     repo_root = Path(__file__).resolve().parent.parent
     analytics_path = repo_root / "data" / "match-analytics.json"
 
     prompt = build_sofascore_prompt(args.team_a, args.team_b, args.score_a, args.score_b)
+    parsed = {}
     heatmap_data = None
 
-    if args.provider == "gemini" and args.youtube and not args.video and not args.with_heatmap:
-        if args.chunk_minutes > 0:
-            parsed = analyze_youtube_chunked(
-                args.youtube, args.team_a, args.team_b,
-                args.duration_minutes, args.chunk_minutes,
-                model, api_key, args.score_a, args.score_b,
-            )
+    # 1. Multimodal AI Pass (Gemini 4 Hydrogen native YouTube OR local storyboard fallback)
+    if not args.heatmap_only:
+        if args.provider == "gemini" and args.youtube and not args.video:
+            if args.chunk_minutes > 0:
+                parsed = analyze_youtube_chunked(
+                    args.youtube, args.team_a, args.team_b,
+                    args.duration_minutes, args.chunk_minutes,
+                    model, api_key, args.score_a, args.score_b,
+                )
+            else:
+                parsed = call_gemini(None, prompt, model, api_key, youtube_url=args.youtube)
         else:
-            parsed = call_gemini(None, prompt, model, api_key, youtube_url=args.youtube)
-    else:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                video_path = args.video or download_youtube(args.youtube, tmpdir)
+                sheets = build_storyboards(video_path, interval_sec=args.interval, max_sheets=args.max_sheets)
+                if args.provider == "gemini":
+                    parsed = call_gemini(sheets, prompt, model, api_key)
+                else:
+                    parsed = call_deepseek(sheets, prompt, model, api_key, args.deepseek_base_url)
+
+    # 2. Hybrid YOLO11 + ByteTrack + Homography CV Heatmap Pass
+    if args.with_heatmap or args.heatmap_only:
         with tempfile.TemporaryDirectory() as tmpdir:
             video_path = args.video or download_youtube(args.youtube, tmpdir)
-            sheets = build_storyboards(video_path, interval_sec=args.interval, max_sheets=args.max_sheets)
-            if args.provider == "gemini":
-                parsed = call_gemini(sheets, prompt, model, api_key)
-            else:
-                parsed = call_deepseek(sheets, prompt, model, api_key, args.deepseek_base_url)
-            if args.with_heatmap:
-                heatmap_data = run_optional_bytetrack_heatmap(video_path)
+            heatmap_data = run_optional_bytetrack_heatmap(
+                video_path,
+                sample_fps=args.track_fps,
+                yolo_model=args.yolo_model,
+                team_a=args.team_a,
+                team_b=args.team_b,
+                pitch_points=args.pitch_points,
+            )
 
-    print(f"[4/4] Merging Sofascore analytics into {analytics_path} for '{args.match_id}'...")
+    print(f"[4/4] Merging Sofascore + ByteTrack analytics into {analytics_path} for '{args.match_id}'...")
     data = json.loads(analytics_path.read_text(encoding="utf-8")) if analytics_path.exists() else {}
     entry = data.get(args.match_id, {"matchId": args.match_id})
-    entry.update({
-        "matchId": args.match_id,
-        "teamA": args.team_a,
-        "teamB": args.team_b,
-        "scoreA": args.score_a if args.score_a is not None else parsed.get("scoreA", entry.get("scoreA", 0)),
-        "scoreB": args.score_b if args.score_b is not None else parsed.get("scoreB", entry.get("scoreB", 0)),
-        "isRealAnalytics": True,
-        "analyticsProvider": f"{args.provider}:{model}",
-        "tacticalSummary": parsed.get("tacticalSummary", ""),
-        "teamRatings": parsed.get("teamRatings", entry.get("teamRatings", {})),
-        "stats": parsed.get("stats", entry.get("stats", {})),
-        "shots": parsed.get("shots", []),
-        "commentary": parsed.get("commentary", []),
-        "momentum": parsed.get("momentum", []),
-        "lineupA": parsed.get("lineupA", entry.get("lineupA", [])),
-        "lineupB": parsed.get("lineupB", entry.get("lineupB", [])),
-    })
+    if not args.heatmap_only:
+        entry.update({
+            "matchId": args.match_id,
+            "teamA": args.team_a,
+            "teamB": args.team_b,
+            "scoreA": args.score_a if args.score_a is not None else parsed.get("scoreA", entry.get("scoreA", 0)),
+            "scoreB": args.score_b if args.score_b is not None else parsed.get("scoreB", entry.get("scoreB", 0)),
+            "isRealAnalytics": True,
+            "analyticsProvider": f"{args.provider}:{model}" + ("+bytetrack" if heatmap_data else ""),
+            "tacticalSummary": parsed.get("tacticalSummary", entry.get("tacticalSummary", "")),
+            "teamRatings": parsed.get("teamRatings", entry.get("teamRatings", {})),
+            "stats": parsed.get("stats", entry.get("stats", {})),
+            "shots": parsed.get("shots", entry.get("shots", [])),
+            "commentary": parsed.get("commentary", entry.get("commentary", [])),
+            "momentum": parsed.get("momentum", entry.get("momentum", [])),
+            "lineupA": parsed.get("lineupA", entry.get("lineupA", [])),
+            "lineupB": parsed.get("lineupB", entry.get("lineupB", [])),
+        })
     if args.youtube:
         entry["videoUrl"] = args.youtube
     if heatmap_data is not None:
         entry["heatmapData"] = heatmap_data
+        if heatmap_data.get("ballPossession"):
+            entry.setdefault("stats", {})["possession"] = heatmap_data["ballPossession"]
 
     data[args.match_id] = entry
     analytics_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

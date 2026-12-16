@@ -64,10 +64,10 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
       }}
       onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="view-transition-enter bg-white dark:bg-[#121624] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/[0.1] relative flex flex-col">
+      <div className="view-transition-enter bg-white dark:bg-[#19001B] rounded-xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/15 relative flex flex-col">
         
         <!-- Modal Top Header Banner -->
-        <div className="relative bg-gradient-to-r from-[#1E1145] via-[#15192B] to-[#0E1E24] text-white p-4 sm:p-6 rounded-t-2xl border-b border-white/[0.08] overflow-hidden">
+        <div className="relative bg-gradient-to-r from-[#38003C] via-[#26002a] to-[#19001B] text-white p-4 sm:p-6 rounded-t-xl border-b border-[#00FF85]/25 overflow-hidden">
           <div className="flex items-start justify-between relative z-10 gap-2">
             <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
               <!-- Jersey / Avatar Badge (SVG, Zero Emoji) -->
@@ -398,8 +398,8 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                         <td className="py-2.5 px-3 font-bold text-zinc-900 dark:text-zinc-100">${s.year}</td>
                         <td className="py-2.5 px-3 font-semibold text-zinc-600 dark:text-zinc-300">${s.class} Sinfi</td>
                         <td className="py-2.5 px-3 text-center font-bold text-zinc-600 dark:text-zinc-400">${s.matchesPlayed}</td>
-                        <td className="py-2.5 px-3 text-center font-black text-emerald-600 dark:text-emerald-400">⚽ ${s.goals}</td>
-                        <td className="py-2.5 px-3 text-center font-bold text-zinc-900 dark:text-zinc-200">👟 ${s.assists}</td>
+                        <td className="py-2.5 px-3 text-center font-black text-emerald-600 dark:text-[#00FF85]"><i className="fas fa-futbol text-[10px] mr-1"></i>${s.goals}</td>
+                        <td className="py-2.5 px-3 text-center font-bold text-zinc-900 dark:text-cyan-300"><i className="fas fa-shoe-prints text-[10px] mr-1"></i>${s.assists}</td>
                         <td className="py-2.5 px-3 text-center">
                           <span className=${`text-[11px] font-black px-2 py-0.5 rounded-md ${getSofascoreBadgeStyle(s.rating)}`}>
                             ${s.rating}
@@ -427,26 +427,32 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
               ` : html`
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                   ${profile.matches.map(m => html`
-                    <div key=${m.id} className="bg-white dark:bg-[#050505] border border-zinc-200 dark:border-white/20 p-3 rounded-xl flex items-center justify-between shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-600 transition">
+                    <div key=${m.id} className="bg-white dark:bg-[#220026] border border-zinc-200 dark:border-white/12 p-3 rounded-lg flex items-center justify-between shadow-2xs hover:border-[#00FF85]/45 transition">
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-black text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-700 px-1.5 py-0.5 rounded uppercase">
-                            ${m.stage}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[9px] font-broadcast text-white bg-[#38003C] px-1.5 py-0.5 rounded uppercase tracking-wider">
+                            ${m.stage || 'Qrup'}
                           </span>
                           <span className="text-[10px] text-zinc-400 font-semibold">${m.year}</span>
+                          ${m.isEstimated && html`
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-400/25" title=${lang === 'az' ? 'Mövsüm qol statistikasına əsasən təxmini bölgü' : 'Estimated from season goal tally'}>
+                              ${lang === 'az' ? 'Təxmini' : 'Est.'}
+                            </span>
+                          `}
                           ${m.videoUrl && html`
                             <span className="text-red-500 text-[10px]" title="Video İcmal"><i className="fab fa-youtube"></i></span>
                           `}
                         </div>
-                        <p className="text-xs font-black text-zinc-900 dark:text-zinc-100 mt-1">
-                          ${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}
+                        <p className="text-xs font-broadcast text-zinc-900 dark:text-white mt-1 tracking-wide">
+                          ${m.teamA} <span className="text-[#00FF85]">${m.scoreA} - ${m.scoreB}</span> ${m.teamB}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 text-right">
                         ${m.goals > 0 && html`
-                          <span className="goal-badge px-2 py-0.5 rounded-[8px] text-xs font-black">
-                            ⚽ ${m.goals} ${lang === 'az' ? 'Qol' : 'Goals'}
+                          <span className="px-2 py-0.5 rounded bg-[#00FF85]/15 border border-[#00FF85]/40 text-[#00FF85] text-xs font-broadcast flex items-center gap-1">
+                            <i className="fas fa-futbol text-[10px]"></i>
+                            <span>${m.isEstimated ? '~' : ''}${m.goals} ${lang === 'az' ? 'Qol' : 'G'}</span>
                           </span>
                         `}
                         ${m.rating && html`
