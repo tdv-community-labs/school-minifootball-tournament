@@ -48,6 +48,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* WCAG 2.2 Keyboard Focus Ring */
+:focus-visible {
+  outline: 2px solid #8B5CF6;
+  outline-offset: 2px;
+}
+
 /* Typography refinements (Crisp Plus Jakarta Sans / Inter for Azerbaijani diacritics) */
 .font-display {
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;

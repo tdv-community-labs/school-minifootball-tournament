@@ -821,22 +821,22 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                 </p>
               </div>
 
-              <!-- Podiums for 2nd and 3rd -->
-              <div className="grid grid-cols-2 gap-2.5 mt-5 relative z-10 pt-3 border-t border-amber-400/60">
-                <div className="bg-purple-950/20 backdrop-blur-xs p-2.5 rounded-[20px] border border-white/20">
-                  <span className="text-[9px] font-black uppercase text-purple-950 block flex items-center gap-1">
-                    <i className="fas fa-medal text-slate-200"></i> 2-ci Yer (Finalçı)
+              <!-- Podiums for 2nd and 3rd (High-contrast glass pills on dark royal hero) -->
+              <div className="grid grid-cols-2 gap-2.5 mt-5 relative z-10 pt-3.5 border-t border-white/15">
+                <div className="bg-white/[0.08] backdrop-blur-sm p-3 rounded-xl border border-white/15">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                    <i className="fas fa-medal text-zinc-300"></i> 2-ci Yer (Finalçı)
                   </span>
-                  <p className="text-xs font-black text-purple-950 truncate mt-0.5">
+                  <p className="text-sm font-extrabold text-white truncate mt-1">
                     ${runnerUpTeam ? `${runnerUpTeam} Sinfi` : 'Gözlənilir'}
                   </p>
                 </div>
 
-                <div className="bg-purple-950/20 backdrop-blur-xs p-2.5 rounded-[20px] border border-white/20">
-                  <span className="text-[9px] font-black uppercase text-purple-950 block flex items-center gap-1">
-                    <i className="fas fa-award text-amber-800"></i> 3-cü Yer (Bürünc)
+                <div className="bg-white/[0.08] backdrop-blur-sm p-3 rounded-xl border border-white/15">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/90 flex items-center gap-1.5">
+                    <i className="fas fa-award text-amber-400"></i> 3-cü Yer (Bürünc)
                   </span>
-                  <p className="text-xs font-black text-purple-950 truncate mt-0.5">
+                  <p className="text-sm font-extrabold text-white truncate mt-1">
                     ${thirdPlaceTeam ? `${thirdPlaceTeam} Sinfi` : 'Gözlənilir'}
                   </p>
                 </div>
@@ -844,90 +844,90 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
             </div>
 
             <!-- Awards Strip (MVP, Top Scorer, Best Goalkeeper) (Lg: 7 cols) -->
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               
               <!-- MVP Card -->
-              <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-4 shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-all">
+              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 uppercase tracking-widest bg-amber-500/12 border border-amber-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       <i className="fas fa-star"></i> MVP
                     </span>
-                    <span className="text-[9px] font-bold text-zinc-400 tabular-nums">Ən Dəyərli</span>
+                    <span className="text-[10px] font-semibold text-zinc-400">Ən Dəyərli</span>
                   </div>
                   <h4
                     onClick=${() => mvpPlayer && onOpenPlayerProfile && onOpenPlayerProfile(mvpPlayer.name)}
-                    className=${`text-sm font-black text-zinc-900 dark:text-white truncate ${mvpPlayer ? 'cursor-pointer hover:underline hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors' : ''}`}
+                    className=${`text-sm font-extrabold text-zinc-900 dark:text-white truncate ${mvpPlayer ? 'cursor-pointer hover:text-purple-400 transition-colors' : ''}`}
                     title=${mvpPlayer ? (lang === 'az' ? 'Karyera profilinə bax' : 'View career profile') : ''}
                   >
                     ${mvpPlayer ? mvpPlayer.name : 'Təyin edilməyib'}
                   </h4>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
                     ${mvpPlayer ? `${mvpPlayer.class} Sinfi` : '-'}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400 font-bold tabular-nums">Sofascore:</span>
-                  <span className=${`text-xs font-black px-2 py-0.5 rounded-md ${getSofascoreBadgeStyle(mvpPlayer?.overallRating || 6.5)}`}>
+                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.07] flex items-center justify-between">
+                  <span className="text-[10px] text-zinc-400 font-bold">Sofascore</span>
+                  <span className=${`text-xs font-extrabold px-2.5 py-0.5 rounded-lg tabular-nums ${getSofascoreBadgeStyle(mvpPlayer?.overallRating || 6.5)}`}>
                     ${mvpPlayer ? mvpPlayer.overallRating : '-'}
                   </span>
                 </div>
               </div>
 
               <!-- Golden Boot (Bombardir) Card -->
-              <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-4 shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-all">
+              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <i className="fas fa-shoe-prints"></i> Bombardir
+                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest bg-emerald-500/12 border border-emerald-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <i className="fas fa-futbol"></i> Bombardir
                     </span>
-                    <span className="text-[9px] font-bold text-zinc-400 tabular-nums">Qızıl Butsa</span>
+                    <span className="text-[10px] font-semibold text-zinc-400">Qızıl Butsa</span>
                   </div>
                   <h4
                     onClick=${() => topScorer && onOpenPlayerProfile && onOpenPlayerProfile(topScorer.name)}
-                    className=${`text-sm font-black text-zinc-900 dark:text-white truncate ${topScorer ? 'cursor-pointer hover:underline hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors' : ''}`}
+                    className=${`text-sm font-extrabold text-zinc-900 dark:text-white truncate ${topScorer ? 'cursor-pointer hover:text-emerald-400 transition-colors' : ''}`}
                     title=${topScorer ? (lang === 'az' ? 'Karyera profilinə bax' : 'View career profile') : ''}
                   >
                     ${topScorer ? topScorer.name : 'Təyin edilməyib'}
                   </h4>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
                     ${topScorer ? `${topScorer.class} Sinfi` : '-'}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400 font-bold tabular-nums">${lang === 'az' ? 'Qollar:' : 'Goals:'}</span>
-                  <span className="goal-badge text-xs font-black px-2.5 py-0.5 rounded-md shadow-xs">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="inline-block mr-1 opacity-70"><circle cx="12" cy="12" r="10"></circle><path d="M12 12l3.5-2m-7 4l3.5-2m0 0v4m-3.5-2h7"></path></svg> ${topScorer ? topScorer.goals : 0} ${t('goals')}
+                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.07] flex items-center justify-between">
+                  <span className="text-[10px] text-zinc-400 font-bold">${lang === 'az' ? 'Qollar' : 'Goals'}</span>
+                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 tabular-nums">
+                    ${topScorer ? topScorer.goals : 0} ${t('goals')}
                   </span>
                 </div>
               </div>
 
               <!-- Golden Glove (Qızıl Əlcək) Card -->
-              <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-4 shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-all">
+              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black text-sky-600 dark:text-sky-400 uppercase tracking-widest bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <i className="fas fa-mitten"></i> Qapıçı
+                    <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest bg-sky-500/12 border border-sky-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <i className="fas fa-shield-alt"></i> Qapıçı
                     </span>
-                    <span className="text-[9px] font-bold text-zinc-400 tabular-nums">Qızıl Əlcək</span>
+                    <span className="text-[10px] font-semibold text-zinc-400">Qızıl Əlcək</span>
                   </div>
                   <h4
                     onClick=${() => bestGoalkeeper && onOpenPlayerProfile && onOpenPlayerProfile(bestGoalkeeper.name)}
-                    className=${`text-sm font-black text-zinc-900 dark:text-white truncate ${bestGoalkeeper ? 'cursor-pointer hover:underline hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors' : ''}`}
+                    className=${`text-sm font-extrabold text-zinc-900 dark:text-white truncate ${bestGoalkeeper ? 'cursor-pointer hover:text-sky-400 transition-colors' : ''}`}
                     title=${bestGoalkeeper ? (lang === 'az' ? 'Karyera profilinə bax' : 'View career profile') : ''}
                   >
                     ${bestGoalkeeper ? bestGoalkeeper.name : 'Təyin edilməyib'}
                   </h4>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">
                     ${bestGoalkeeper ? `${bestGoalkeeper.class} Sinfi` : '-'}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400 font-bold tabular-nums">Reytinq:</span>
-                  <span className=${`text-xs font-black px-2 py-0.5 rounded-md ${getSofascoreBadgeStyle(bestGoalkeeper?.overallRating || 6.5)}`}>
+                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.07] flex items-center justify-between">
+                  <span className="text-[10px] text-zinc-400 font-bold">Reytinq</span>
+                  <span className=${`text-xs font-extrabold px-2.5 py-0.5 rounded-lg tabular-nums ${getSofascoreBadgeStyle(bestGoalkeeper?.overallRating || 6.5)}`}>
                     ${bestGoalkeeper ? bestGoalkeeper.overallRating : '-'}
                   </span>
                 </div>

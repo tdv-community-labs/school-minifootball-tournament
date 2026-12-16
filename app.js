@@ -17,7 +17,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
 import Dashboard from './components/Dashboard.js?v=20261216_v15';
-import Standings from './components/Standings.js?v=20261216_v15';
+import Standings from './components/Standings.js?v=20261216_v16';
 import Matches from './components/Matches.js?v=20261216_v15';
 import Players from './components/Players.js?v=20261216_v15';
 import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v15';
@@ -32,7 +32,7 @@ import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
 import PlayerProfileModal from './components/PlayerProfileModal.js?v=20261216_v15';
 import TeamProfileModal from './components/TeamProfileModal.js?v=20261216_v15';
 import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v15';
-import PublicAiChatbot from './components/PublicAiChatbot.js?v=20260912_0120';
+import PublicAiChatbot from './components/PublicAiChatbot.js?v=20261216_v16';
 import { db } from './services/database.js?v=20260912_0120';
 import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
 import { verifyAdminPassword, isSessionValid, logoutAdmin, checkBruteForceLockout } from './services/security.js?v=20260912_0120';

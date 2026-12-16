@@ -123,65 +123,70 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
 
       <!-- Chat Window Modal -->
       ${isOpen && html`
-        <div className="pointer-events-auto w-[calc(100vw-1.5rem)] sm:w-[380px] max-w-[380px] h-[460px] sm:h-[520px] max-h-[72vh] bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl shadow-2xl border border-zinc-200 dark:border-white/10 flex flex-col overflow-hidden animate-fadeIn transition-colors duration-200">
+        <div className="view-transition-enter pointer-events-auto w-[calc(100vw-1.5rem)] sm:w-[370px] max-w-[370px] h-[460px] sm:h-[510px] max-h-[72vh] bg-white dark:bg-[#121624] rounded-2xl shadow-2xl border border-zinc-200 dark:border-white/[0.1] flex flex-col overflow-hidden">
           
           <!-- Header -->
-          <div className="bg-gradient-to-r from-purple-950 via-purple-900 to-zinc-950 text-white p-4 flex items-center justify-between border-b border-purple-800/40">
+          <div className="bg-gradient-to-r from-[#1E1145] via-[#15192B] to-[#0E1E24] text-white p-4 flex items-center justify-between border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-purple-900/40 flex items-center justify-center text-purple-300 border border-purple-700/50">
-                <i className="fas fa-robot text-lg"></i>
+              <div className="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-300 border border-purple-400/30">
+                <i className="fas fa-robot text-base"></i>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h4 className="text-xs font-black text-white">TDV BTL Turnir AI</h4>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <h4 className="text-xs font-extrabold text-white tracking-wide">TDVBTLFOOTBALL AI</h4>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                 </div>
-                <p className="text-[10px] text-purple-200">Canlı Məlumat Köməkçisi (${activeYear})</p>
+                <p className="text-[10px] text-purple-200/80">Canlı Turnir Köməkçisi (${activeYear})</p>
               </div>
             </div>
             
             <button
+              type="button"
               onClick=${() => setIsOpen(false)}
-              className="text-purple-300 hover:text-white transition w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 cursor-pointer"
+              className="text-purple-200 hover:text-white w-8 h-8 rounded-xl flex items-center justify-center hover:bg-white/10 cursor-pointer pressable"
+              aria-label="Close"
             >
-              <i className="fas fa-times"></i>
+              <i className="fas fa-times text-xs"></i>
             </button>
           </div>
 
-          <!-- Quick Suggestion Pills -->
-          <div className="bg-zinc-50 dark:bg-[#030303]/80 border-b border-zinc-200 dark:border-white/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto text-[10px] transition-colors duration-200">
+          <!-- Quick Suggestion Pills (Zero Emoji) -->
+          <div className="bg-zinc-50 dark:bg-[#0D101B] border-b border-zinc-200 dark:border-white/[0.07] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
             <button
+              type="button"
               onClick=${(e) => handleSendMessage(e, 'Bu il kimlər liderdir və cədvəldə vəziyyət necədir?')}
-              className="bg-white dark:bg-zinc-800 hover:bg-purple-50 dark:hover:bg-purple-950/50 hover:text-purple-600 dark:hover:text-purple-300 text-zinc-800 dark:text-zinc-200 font-bold px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+              className="bg-white dark:bg-[#1A2033] hover:border-purple-400/50 text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
             >
-              🏆 Liderlər
+              Liderlər
             </button>
             <button
+              type="button"
               onClick=${(e) => handleSendMessage(e, 'Bombardirlər kimdir və ən çox qolu kim vurub?')}
-              className="bg-white dark:bg-zinc-800 hover:bg-purple-50 dark:hover:bg-purple-950/50 hover:text-purple-600 dark:hover:text-purple-300 text-zinc-800 dark:text-zinc-200 font-bold px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+              className="bg-white dark:bg-[#1A2033] hover:border-emerald-400/50 text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
             >
-              ⚽ Bombardirlər
+              Bombardirlər
             </button>
             <button
+              type="button"
               onClick=${(e) => handleSendMessage(e, 'Son keçirilən oyunların nəticələri necə olub?')}
-              className="bg-white dark:bg-zinc-800 hover:bg-purple-50 dark:hover:bg-purple-950/50 hover:text-purple-600 dark:hover:text-purple-300 text-zinc-800 dark:text-zinc-200 font-bold px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+              className="bg-white dark:bg-[#1A2033] hover:border-purple-400/50 text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
             >
-              📅 Son Matçlar
+              Son Matçlar
             </button>
           </div>
 
           <!-- Messages Scroll View -->
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-zinc-50/50 dark:bg-[#030303]/40 transition-colors duration-200">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-zinc-50/50 dark:bg-[#0B0E17]/60">
             ${messages.map((m, idx) => html`
               <div key=${idx} className=${`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className=${`max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-purple-600 text-white rounded-br-none shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 rounded-bl-none shadow-2xs whitespace-pre-line'
+                    ? 'bg-purple-600 text-white rounded-br-sm'
+                    : 'bg-white dark:bg-[#1A2033] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 rounded-bl-sm whitespace-pre-line'
                 }`}>
                   ${m.role === 'model' && html`
-                    <div className="text-[9px] font-black uppercase text-purple-600 dark:text-purple-400 mb-1 flex items-center gap-1">
-                      <i className="fas fa-robot text-[10px]"></i> BTL Bot
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                      TDV AI
                     </div>
                   `}
                   ${m.text}
@@ -191,9 +196,9 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
 
             ${isLoading && html`
               <div className="flex justify-start">
-                <div className="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-3 text-xs rounded-bl-none shadow-2xs flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-bold">
-                  <i className="fas fa-spinner fa-spin text-purple-500"></i>
-                  <span>Məlumatlar analiz edilir...</span>
+                <div className="bg-white dark:bg-[#1A2033] border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-3 text-xs rounded-bl-sm flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-semibold">
+                  <i className="fas fa-spinner fa-spin text-purple-400"></i>
+                  <span>Analiz edilir...</span>
                 </div>
               </div>
             `}
@@ -201,19 +206,19 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
           </div>
 
           <!-- Chat Input -->
-          <form onSubmit=${handleSendMessage} className="p-3 bg-white dark:bg-[#080808] dark:backdrop-blur-xl border-t border-zinc-200 dark:border-white/10 flex items-center gap-2 transition-colors duration-200">
+          <form onSubmit=${handleSendMessage} className="p-3 bg-white dark:bg-[#121624] border-t border-zinc-200 dark:border-white/[0.08] flex items-center gap-2">
             <input
               type="text"
               value=${query}
               onChange=${(e) => setQuery(e.target.value)}
               placeholder=${lang === 'en' ? 'Ask a question...' : 'Turnir barədə sual yazın...'}
-              className="flex-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs rounded-xl p-2.5 font-medium focus:outline-none focus:border-purple-500 transition placeholder-zinc-400"
+              className="flex-1 bg-zinc-100 dark:bg-[#1A2033] border border-zinc-300 dark:border-white/[0.1] text-zinc-900 dark:text-zinc-100 text-xs rounded-xl px-3 py-2.5 font-medium focus:outline-none focus:border-purple-500 placeholder-zinc-400"
               disabled=${isLoading}
             />
             <button
               type="submit"
               disabled=${isLoading || !query.trim()}
-              className="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-xs transition shadow-xs disabled:opacity-40 cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-xs disabled:opacity-40 cursor-pointer pressable shrink-0"
             >
               <i className="fas fa-paper-plane"></i>
             </button>
