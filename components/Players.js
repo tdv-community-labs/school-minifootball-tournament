@@ -105,10 +105,10 @@ export default function Players({
       <!-- Header -->
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
-            ${t('playersTitle')} — <span className="text-purple-600 dark:text-purple-400">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
+          <h2 className="font-broadcast text-2xl sm:text-3xl uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
+            ${t('playersTitle')} — <span className="text-[#38003C] dark:text-[#00FF85]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-white/60 mt-0.5">
             ${lang === 'az'
               ? `${sortedPlayers.length} oyunçu • Karyera profili üçün istənilən oyunçuya klikləyin`
               : `${sortedPlayers.length} players • Click any player to open career profile`}
@@ -116,7 +116,7 @@ export default function Players({
         </div>
 
         <!-- Sort Segmented Pills -->
-        <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.08] p-1 rounded-xl overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#19001B] border border-zinc-200 dark:border-white/12 p-1 rounded-lg overflow-x-auto no-scrollbar shrink-0">
           ${sortOptions.map(
             (opt) => html`
               <button

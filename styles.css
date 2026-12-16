@@ -33,21 +33,21 @@
   --pl-dark-chassis: #19001B;
   --pl-volt: #00FF85;
   --pl-cyan: #00FFFF;
-  --surface-bg: light-dark(#F4F6FA, #110F29);
-  --surface-card: light-dark(#FFFFFF, #19173A);
-  --surface-elevated: light-dark(#EDF0F7, #232050);
-  --border-subtle: light-dark(rgba(15, 23, 42, 0.08), rgba(167, 139, 250, 0.16));
-  --border-hover: light-dark(rgba(124, 58, 237, 0.35), rgba(52, 211, 153, 0.45));
+  --surface-bg: light-dark(#F4F6FA, #100014);
+  --surface-card: light-dark(#FFFFFF, #19001B);
+  --surface-elevated: light-dark(#EDF0F7, #28002C);
+  --border-subtle: light-dark(rgba(56, 0, 60, 0.10), rgba(255, 255, 255, 0.12));
+  --border-hover: light-dark(rgba(92, 6, 50, 0.35), rgba(0, 255, 133, 0.50));
 
-  /* BRAND PALETTE: Royal Purple + Pitch Emerald + Championship Gold + Fiery Ember + Ice Cyan */
-  --brand-purple: #7C3AED;
-  --brand-purple-bright: #8B5CF6;
-  --brand-emerald: #10B981;
-  --brand-emerald-bright: #34D399;
+  /* BRAND PALETTE: PL Royal Purple + TDV Burgundy + Volt Green + Broadcast Cyan + Gold */
+  --brand-purple: #38003C;
+  --brand-purple-bright: #5C0632;
+  --brand-emerald: #00FF85;
+  --brand-emerald-bright: #00FF85;
   --brand-gold: #F59E0B;
   --brand-ember: #F97316;
-  --brand-cyan: #38BDF8;
-  --accent-lime: #84cc16;
+  --brand-cyan: #00FFFF;
+  --accent-lime: #00FF85;
 
   /* ELEVATION SHADOWS */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -81,10 +81,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Typography refinements (Space Grotesk Display + Inter UI for crisp Azerbaijani readability) */
+/* Typography refinements (PremierLeague Broadcast Display + Inter UI for crisp Azerbaijani readability) */
 .font-display {
-  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'PremierLeague-Bold', 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .tracking-tight { letter-spacing: -0.02em; }
@@ -94,42 +94,49 @@ body {
 .radius-card { border-radius: 10px; padding: 12px; }
 .radius-inner { border-radius: 6px; }
 
-/* Broadcast Surface Card — Rich UEFA Royal Indigo Glass (No flat black walls) */
+/* Broadcast Surface Card — Official PL Dark Plum Chassis (#19001B / #210025) */
 .broadcast-card {
   background: light-dark(
     #FFFFFF,
-    linear-gradient(180deg, rgba(28, 25, 64, 0.92) 0%, rgba(20, 18, 48, 0.96) 100%)
+    linear-gradient(180deg, #210025 0%, #150018 100%)
   );
-  border: 1px solid light-dark(rgba(15, 23, 42, 0.08), rgba(167, 139, 250, 0.18));
-  border-radius: 18px;
+  border: 1px solid light-dark(rgba(56, 0, 60, 0.10), rgba(255, 255, 255, 0.13));
+  border-radius: 12px;
   box-shadow: light-dark(
-    0 2px 12px -2px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 34px -12px rgba(8, 6, 26, 0.65)
+    0 2px 12px -2px rgba(56, 0, 60, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 32px -12px rgba(0, 0, 0, 0.72)
   );
   transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
 }
 
-/* Signature TDV Royal Purple + Emerald Stadium Hero */
+/* Signature TDV × PL Broadcast Stadium Hero */
 .tdv-hero-surface {
   background:
-    radial-gradient(90% 130% at 8% 0%, rgba(139, 92, 246, 0.58) 0%, rgba(91, 33, 182, 0.3) 45%, transparent 72%),
-    radial-gradient(80% 110% at 95% 100%, rgba(16, 185, 129, 0.34) 0%, transparent 70%),
-    linear-gradient(135deg, #281661 0%, #191642 52%, #112430 100%);
-  border: 1px solid rgba(167, 139, 250, 0.38);
-  border-radius: 22px;
+    radial-gradient(90% 130% at 8% 0%, rgba(92, 6, 50, 0.72) 0%, rgba(56, 0, 60, 0.42) 48%, transparent 74%),
+    radial-gradient(80% 110% at 95% 100%, rgba(0, 255, 133, 0.22) 0%, transparent 68%),
+    linear-gradient(135deg, #38003C 0%, #1d0022 52%, #120016 100%);
+  border: 1px solid rgba(0, 255, 133, 0.28);
+  border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 18px 42px -16px rgba(124, 58, 237, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -16px rgba(56, 0, 60, 0.65);
 }
 
-/* Rich Full-Viewport UEFA Royal Indigo & Pitch Emerald Stadium Atmosphere */
+/* Rich Full-Viewport PL Broadcast Plum & Volt Atmosphere */
 .tdv-ambient-bg {
-  background-color: light-dark(#F4F6FA, #110F29);
+  background-color: light-dark(#F4F6FA, #100014);
   background-image:
-    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(139, 92, 246, 0.34), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 90% 15%, rgba(16, 185, 129, 0.24), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(99, 102, 241, 0.26), transparent 65%);
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(92, 6, 50, 0.42), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 90% 12%, rgba(0, 255, 133, 0.14), transparent 58%),
+    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(56, 0, 60, 0.48), transparent 68%);
   background-attachment: fixed;
+}
+
+/* Reusable PL Broadcast Card Header Bar */
+.pl-card-header {
+  background: light-dark(#38003C, linear-gradient(90deg, #38003C 0%, #26002a 100%));
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* Micro-interactions: Tactile Buttons */
@@ -152,10 +159,10 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .card-spring:hover,
   .broadcast-card-interactive:hover {
-    border-color: rgba(139, 92, 246, 0.42);
+    border-color: rgba(0, 255, 133, 0.52);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 14px 32px -12px rgba(124, 58, 237, 0.28);
+      0 14px 30px -10px rgba(0, 255, 133, 0.22);
     transform: translateY(-2px);
   }
 }

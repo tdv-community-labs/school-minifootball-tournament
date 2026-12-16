@@ -280,14 +280,14 @@ export default function Matches({
             : groupedMatches.map(
                 ([stageName, stageMatches]) => html`
                   <section key=${stageName} className="broadcast-card overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-50/80 dark:bg-white/[0.02] border-b border-zinc-200/70 dark:border-white/[0.06]">
+                    <div className="pl-card-header flex items-center justify-between px-4 py-2.5">
                       <div className="flex items-center gap-2">
-                        <span className=${`w-2 h-2 rounded-full ${normalizeStage(stageName) === 'final' ? 'bg-amber-400' : 'bg-purple-500'}`}></span>
-                        <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                        <span className=${`w-2 h-2 rounded-full ${normalizeStage(stageName) === 'final' ? 'bg-amber-400' : 'bg-[#00FF85]'}`}></span>
+                        <h3 className="font-broadcast text-sm uppercase tracking-wider text-white">
                           ${stageName}
                         </h3>
                       </div>
-                      <span className="text-[11px] font-bold text-zinc-400 tabular-nums">
+                      <span className="px-2 py-0.5 rounded bg-black/50 text-[10px] font-broadcast text-[#00FF85] tabular-nums uppercase">
                         ${stageMatches.length} ${lang === 'az' ? 'matç' : 'matches'}
                       </span>
                     </div>

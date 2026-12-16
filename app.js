@@ -396,9 +396,9 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#110F29] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
-      <!-- Top UEFA-Inspired Competition Navbar (TDVBTLFOOTBALL) -->
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#220C54]/95 via-[#140D36]/95 to-[#0B2228]/95 backdrop-blur-xl border-b border-purple-400/25 shadow-lg shadow-purple-950/30 no-print flex flex-col">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#100014] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+      <!-- Top TDV Premier League Broadcast Navbar (TDVBTLFOOTBALL) -->
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#38003C]/95 via-[#240028]/95 to-[#19001B]/95 backdrop-blur-xl border-b border-[#00FF85]/25 shadow-lg shadow-black/40 no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
             
@@ -409,27 +409,27 @@ export default function App() {
                 className="flex items-center space-x-2 cursor-pointer shrink-0 group pressable text-left"
                 onClick=${() => handleTabChange('dashboard')}
               >
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center p-1 shadow-md shadow-purple-950/50 shrink-0 overflow-hidden">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-[#00FF85]/50 flex items-center justify-center p-0.5 shadow-md shadow-black/50 shrink-0 overflow-hidden">
                   <img src="assets/tdv-logo.png" alt="TDVBTLFOOTBALL" className="w-full h-full object-contain" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="font-display text-[15px] min-[400px]:text-lg sm:text-2xl font-extrabold tracking-wide sm:tracking-wider text-white uppercase leading-none">
-                      TDVBTL<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">FOOTBALL</span>
+                      TDVBTL<span className="text-[#00FF85]">FOOTBALL</span>
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-purple-200/75 tracking-widest uppercase hidden min-[520px]:inline leading-tight mt-0.5">
+                  <span className="text-[10px] font-semibold text-white/70 tracking-widest uppercase hidden min-[520px]:inline leading-tight mt-0.5">
                     ${lang === 'az' ? 'Rəsmi Məktəb Çempionlar Liqası' : 'Official School Football League'}
                   </span>
                 </div>
               </button>
             </div>
 
-            <!-- Desktop 4-Tab Nav with Sliding Pill Indicator -->
-            <nav className="hidden lg:flex items-center relative bg-black/30 border border-white/15 p-1 rounded-full backdrop-blur-md">
+            <!-- Desktop 4-Tab Nav with Sliding Volt Pill Indicator -->
+            <nav className="hidden lg:flex items-center relative bg-black/40 border border-white/15 p-1 rounded-lg backdrop-blur-md">
               <div
                 aria-hidden="true"
-                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-full bg-gradient-to-r from-purple-600/85 to-emerald-500/75 border border-white/25 shadow-md pointer-events-none"
+                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-md bg-[#00FF85] shadow-[0_0_16px_rgba(0,255,133,0.4)] pointer-events-none"
                 style=${{
                   transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
                   width: `${sliderStyle.width}px`,
@@ -444,13 +444,13 @@ export default function App() {
                     key=${item.id}
                     ref=${(el) => { navRefs.current[item.id] = el; }}
                     onClick=${() => handleTabChange(item.id)}
-                    className=${`relative z-10 px-4 py-1.5 rounded-full font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer pressable ${
+                    className=${`relative z-10 px-4 py-1.5 rounded-md font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer pressable ${
                       isActive
-                        ? 'text-white'
-                        : 'text-purple-100/75 hover:text-white'
+                        ? 'text-[#19001B]'
+                        : 'text-white/75 hover:text-white'
                     }`}
                   >
-                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-white' : 'text-purple-200/70'}`} />
+                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-[#19001B]' : 'text-white/70'}`} />
                     <span>${item.label}</span>
                   </button>
                 `;
@@ -701,15 +701,15 @@ export default function App() {
 
         <!-- Tournament Controls Bar (Season & Division — shown on Standings/Matches/Players/Admin, hidden on Home) -->
         ${activeTab !== 'dashboard' && html`
-        <div className="bg-zinc-100/80 dark:bg-[#161336]/95 border-t border-zinc-200/80 dark:border-purple-400/15 py-2 w-full">
+        <div className="bg-zinc-100/90 dark:bg-[#19001B]/95 border-t border-zinc-200/80 dark:border-white/10 py-2 w-full">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             
             <!-- Season Selector -->
             ${years.length > 0 && html`
               <div className="relative inline-flex items-center shrink-0">
-                <div className="flex items-center gap-1.5 bg-white dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.1] hover:border-purple-500/50 rounded-md px-2.5 py-1.5 cursor-pointer pressable">
-                  <${IconCalendar} className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-xs font-bold tabular-nums text-zinc-900 dark:text-zinc-100 tracking-wide whitespace-nowrap">${activeYear}</span>
+                <div className="flex items-center gap-1.5 bg-white dark:bg-[#28002C] border border-zinc-200 dark:border-white/15 hover:border-[#00FF85]/60 rounded-md px-2.5 py-1.5 cursor-pointer pressable">
+                  <${IconCalendar} className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00FF85]" />
+                  <span className="text-xs font-broadcast tabular-nums text-zinc-900 dark:text-white tracking-wide whitespace-nowrap">${activeYear}</span>
                   <i className="fas fa-chevron-down text-[9px] text-zinc-400 ml-0.5"></i>
                 </div>
                 <select
@@ -719,7 +719,7 @@ export default function App() {
                   title=${lang === 'az' ? 'Mövsümü seçin' : 'Select Season'}
                 >
                   ${years.map(y => html`
-                    <option key=${y} value=${y} className="bg-white dark:bg-[#12141C] text-zinc-900 dark:text-white font-bold text-xs">
+                    <option key=${y} value=${y} className="bg-white dark:bg-[#19001B] text-zinc-900 dark:text-white font-bold text-xs">
                       ${y} ${lang === 'az' ? 'Mövsümü' : 'Season'}
                     </option>
                   `)}
@@ -728,12 +728,12 @@ export default function App() {
             `}
 
             <!-- Separator -->
-            <div className="h-4 w-px bg-zinc-300 dark:bg-white/10 shrink-0"></div>
+            <div className="h-4 w-px bg-zinc-300 dark:bg-white/15 shrink-0"></div>
 
             <!-- Division Switcher Bar -->
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest hidden min-[440px]:inline-flex items-center gap-1 mr-1">
-                <${IconTrophy} className="w-3.5 h-3.5 text-purple-500" /> ${lang === 'az' ? 'Liqa:' : 'Division:'}
+              <span className="text-[10px] font-broadcast text-zinc-500 dark:text-white/60 uppercase tracking-widest hidden min-[440px]:inline-flex items-center gap-1 mr-1">
+                <${IconTrophy} className="w-3.5 h-3.5 text-[#00FF85]" /> ${lang === 'az' ? 'Liqa:' : 'Division:'}
               </span>
               ${divisions.map(div => {
                 const isSelected = activeDivision === div.id;
@@ -741,10 +741,10 @@ export default function App() {
                   <button
                     key=${div.id}
                     onClick=${() => setActiveDivision(div.id)}
-                    className=${`px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer pressable ${
+                    className=${`px-3.5 py-1.5 rounded-md text-xs font-broadcast uppercase tracking-wide whitespace-nowrap cursor-pointer pressable ${
                       isSelected 
-                        ? 'bg-gradient-to-r from-purple-600 to-purple-500 text-white border border-purple-400/50 shadow-sm shadow-purple-600/30' 
-                        : 'bg-white dark:bg-[#0D0D13] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
+                        ? 'bg-[#00FF85] text-[#19001B] border border-[#00FF85] shadow-sm shadow-[#00FF85]/30' 
+                        : 'bg-white dark:bg-[#240028] text-zinc-700 dark:text-white/75 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/12 hover:border-[#00FF85]/50'
                     }`}
                   >
                     ${div.label}
@@ -1055,7 +1055,7 @@ export default function App() {
 
       <!-- Native Mobile 4-Tab Bottom Navigation Bar (360px+ Safe, >=50px touch targets) -->
       <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#161336]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-purple-400/20 px-2 pt-1 grid grid-cols-4 gap-1 shadow-lg"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#19001B]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-[#00FF85]/20 px-2 pt-1 grid grid-cols-4 gap-1 shadow-lg"
         style=${{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}
       >
         ${navItems.map(item => {
@@ -1068,16 +1068,16 @@ export default function App() {
                 handleTabChange(item.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className=${`relative flex flex-col items-center justify-center min-h-[50px] py-1.5 px-0.5 rounded-xl cursor-pointer pressable min-w-0 ${
+              className=${`relative flex flex-col items-center justify-center min-h-[50px] py-1.5 px-0.5 rounded-lg cursor-pointer pressable min-w-0 ${
                 isActive
-                  ? 'text-purple-600 dark:text-white bg-purple-500/12 dark:bg-purple-500/20'
-                  : 'text-zinc-500 dark:text-purple-200/65'
+                  ? 'text-[#38003C] dark:text-[#00FF85] bg-[#38003C]/10 dark:bg-[#38003C]/70'
+                  : 'text-zinc-500 dark:text-white/60'
               }`}
             >
               ${isActive && html`
-                <span className="absolute top-0 left-1/4 right-1/4 h-[2px] rounded-full bg-emerald-400"></span>
+                <span className="absolute top-0 left-1/4 right-1/4 h-[2px] rounded-full bg-[#00FF85]"></span>
               `}
-              <${NavIcon} className=${`w-[18px] h-[18px] mb-1 ${isActive ? 'text-purple-600 dark:text-emerald-400' : ''}`} />
+              <${NavIcon} className=${`w-[18px] h-[18px] mb-1 ${isActive ? 'text-[#38003C] dark:text-[#00FF85]' : ''}`} />
               <span className="font-display text-[9.5px] font-bold tracking-tight uppercase leading-none truncate w-full text-center">${item.label}</span>
             </button>
           `;

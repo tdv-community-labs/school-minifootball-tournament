@@ -695,16 +695,16 @@ export default function Dashboard({
         <div className="lg:col-span-7 space-y-5">
           <!-- Standings Table with W/D/L Form -->
           <div className="broadcast-card overflow-hidden">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07]">
+            <div className="pl-card-header flex items-center justify-between px-4 sm:px-5 py-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                <div className="w-7 h-7 rounded-md bg-black/40 border border-[#00FF85]/35 flex items-center justify-center text-[#00FF85]">
                   <${IconTable} className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white leading-tight">
+                  <h3 className="font-broadcast text-base sm:text-lg uppercase tracking-wider text-white leading-tight">
                     ${lang === 'az' ? 'TDV FIFA Reytinqi' : 'TDV Power Rankings'}
                   </h3>
-                  <p className="text-[10px] font-semibold text-zinc-500 dark:text-purple-200/60">
+                  <p className="text-[10px] font-semibold text-white/65">
                     ${lang === 'az' ? 'Bütün mövsümlər üzrə ən güclü sinif heyətləri (Elo)' : 'Top historic class squads across all seasons (Elo)'}
                   </p>
                 </div>
@@ -712,7 +712,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setActiveTab('standings')}
-                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 cursor-pointer pressable"
+                className="inline-flex items-center gap-1 text-xs font-broadcast uppercase tracking-wider text-[#00FF85] hover:text-white cursor-pointer pressable"
               >
                 <span>${lang === 'az' ? 'Tam Cədvəl & Pley-off' : 'Full Table & Bracket'}</span>
                 <${IconChevronRight} className="w-3.5 h-3.5" />
@@ -861,29 +861,29 @@ export default function Dashboard({
           `}
         </div>
 
-        <!-- RIGHT 5 COLS: Sofascore Player of the Season Race -->
+        <!-- RIGHT 5 COLS: PL Broadcast All-Time Leaders -->
         <div className="lg:col-span-5 broadcast-card overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07] space-y-3">
+          <div className="pl-card-header px-4 sm:px-5 py-3 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-500">
+                <div className="w-7 h-7 rounded-md bg-black/40 border border-[#00FF85]/35 flex items-center justify-center text-[#00FF85]">
                   <${IconTrophy} className="w-4 h-4" />
                 </div>
-                <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                <h3 className="font-broadcast text-base sm:text-lg uppercase tracking-wider text-white">
                   ${lang === 'az' ? 'Bütün Zamanların Liderləri' : 'All-Time Leaders'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick=${() => setActiveTab('players')}
-                className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 cursor-pointer pressable"
+                className="inline-flex items-center gap-1 text-xs font-broadcast uppercase tracking-wider text-[#00FF85] hover:text-white cursor-pointer pressable"
               >
                 <span>${lang === 'az' ? 'Hamısı' : 'All'}</span>
                 <${IconChevronRight} className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-[#0A0B0F] p-1 rounded-xl border border-zinc-200/70 dark:border-white/[0.07]">
+            <div className="grid grid-cols-3 gap-1 bg-black/45 p-1 rounded-lg border border-white/12">
               ${[
                 { id: 'rating', label: lang === 'az' ? 'Reytinq' : 'Rating' },
                 { id: 'goals', label: lang === 'az' ? 'Qollar' : 'Goals' },
@@ -894,10 +894,10 @@ export default function Dashboard({
                     key=${tab.id}
                     type="button"
                     onClick=${() => setLeaderTab(tab.id)}
-                    className=${`py-1.5 rounded-lg font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
+                    className=${`py-1.5 rounded-md font-broadcast text-xs uppercase tracking-wider cursor-pointer pressable ${
                       leaderTab === tab.id
-                        ? 'bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-sm'
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        ? 'bg-[#00FF85] text-[#19001B] shadow-sm'
+                        : 'text-white/70 hover:text-white'
                     }`}
                   >
                     ${tab.label}
