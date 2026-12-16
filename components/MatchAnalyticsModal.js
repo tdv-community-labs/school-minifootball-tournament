@@ -109,7 +109,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   const [showSubstitutions, setShowSubstitutions] = useState(true);
   const [showAvgPositions, setShowAvgPositions] = useState(true);
   const [commentaryFilter, setCommentaryFilter] = useState('all');
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [stingerActive, setStingerActive] = useState(false);
   const [showBroadcastIntro, setShowBroadcastIntro] = useState(false);
 
@@ -194,7 +194,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
     <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden animate-fadeIn">
       
       <!--  MAIN CONTAINER (TDV PREMIER LEAGUE BROADCAST MATCH CENTER)  -->
-      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[92vh] bg-[#12041a]/95 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-[0_0_60px_rgba(56,0,60,0.65)] flex flex-col overflow-hidden relative">
+      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[94vh] bg-[#12041a]/95 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-[0_0_60px_rgba(56,0,60,0.65)] flex flex-col overflow-hidden relative">
 
         <!--  FULL-SCREEN REPLAY STINGER WIPE (PL BROADCAST)  -->
         ${stingerActive ? html`
@@ -215,10 +215,10 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
           </div>
         ` : null}
         
-        <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER  -->
-        <header className="bg-gradient-to-b from-[#24002b] via-[#19001b] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-3 pb-3.5 relative shrink-0">
+        <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER (COMPACT)  -->
+        <header className="bg-gradient-to-b from-[#24002b] via-[#19001b] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-2.5 pb-2 relative shrink-0">
           
-          <div className="flex items-center justify-between gap-2 mb-3 text-xs font-bold text-slate-300">
+          <div className="flex items-center justify-between gap-2 mb-2 text-xs font-bold text-slate-300">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick=${handleBack}
@@ -331,31 +331,29 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
               <span>BİTDİ • FT ${match.stage ? `• ${match.stage}` : ''}</span>
             </div>
 
-            <div className="pl-lt-main-plate">
+            <div className="pl-lt-main-plate" style=${{ minHeight: '54px', padding: '6px 18px' }}>
               <div className="pl-lt-edge-bar left" style=${{ background: colorA }}></div>
               <div className="pl-lt-edge-bar right" style=${{ background: colorB }}></div>
 
               <!-- Home Team -->
-              <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 justify-end min-w-0">
-                <span className="font-broadcast text-base sm:text-2xl text-white text-right uppercase truncate">${match.teamA}</span>
-                <${TeamBadge} teamName=${match.teamA} className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg shrink-0" />
+              <div className="flex items-center gap-2.5 flex-1 justify-end min-w-0">
+                <span className="font-broadcast text-base sm:text-xl text-white text-right uppercase truncate">${match.teamA}</span>
               </div>
 
               <!-- Center Black Score Hub with TDV Crest -->
-              <div className="pl-lt-center-hub">
-                <span className="pl-lt-score-num">${match.scoreA}</span>
+              <div className="pl-lt-center-hub" style=${{ padding: '4px 16px' }}>
+                <span className="pl-lt-score-num" style=${{ fontSize: '26px' }}>${match.scoreA}</span>
                 <img
                   src="assets/tdv-logo.png"
                   alt="TDV"
-                  className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white/95 p-0.5 object-contain shrink-0"
+                  className="w-6 h-6 rounded-full bg-white/95 p-0.5 object-contain shrink-0"
                 />
-                <span className="pl-lt-score-num">${match.scoreB}</span>
+                <span className="pl-lt-score-num" style=${{ fontSize: '26px' }}>${match.scoreB}</span>
               </div>
 
               <!-- Away Team -->
-              <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 justify-start min-w-0">
-                <${TeamBadge} teamName=${match.teamB} className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg shrink-0" />
-                <span className="font-broadcast text-base sm:text-2xl text-white text-left uppercase truncate">${match.teamB}</span>
+              <div className="flex items-center gap-2.5 flex-1 justify-start min-w-0">
+                <span className="font-broadcast text-base sm:text-xl text-white text-left uppercase truncate">${match.teamB}</span>
               </div>
             </div>
 
@@ -426,13 +424,13 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
         </nav>
 
         <!--  MAIN CONTENT BODY  -->
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 no-scrollbar">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 no-scrollbar">
 
           <!--  TAB 1: PL BROADCAST LINEUPS & TACTICAL PITCH VIEW  -->
           ${activeTab === 'lineup' && html`
-            <div className="space-y-5">
+            <div className="space-y-4">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#19001b]/90 border border-white/12 p-3.5 rounded-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#19001b]/90 border border-white/12 px-3.5 py-2 rounded-lg">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="px-2.5 py-1 rounded bg-[#38003C] border border-[#00FF85]/40 text-[#00FF85] text-[11px] font-broadcast uppercase tracking-wider">
                     1-2-1 Romb • 5v5
@@ -1553,21 +1551,6 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
           `}
 
         </main>
-
-        <!--  BOTTOM SAFE FOOTER  -->
-        <footer className="bg-[#0b0e14] border-t border-slate-800 p-4 text-center shrink-0">
-          <div className="max-w-4xl mx-auto flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-bold">
-              TDV Bakı Türk Liseyi • Sofascore AI Match Center
-            </span>
-            <button
-              onClick=${handleBack}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition shadow-lg cursor-pointer"
-            >
-              Geri Qayıt
-            </button>
-          </div>
-        </footer>
 
       </div>
     
