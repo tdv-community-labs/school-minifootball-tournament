@@ -401,33 +401,26 @@ export default function App() {
       <!-- Top TDV Premier League Broadcast Navbar (TDVBTLFOOTBALL) -->
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#38003C]/95 via-[#240028]/95 to-[#19001B]/95 backdrop-blur-xl border-b border-[#00FF85]/25 shadow-lg shadow-black/40 no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center h-14 sm:h-16 gap-2 sm:gap-3">
             
-            <!-- Left Logo Section: TDVBTLFOOTBALL Brand + School Crest -->
-            <div className="flex items-center space-x-2 shrink-0 min-w-0">
+            <!-- Left Logo Section: TDV Crest + FOOTBALL (Clean & Balanced for True Centering) -->
+            <div className="flex items-center justify-self-start min-w-0">
               <button
                 type="button"
-                className="flex items-center space-x-2 cursor-pointer shrink-0 group pressable text-left"
+                className="flex items-center gap-2.5 cursor-pointer shrink-0 group pressable text-left"
                 onClick=${() => handleTabChange('dashboard')}
               >
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-[#00FF85]/50 flex items-center justify-center p-0.5 shadow-md shadow-black/50 shrink-0 overflow-hidden">
-                  <img src="assets/tdv-logo.png" alt="TDVBTLFOOTBALL" className="w-full h-full object-contain" />
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-[#00FF85]/60 flex items-center justify-center p-0.5 shadow-md shadow-black/50 shrink-0 overflow-hidden">
+                  <img src="assets/tdv-logo.png" alt="TDV Football" className="w-full h-full object-contain" />
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-display text-[15px] min-[400px]:text-lg sm:text-2xl font-extrabold tracking-wide sm:tracking-wider text-white uppercase leading-none">
-                      TDVBTL<span className="text-[#00FF85]">FOOTBALL</span>
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-semibold text-white/70 tracking-widest uppercase hidden min-[520px]:inline leading-tight mt-0.5">
-                    ${lang === 'az' ? 'Rəsmi Məktəb Çempionlar Liqası' : 'Official School Football League'}
-                  </span>
-                </div>
+                <span className="font-broadcast text-lg sm:text-2xl tracking-wider text-white uppercase leading-none">
+                  <span className="text-[#00FF85]">FOOT</span>BALL
+                </span>
               </button>
             </div>
 
-            <!-- Desktop 4-Tab Nav with Sliding Volt Pill Indicator -->
-            <nav className="hidden lg:flex items-center relative bg-black/40 border border-white/15 p-1 rounded-lg backdrop-blur-md">
+            <!-- Desktop 4-Tab Nav — Mathematically Centered in Middle Grid Column -->
+            <nav className="hidden lg:flex items-center justify-self-center relative bg-black/40 border border-white/15 p-1 rounded-lg backdrop-blur-md">
               <div
                 aria-hidden="true"
                 className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-md bg-[#00FF85] shadow-[0_0_16px_rgba(0,255,133,0.4)] pointer-events-none"
@@ -458,34 +451,41 @@ export default function App() {
               })}
             </nav>
 
-            <!-- Right Controls: Clean Search + Profile SVG Dropdown (Settings/Lang/Theme/Logout inside) -->
-            <div className="flex items-center gap-2 shrink-0 relative">
-              <!-- Compact Search Icon Trigger -->
+            <!-- Right Controls: Sleek Search & Profile Broadcast Pills -->
+            <div className="flex items-center justify-self-end gap-2 shrink-0 relative">
+              <!-- Sleek Search Pill -->
               <button
                 type="button"
                 onClick=${() => setIsSearchOpen(true)}
                 title=${lang === 'az' ? 'Axtarış (Ctrl+K)' : 'Search (Ctrl+K)'}
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 hover:border-[#00FF85]/60 flex items-center justify-center transition cursor-pointer pressable"
+                className="h-9 px-2.5 sm:px-3 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-white/90 border border-white/15 hover:border-[#00FF85]/60 flex items-center gap-2 transition cursor-pointer pressable"
               >
-                <${IconSearch} className="w-4 h-4 text-[#00FF85]" />
+                <i className="fas fa-magnifying-glass text-xs text-[#00FF85]"></i>
+                <span className="hidden sm:inline font-broadcast text-xs uppercase tracking-wider text-white/80">
+                  ${lang === 'az' ? 'Axtar' : 'Search'}
+                </span>
               </button>
 
-              <!-- Single Clean Profile SVG Button (Opens Settings & Profile Dropdown) -->
+              <!-- Sleek Profile Trigger (Avatar + Chevron -> Opens Settings & Profile Menu) -->
               <button
                 type="button"
                 onClick=${() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                 aria-expanded=${isProfileMenuOpen}
                 title=${lang === 'az' ? 'Profil və Ayarlar' : 'Profile & Settings'}
-                className=${`w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer pressable border ${
+                className=${`h-9 px-2 sm:px-2.5 rounded-lg flex items-center gap-2 transition cursor-pointer pressable border ${
                   isProfileMenuOpen
-                    ? 'bg-[#00FF85] text-[#19001B] border-[#00FF85] shadow-[0_0_16px_rgba(0,255,133,0.45)]'
+                    ? 'bg-[#00FF85] text-[#19001B] border-[#00FF85] shadow-[0_0_16px_rgba(0,255,133,0.4)]'
                     : 'bg-[#28002C] hover:bg-[#38003C] text-white border-white/20 hover:border-[#00FF85]/60'
                 }`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                <span
+                  className=${`w-6 h-6 rounded-md flex items-center justify-center font-broadcast text-xs uppercase ${
+                    isProfileMenuOpen ? 'bg-[#19001B] text-[#00FF85]' : 'bg-[#00FF85]/20 text-[#00FF85]'
+                  }`}
+                >
+                  ${userSession ? (userSession.fullName || userSession.username || 'T').slice(0, 1) : html`<i className="fas fa-user text-[10px]"></i>`}
+                </span>
+                <i className=${`fas fa-chevron-${isProfileMenuOpen ? 'up' : 'down'} text-[10px] opacity-80`}></i>
               </button>
 
               <!-- Profile & Settings Dropdown Popover -->

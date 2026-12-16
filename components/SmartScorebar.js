@@ -1,10 +1,10 @@
 /**
  * ============================================================================
  * FAYL ADI: components/SmartScorebar.js
- * MƏQSƏDİ: Smart-Mogrt-Free-Scoreboard 3D Broadcast Scorebar (Pixel-Matched)
- *   - Home & Away colored halves with zigzag ScoreContrast SVG seam
- *   - Giant 3D-extruded white score digits hugging the centered TDV crest
- *   - Hanging #38003C PL Purple clock/FT pill cleanly below the crest
+ * MƏQSƏDİ: Smart-Mogrt-Free-Scoreboard — 100% 1:1 Native 560x125 Port
+ *   - Exact coordinates from Scorebar.tsx + ScoreContrast.tsx + Scoreboard.tsx
+ *   - Local Pack Poppins ExtraBold TTF (0px ratio drift)
+ *   - Scaled cleanly via CSS transform: scale(...)
  * ============================================================================
  */
 import React, { useId } from 'react';
@@ -20,81 +20,76 @@ export default function SmartScorebar({
   homeColor = '#5C0632',
   awayColor = '#0057B8',
   clockText = 'FT',
-  scale = 1,
+  scale = 0.56,
   showCrest = true,
   className = ''
 }) {
   const uid = useId().replace(/:/g, '');
-  const codeA = String(homeCode || 'HOM').replace(/\s+/g, '').slice(0, 5).toUpperCase();
-  const codeB = String(awayCode || 'AWY').replace(/\s+/g, '').slice(0, 5).toUpperCase();
-  const sA = homeScore ?? 0;
-  const sB = awayScore ?? 0;
+  const codeA = String(homeCode || 'BTL').replace(/\s+/g, '').slice(0, 5).toUpperCase();
+  const codeB = String(awayCode || 'RƏQ').replace(/\s+/g, '').slice(0, 5).toUpperCase();
+  const sA = Number(homeScore ?? 0);
+  const sB = Number(awayScore ?? 0);
 
-  const baseW = 360;
-  const baseH = 78;
+  const NATIVE_W = 560;
+  const NATIVE_H = 128;
+  const packFont = '"Pack Poppins", "Poppins", sans-serif';
 
-  const digit3DShadow =
-    '0 -1.5px 0 rgba(255,255,255,0.85), 0 1px 0 #18191f, 0 2px 0 #121318, 0 3px 0 #0b0b0f, 0 4px 0 #050508, 0 5px 1px rgba(0,0,0,0.95), 0 8px 14px rgba(0,0,0,0.75)';
-  const code3DShadow =
-    '0 -0.5px 0 rgba(255,255,255,0.55), 0 1px 0 #101014, 0 2px 0 #07070a, 0 4px 8px rgba(0,0,0,0.7)';
+  const codeShadow =
+    '0 -1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #101014, 0 2px 0 #0a0a0d, 0 3px 0 #050508, 0 4px 1px rgba(0, 0, 0, 0.9), 0 6px 8px rgba(0, 0, 0, 0.6), 0 10px 16px rgba(0, 0, 0, 0.4)';
+  const scoreShadow =
+    '0 -1.5px 0 rgba(255, 255, 255, 0.8), 0 1px 0 #18191f, 0 2px 0 #121318, 0 3px 0 #0d0d12, 0 4px 0 #08080c, 0 5px 0 #040406, 0 6px 1px rgba(0, 0, 0, 0.95), 0 8px 8px rgba(0, 0, 0, 0.75), 0 14px 20px rgba(0, 0, 0, 0.55), 0 20px 32px rgba(0, 0, 0, 0.35)';
+  const clockShadow =
+    '0 -1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #120014, 0 2px 0 #09000a, 0 3px 1px rgba(0, 0, 0, 0.9), 0 4px 6px rgba(0, 0, 0, 0.7), 0 8px 14px rgba(0, 0, 0, 0.45)';
 
   return html`
     <div
       className=${`inline-block select-none ${className}`}
       style=${{
-        width: `${Math.round(baseW * scale)}px`,
-        height: `${Math.round(baseH * scale)}px`
+        width: `${Math.round(NATIVE_W * scale)}px`,
+        height: `${Math.round(NATIVE_H * scale)}px`,
+        fontFamily: packFont
       }}
     >
       <div
         style=${{
-          width: `${baseW}px`,
-          height: `${baseH}px`,
           position: 'relative',
+          width: `${NATIVE_W}px`,
+          height: `${NATIVE_H}px`,
           transform: `scale(${scale})`,
-          transformOrigin: 'top left'
+          transformOrigin: 'top left',
+          filter: 'drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35))'
         }}
       >
-        <!-- Main Split Colored Bar + Zigzag ScoreContrast Seam -->
+        <!-- Exact 560x56 Colored Split Bar + Zigzag ScoreContrast SVG -->
         <div
           style=${{
             position: 'absolute',
             left: 0,
-            top: 15,
-            width: 360,
-            height: 38,
-            borderRadius: '9px 9px 7px 7px',
+            top: 25,
+            width: 560,
+            height: 56,
             overflow: 'hidden',
-            display: 'flex',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.7)'
+            borderRadius: '12px 12px 0 0',
+            display: 'flex'
           }}
         >
-          <div style=${{ width: 180, height: 38, background: homeColor }}></div>
-          <div style=${{ width: 180, height: 38, background: awayColor }}></div>
-
-          <!-- Exact Zigzag ScoreContrast SVG from Smart-Mogrt -->
+          <div style=${{ width: 280, height: 56, background: homeColor }}></div>
+          <div style=${{ width: 280, height: 56, background: awayColor }}></div>
           <svg
             viewBox="0 0 240 56"
             preserveAspectRatio="none"
-            style=${{
-              position: 'absolute',
-              left: 102,
-              top: 0,
-              width: 156,
-              height: 38,
-              pointerEvents: 'none'
-            }}
+            style=${{ position: 'absolute', left: 160, top: 0, width: 240, height: 56 }}
           >
             <defs>
               <linearGradient id=${`${uid}-home`}>
-                <stop stopColor="#171218" stopOpacity="0.52" />
-                <stop offset="0.65" stopColor="#171218" stopOpacity="0.52" />
+                <stop stopColor="#171218" stopOpacity="0.5" />
+                <stop offset="0.65" stopColor="#171218" stopOpacity="0.5" />
                 <stop offset="1" stopColor="#171218" stopOpacity="0" />
               </linearGradient>
               <linearGradient id=${`${uid}-away`}>
                 <stop stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="0.35" stopColor="#ffffff" stopOpacity="0.42" />
-                <stop offset="1" stopColor="#ffffff" stopOpacity="0.42" />
+                <stop offset="0.35" stopColor="#ffffff" stopOpacity="0.5" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0.5" />
               </linearGradient>
             </defs>
             <path d="M0 0H120V56H30L0 28H26Z" fill=${`url(#${uid}-home)`} />
@@ -102,46 +97,20 @@ export default function SmartScorebar({
           </svg>
         </div>
 
-        <!-- Hanging PL Purple Clock / Status Pill (Cleanly below crest) -->
+        <!-- Exact Home Team Slot (left: 0, width: 186) -->
         <div
           style=${{
-            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
-            fontWeight: 800,
             position: 'absolute',
-            left: 140,
-            top: 52,
-            width: 80,
-            height: 24,
-            paddingTop: 2,
-            background: '#38003C',
-            borderRadius: '0 0 8px 8px',
+            left: 0,
+            top: 25,
+            width: 186,
+            height: 56,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: 10,
             color: '#ffffff',
-            fontSize: 12,
-            letterSpacing: '0.8px',
-            boxShadow: '0 6px 14px rgba(0,0,0,0.7)',
-            border: '1px solid rgba(255,255,255,0.14)',
-            borderTop: 'none'
-          }}
-        >
-          ${clockText}
-        </div>
-
-        <!-- Home Team Code + Mini Crest -->
-        <div
-          style=${{
-            position: 'absolute',
-            left: 8,
-            top: 15,
-            width: 102,
-            height: 38,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            color: '#ffffff'
+            overflow: 'hidden'
           }}
         >
           ${showCrest && html`
@@ -149,122 +118,154 @@ export default function SmartScorebar({
               src="assets/tdv-logo.png"
               alt="TDV"
               style=${{
-                width: 21,
-                height: 21,
+                width: 36,
+                height: 36,
                 borderRadius: '50%',
-                background: '#fff',
+                background: '#ffffff',
+                padding: 2,
                 objectFit: 'contain',
-                padding: 1,
-                flexShrink: 0,
-                boxShadow: '0 2px 5px rgba(0,0,0,0.55)'
+                filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4))'
               }}
             />
           `}
           <span
             style=${{
-              fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
-              fontSize: codeA.length > 4 ? 17 : 22,
+              fontSize: codeA.length > 3 ? 38 : showCrest ? 44 : 50,
               lineHeight: 1,
+              letterSpacing: -1.5,
               fontWeight: 900,
-              letterSpacing: '-0.8px',
-              textShadow: code3DShadow
+              textShadow: codeShadow
             }}
           >
             ${codeA}
           </span>
         </div>
 
-        <!-- Away Team Code -->
+        <!-- Exact Away Team Slot (left: 374, width: 186) -->
         <div
           style=${{
             position: 'absolute',
-            left: 250,
-            top: 15,
-            width: 102,
-            height: 38,
+            left: 374,
+            top: 25,
+            width: 186,
+            height: 56,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#ffffff'
+            gap: 10,
+            color: '#ffffff',
+            overflow: 'hidden'
           }}
         >
           <span
             style=${{
-              fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
-              fontSize: codeB.length > 4 ? 17 : 22,
+              fontSize: codeB.length > 3 ? 38 : 46,
               lineHeight: 1,
+              letterSpacing: -1.5,
               fontWeight: 900,
-              letterSpacing: '-0.8px',
-              textShadow: code3DShadow
+              textShadow: codeShadow
             }}
           >
             ${codeB}
           </span>
         </div>
 
-        <!-- Giant 3D Extruded Home Score (Hugging Center Crest) -->
+        <!-- Exact Hanging Clock Pill (left: 202, top: 81, width: 156, height: 44) -->
         <div
-          className="tabular-nums"
           style=${{
-            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
             position: 'absolute',
-            left: 112,
-            top: 1,
-            width: 48,
-            height: 58,
+            left: 202,
+            top: 81,
+            width: 156,
+            height: 44,
+            background: 'linear-gradient(180deg, #38003C 0%, #1c0020 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: Number(sA) > 9 ? 36 : 50,
-            fontWeight: 900,
-            lineHeight: 1,
-            letterSpacing: '-2.5px',
             color: '#ffffff',
-            textShadow: digit3DShadow
+            borderRadius: '0 0 6px 6px',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.6)'
+          }}
+        >
+          <span
+            style=${{
+              fontSize: 34,
+              fontWeight: 900,
+              letterSpacing: -0.8,
+              fontVariantNumeric: 'tabular-nums',
+              lineHeight: 1,
+              textShadow: clockShadow
+            }}
+          >
+            ${clockText}
+          </span>
+        </div>
+
+        <!-- Exact Giant 3D Home Score (left: 162, top: 0, width: 76, height: 87) -->
+        <div
+          style=${{
+            position: 'absolute',
+            left: 162,
+            top: 0,
+            width: 76,
+            height: 87,
+            boxSizing: 'border-box',
+            paddingRight: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: sA > 9 ? 66 : 86,
+            fontWeight: 900,
+            letterSpacing: -4,
+            lineHeight: 1,
+            color: '#ffffff',
+            fontVariantNumeric: 'tabular-nums',
+            textShadow: scoreShadow
           }}
         >
           ${sA}
         </div>
 
-        <!-- Giant 3D Extruded Away Score (Hugging Center Crest) -->
+        <!-- Exact Giant 3D Away Score (left: 322, top: 0, width: 76, height: 87) -->
         <div
-          className="tabular-nums"
           style=${{
-            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
             position: 'absolute',
-            left: 200,
-            top: 1,
-            width: 48,
-            height: 58,
+            left: 322,
+            top: 0,
+            width: 76,
+            height: 87,
+            boxSizing: 'border-box',
+            paddingRight: 4,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: Number(sB) > 9 ? 36 : 50,
+            fontSize: sB > 9 ? 66 : 86,
             fontWeight: 900,
+            letterSpacing: -4,
             lineHeight: 1,
-            letterSpacing: '-2.5px',
             color: '#ffffff',
-            textShadow: digit3DShadow
+            fontVariantNumeric: 'tabular-nums',
+            textShadow: scoreShadow
           }}
         >
           ${sB}
         </div>
 
-        <!-- Centered TDV League Crest Between Giant 3D Digits -->
+        <!-- Exact Center TDV Crest (left: 242, top: 5, width: 76, height: 76) -->
         <div
           style=${{
             position: 'absolute',
-            left: 159,
-            top: 8,
-            width: 42,
-            height: 42,
+            left: 242,
+            top: 5,
+            width: 76,
+            height: 76,
             borderRadius: '50%',
             background: '#ffffff',
-            padding: 2,
+            padding: 3,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.78)'
+            filter: 'drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4))'
           }}
         >
           <img

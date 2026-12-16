@@ -547,7 +547,7 @@ export default function Dashboard({
               homeColor="#5C0632"
               awayColor="#0057B8"
               clockText="FT"
-              scale=${0.78}
+              scale=${0.54}
             />
 
             <span className="px-2.5 py-1 rounded bg-[#00FF85] text-[#19001B] font-broadcast text-[10px] uppercase tracking-widest">
