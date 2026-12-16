@@ -10,6 +10,7 @@ import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js';
 import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
+import { FEATURED_MATCH_ARTICLE } from '../data/matchArticle.js';
 import {
   IconBall,
   IconTable,
@@ -67,6 +68,7 @@ export default function Dashboard({
   const [recentMatches, setRecentMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [activeYoutubeVideo, setActiveYoutubeVideo] = useState(null);
+  const [isArticleOpen, setIsArticleOpen] = useState(false);
   const [allPlayersList, setAllPlayersList] = useState([]);
   const [leaderTab, setLeaderTab] = useState('rating'); // 'rating' | 'goals' | 'assists'
   const [isLoading, setIsLoading] = useState(true);
@@ -341,62 +343,87 @@ export default function Dashboard({
               </div>
             </div>
 
-            <!-- Action CTAs -->
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick=${() => setActiveTab('standings')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-display text-sm font-bold uppercase tracking-wider shadow-lg shadow-purple-900/40 cursor-pointer pressable border border-purple-400/30"
-              >
-                <${IconTable} className="w-4 h-4" />
-                <span>${lang === 'az' ? 'Cədvəl & Pley-off' : 'Standings & Bracket'}</span>
-              </button>
-              <button
-                type="button"
-                onClick=${() => setActiveTab('matches')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md cursor-pointer pressable border border-white/15"
-              >
-                <${IconBall} className="w-4 h-4 text-emerald-400" />
-                <span>${lang === 'az' ? 'Bütün Matçlar' : 'All Matches'}</span>
-              </button>
+            <!-- Compact Inline KPI Row inside Hero -->
+            <div className="grid grid-cols-4 gap-2 pt-2 max-w-lg">
+              <div className="rounded-xl bg-white/[0.07] border border-white/[0.11] backdrop-blur-md px-3 py-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                  ${lang === 'az' ? 'Oyun' : 'Matches'}
+                </div>
+                <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
+                  ${stats.totalMatches}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white/[0.07] border border-white/[0.11] backdrop-blur-md px-3 py-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                  ${lang === 'az' ? 'Qol' : 'Goals'}
+                </div>
+                <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-300 leading-tight mt-0.5">
+                  ${stats.totalGoals}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white/[0.07] border border-white/[0.11] backdrop-blur-md px-3 py-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                  ${lang === 'az' ? 'Orta' : 'Avg'}
+                </div>
+                <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
+                  ${avgGoalsPerMatch}
+                </div>
+              </div>
+              <div className="rounded-xl bg-amber-500/18 border border-amber-400/35 backdrop-blur-md px-3 py-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                  ${lang === 'az' ? 'Lider' : 'Leader'}
+                </div>
+                <div className="font-display text-xl sm:text-2xl font-extrabold text-amber-300 leading-tight mt-0.5 truncate">
+                  ${stats.leader}
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Right: Glass KPI Strip inside Hero -->
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0 lg:w-[270px]">
-            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
-                ${lang === 'az' ? 'Oyunlar' : 'Matches'}
+          <!-- Right: Real TDV-BTL YouTube Match Visual Spotlight (Makes First Screen Come Alive) -->
+          ${YOUTUBE_RECAPS[0] && html`
+            <button
+              type="button"
+              onClick=${() => setActiveYoutubeVideo(YOUTUBE_RECAPS[0])}
+              className="group relative w-full lg:w-[340px] xl:w-[370px] aspect-video rounded-2xl overflow-hidden border border-white/20 shadow-2xl shadow-black/60 shrink-0 cursor-pointer pressable text-left bg-black"
+            >
+              <img
+                src=${YOUTUBE_RECAPS[0].thumbnail}
+                alt=${YOUTUBE_RECAPS[0].title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15"></div>
+
+              <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                <span className="px-2 py-0.5 rounded-md bg-gradient-to-r from-orange-500 to-rose-600 text-white font-display text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                  ${lang === 'az' ? 'SEÇİLMİŞ MATÇ' : 'FEATURED VIDEO'}
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-zinc-200 text-[10px] font-bold tabular-nums border border-white/15">
+                  ${YOUTUBE_RECAPS[0].duration}
+                </span>
               </div>
-              <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
-                ${stats.totalMatches}
+
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shadow-xl shadow-orange-950/70 border-2 border-white/30 group-hover:scale-110 transition-transform">
+                  <${IconPlay} className="w-6 h-6 ml-0.5" />
+                </span>
               </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
-                ${lang === 'az' ? 'Ümumi Qol' : 'Goals'}
+
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                    ${TDV_YOUTUBE_CHANNEL.handle}
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-white tracking-wide leading-none mt-0.5 truncate">
+                    ${YOUTUBE_RECAPS[0].title}
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-white/90 bg-white/15 backdrop-blur-sm px-2 py-1 rounded-lg tabular-nums shrink-0">
+                  ${YOUTUBE_RECAPS[0].views} ${lang === 'az' ? 'baxış' : 'views'}
+                </span>
               </div>
-              <div className="font-display text-2xl font-extrabold tabular-nums text-emerald-300 leading-tight mt-0.5">
-                ${stats.totalGoals}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
-                ${lang === 'az' ? 'Orta Qol' : 'Avg / Match'}
-              </div>
-              <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
-                ${avgGoalsPerMatch}
-              </div>
-            </div>
-            <div className="rounded-xl bg-amber-500/18 border border-amber-400/35 backdrop-blur-md px-3.5 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
-                ${lang === 'az' ? 'Lider' : 'Leader'}
-              </div>
-              <div className="font-display text-2xl font-extrabold text-amber-300 leading-tight mt-0.5 truncate">
-                ${stats.leader}
-              </div>
-            </div>
-          </div>
+            </button>
+          `}
         </div>
       </section>
 
@@ -987,14 +1014,78 @@ export default function Dashboard({
         </div>
       </div>
 
-      <!-- Official @TDV-BTLFootballCup YouTube Video Recaps & Highlights -->
+      <!-- Featured Editorial Match Article (1 Oyun — Tam Azərbaycanca Məqalə Bölməsi) -->
+      <section className="broadcast-card overflow-hidden border-orange-500/25 dark:border-orange-500/20">
+        <div className="grid grid-cols-1 md:grid-cols-12">
+          <div className="md:col-span-5 relative min-h-[190px] bg-zinc-900 overflow-hidden">
+            <img
+              src=${FEATURED_MATCH_ARTICLE.thumbnail}
+              alt=${FEATURED_MATCH_ARTICLE.matchTitle}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/80 via-black/35 to-transparent"></div>
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 text-zinc-950 font-display text-xs font-extrabold uppercase tracking-wider shadow-md">
+              ${FEATURED_MATCH_ARTICLE.tag}
+            </span>
+            <div className="absolute bottom-3 left-3.5 right-3.5">
+              <div className="font-display text-2xl font-extrabold text-white tracking-wide">
+                ${FEATURED_MATCH_ARTICLE.matchTitle}
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mb-2">
+                <span className="text-orange-600 dark:text-orange-400 uppercase tracking-wider">
+                  ${FEATURED_MATCH_ARTICLE.author}
+                </span>
+                <span>•</span>
+                <span>${FEATURED_MATCH_ARTICLE.date}</span>
+                ${!FEATURED_MATCH_ARTICLE.isPublished && html`
+                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] uppercase tracking-wider">
+                    Redaksiya Hazırlığı
+                  </span>
+                `}
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white leading-tight">
+                ${FEATURED_MATCH_ARTICLE.headline}
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 mt-2 leading-relaxed">
+                ${FEATURED_MATCH_ARTICLE.excerpt}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick=${() => setIsArticleOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable shadow-md shadow-orange-950/30"
+              >
+                <${IconNews} className="w-3.5 h-3.5" />
+                <span>${lang === 'az' ? 'Tam Məqaləni Oxu' : 'Read Full Article'}</span>
+              </button>
+              <button
+                type="button"
+                onClick=${() => setActiveYoutubeVideo(YOUTUBE_RECAPS[0])}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200 font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable border border-zinc-200 dark:border-white/[0.1]"
+              >
+                <${IconPlay} className="w-3.5 h-3.5 text-emerald-500" />
+                <span>${lang === 'az' ? 'Oyunu İzlə' : 'Watch Match'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Official @TDV-BTLFootballCup YouTube Match Videos (Clean Real Data, Zero Fake Recap Text) -->
       <section className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
             <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-orange-500 via-amber-400 to-rose-500"></span>
             <div>
               <h3 className="font-display text-xl font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white leading-none">
-                ${lang === 'az' ? 'TDV BTL YouTube • Matç Recapları' : 'TDV BTL YouTube • Match Recaps'}
+                ${lang === 'az' ? 'TDV BTL YouTube • Matç Videoları' : 'TDV BTL YouTube • Match Videos'}
               </h3>
               <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">
                 ${TDV_YOUTUBE_CHANNEL.name} (${TDV_YOUTUBE_CHANNEL.handle})
@@ -1008,81 +1099,103 @@ export default function Dashboard({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-600 dark:text-orange-300 font-display text-xs font-bold uppercase tracking-wider pressable"
           >
             <${IconPlay} className="w-3 h-3" />
-            <span>${lang === 'az' ? 'YouTube Kanalı' : 'YouTube Channel'}</span>
+            <span>${lang === 'az' ? 'Bütün Videolar' : 'All Videos'}</span>
           </a>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${YOUTUBE_RECAPS.map((vid) => {
-            const badgeStyle =
-              vid.accent === 'ember'
-                ? 'bg-orange-500/90 text-white'
-                : vid.accent === 'gold'
-                  ? 'bg-amber-400 text-zinc-950'
-                  : vid.accent === 'emerald'
-                    ? 'bg-emerald-500 text-zinc-950'
-                    : 'bg-purple-600 text-white';
+          ${YOUTUBE_RECAPS.map((vid) => html`
+            <button
+              key=${vid.id}
+              type="button"
+              onClick=${() => setActiveYoutubeVideo(vid)}
+              className="stagger-item broadcast-card broadcast-card-interactive overflow-hidden text-left cursor-pointer group flex flex-col"
+            >
+              <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
+                <img
+                  src=${vid.thumbnail}
+                  alt=${vid.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
 
-            return html`
-              <button
-                key=${vid.id}
-                type="button"
-                onClick=${() => setActiveYoutubeVideo(vid)}
-                className="stagger-item broadcast-card broadcast-card-interactive overflow-hidden text-left cursor-pointer group flex flex-col"
-              >
-                <!-- Thumbnail with Play Overlay -->
-                <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
-                  <img
-                    src=${vid.thumbnail}
-                    alt=${vid.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold tabular-nums border border-white/15">
+                  ${vid.duration}
+                </span>
 
-                  <span className=${`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-display text-[11px] font-extrabold uppercase tracking-wider shadow-md ${badgeStyle}`}>
-                    ${lang === 'az' ? vid.stage : vid.stageEn}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-11 h-11 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-orange-950/60 border border-white/25 group-hover:scale-110 transition-transform">
+                    <${IconPlay} className="w-4 h-4 ml-0.5" />
                   </span>
-
-                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold tabular-nums border border-white/15">
-                    ${vid.duration}
-                  </span>
-
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-orange-950/60 border border-white/25 group-hover:scale-110 transition-transform">
-                      <${IconPlay} className="w-5 h-5 ml-0.5" />
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
-                    <span className="font-display text-2xl font-extrabold text-white tracking-wide drop-shadow">
-                      ${vid.title}
-                    </span>
-                    <span className="text-[10px] font-bold text-zinc-200 bg-black/60 px-2 py-0.5 rounded tabular-nums shrink-0">
-                      ${vid.views} ${lang === 'az' ? 'baxış' : 'views'}
-                    </span>
-                  </div>
                 </div>
 
-                <!-- Recap Text -->
-                <div className="p-3.5 flex-1 flex flex-col justify-between">
-                  <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    ${lang === 'az' ? vid.recapAz : vid.recapEn}
-                  </p>
-                  <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-orange-600 dark:text-orange-400 uppercase tracking-wider">
-                      ${lang === 'az' ? 'Videonu İzlə' : 'Watch Recap'}
-                    </span>
-                    <${IconChevronRight} className="w-3.5 h-3.5 text-zinc-400 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all" />
-                  </div>
+                <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+                  <span className="font-display text-xl font-extrabold text-white tracking-wide drop-shadow truncate">
+                    ${vid.title}
+                  </span>
+                  <span className="text-[10px] font-bold text-zinc-200 bg-black/65 px-2 py-0.5 rounded tabular-nums shrink-0">
+                    ${vid.views} ${lang === 'az' ? 'baxış' : 'views'}
+                  </span>
                 </div>
-              </button>
-            `;
-          })}
+              </div>
+            </button>
+          `)}
         </div>
       </section>
 
-      <!-- Embedded YouTube Recap Player Modal -->
+      <!-- Editorial Full Match Article Modal -->
+      ${isArticleOpen && html`
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick=${() => setIsArticleOpen(false)}
+        >
+          <article
+            className="w-full max-w-2xl bg-white dark:bg-[#11131B] border border-zinc-200 dark:border-white/[0.12] rounded-2xl overflow-hidden shadow-2xl view-transition-enter my-auto"
+            onClick=${(e) => e.stopPropagation()}
+          >
+            <div className="relative h-48 sm:h-56 bg-zinc-900">
+              <img
+                src=${FEATURED_MATCH_ARTICLE.thumbnail}
+                alt=${FEATURED_MATCH_ARTICLE.matchTitle}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#11131B] via-black/40 to-transparent"></div>
+              <button
+                type="button"
+                onClick=${() => setIsArticleOpen(false)}
+                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer pressable"
+                aria-label="Close"
+              >
+                <i className="fas fa-times text-sm"></i>
+              </button>
+              <div className="absolute bottom-4 left-5 right-5">
+                <span className="inline-block px-2 py-0.5 rounded bg-orange-500 text-white font-display text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                  ${FEATURED_MATCH_ARTICLE.tag}
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                  ${FEATURED_MATCH_ARTICLE.headline}
+                </h3>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-4 max-h-[55vh] overflow-y-auto">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                <span>${FEATURED_MATCH_ARTICLE.author}</span>
+                <span>•</span>
+                <span>${FEATURED_MATCH_ARTICLE.date}</span>
+              </div>
+              <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                ${FEATURED_MATCH_ARTICLE.paragraphs.map(
+                  (p, i) => html`<p key=${i}>${p}</p>`
+                )}
+              </div>
+            </div>
+          </article>
+        </div>
+      `}
+
+      <!-- Embedded YouTube Video Player Modal -->
       ${activeYoutubeVideo && html`
         <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
@@ -1095,7 +1208,7 @@ export default function Dashboard({
             <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-white/10">
               <div className="min-w-0">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400">
-                  ${lang === 'az' ? activeYoutubeVideo.stage : activeYoutubeVideo.stageEn} • ${activeYoutubeVideo.duration}
+                  ${TDV_YOUTUBE_CHANNEL.name} • ${activeYoutubeVideo.duration} • ${activeYoutubeVideo.views} ${lang === 'az' ? 'baxış' : 'views'}
                 </span>
                 <h4 className="font-display text-xl sm:text-2xl font-extrabold text-white truncate">
                   ${activeYoutubeVideo.title}
@@ -1121,10 +1234,10 @@ export default function Dashboard({
               ></iframe>
             </div>
 
-            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#12141C]">
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                ${lang === 'az' ? activeYoutubeVideo.recapAz : activeYoutubeVideo.recapEn}
-              </p>
+            <div className="p-4 flex items-center justify-between gap-3 bg-[#12141C]">
+              <span className="text-xs font-semibold text-zinc-400">
+                ${TDV_YOUTUBE_CHANNEL.handle}
+              </span>
               <a
                 href=${activeYoutubeVideo.url}
                 target="_blank"
@@ -1132,7 +1245,7 @@ export default function Dashboard({
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white font-display text-xs font-bold uppercase tracking-wider shrink-0 pressable"
               >
                 <${IconPlay} className="w-3.5 h-3.5" />
-                <span>YouTube</span>
+                <span>YouTube-da Aç</span>
               </a>
             </div>
           </div>

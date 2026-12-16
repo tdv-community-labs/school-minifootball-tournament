@@ -16,6 +16,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT } from '../services/i18n.js';
+import { IconSearch } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -54,9 +55,9 @@ export default function GlobalSearchModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Debounced search
+  // Debounced search (works from 1+ character for fast class/name lookup)
   useEffect(() => {
-    if (!query || query.trim().length < 2) {
+    if (!query || query.trim().length < 1) {
       setResults({ players: [], classes: [], matches: [] });
       setLoading(false);
       return;
@@ -64,17 +65,31 @@ export default function GlobalSearchModal({
 
     setLoading(true);
     const timer = setTimeout(() => {
-      db.searchAll(query).then(res => {
+      db.searchAll(query.trim()).then(res => {
         setResults(res || { players: [], classes: [], matches: [] });
         setLoading(false);
       }).catch(err => {
         console.error("Global search error:", err);
         setLoading(false);
       });
-    }, 150);
+    }, 120);
 
     return () => clearTimeout(timer);
   }, [query]);
+
+  const handleEnterSelect = (e) => {
+    if (e.key !== 'Enter') return;
+    if (results.players.length > 0 && onSelectPlayer) {
+      onSelectPlayer(results.players[0].name);
+      onClose();
+    } else if (results.matches.length > 0 && onSelectMatch) {
+      onSelectMatch(results.matches[0]);
+      onClose();
+    } else if (results.classes.length > 0 && onSelectClass) {
+      onSelectClass(results.classes[0]);
+      onClose();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -83,22 +98,23 @@ export default function GlobalSearchModal({
 
   return html`
     <div 
-      className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950/80 backdrop-blur-[16px] flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] transition-colors duration-200"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20"
       onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-[20px] max-w-2xl w-full shadow-2xl border border-zinc-200 dark:border-white/10 overflow-hidden flex flex-col max-h-[85vh] transition-colors duration-200">
+      <div className="view-transition-enter bg-white dark:bg-[#11131B] rounded-2xl max-w-2xl w-full shadow-2xl border border-zinc-200 dark:border-white/[0.12] overflow-hidden flex flex-col max-h-[85vh]">
         
         <!-- Search Input Header -->
-        <div className="p-4 sm:p-5 border-b border-zinc-200 dark:border-white/10 flex items-center gap-3 bg-zinc-50 dark:bg-[#030303]/60 transition-colors duration-200">
-          <i className="fas fa-search text-lg text-purple-600 dark:text-purple-400 shrink-0"></i>
+        <div className="p-4 sm:p-5 border-b border-zinc-200 dark:border-white/[0.08] flex items-center gap-3 bg-zinc-50 dark:bg-[#0B0D13]">
+          <${IconSearch} className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
           
           <input
             ref=${inputRef}
             type="text"
             value=${query}
-            onInput=${(e) => setQuery(e.target.value)}
+            onChange=${(e) => setQuery(e.target.value)}
+            onKeyDown=${handleEnterSelect}
             placeholder=${lang === 'az' ? 'Oyunçu, sinif və ya matç axtarın... (Məs: Taleh, 11A)' : 'Search players, classes, or matches... (e.g. Taleh, 11A)'}
-            className="flex-1 bg-transparent text-sm sm:text-base font-bold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
+            className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
           />
 
           ${loading && html`

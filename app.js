@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v6';
-import Standings from './components/Standings.js?v=20261216_v6';
-import Matches from './components/Matches.js?v=20261216_v6';
-import Players from './components/Players.js?v=20261216_v6';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v6';
+import Dashboard from './components/Dashboard.js?v=20261216_v7';
+import Standings from './components/Standings.js?v=20261216_v7';
+import Matches from './components/Matches.js?v=20261216_v7';
+import Players from './components/Players.js?v=20261216_v7';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v7';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -31,7 +31,7 @@ import Discipline from './components/Discipline.js';
 import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
 import PlayerProfileModal from './components/PlayerProfileModal.js?v=20260912_0120';
 import TeamProfileModal from './components/TeamProfileModal.js';
-import GlobalSearchModal from './components/GlobalSearchModal.js?v=20260912_0120';
+import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v7';
 import PublicAiChatbot from './components/PublicAiChatbot.js?v=20260912_0120';
 import { db } from './services/database.js?v=20260912_0120';
 import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
@@ -401,7 +401,7 @@ export default function App() {
   return html`
     <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F5F8] dark:bg-[#0A0B0F] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
       <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
-      <header className="sticky top-[33px] sm:top-[35px] z-40 bg-white/92 dark:bg-[#0D0F15]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
+      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#0D0F15]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
           <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
             
@@ -501,15 +501,18 @@ export default function App() {
                 </div>
               ` : null}
 
-              <!-- Global Search Button -->
+              <!-- Global Search Bar Trigger -->
               <button
                 type="button"
                 onClick=${() => setIsSearchOpen(true)}
                 title=${lang === 'az' ? 'Axtarış (Ctrl+K)' : 'Search (Ctrl+K)'}
-                className="flex items-center space-x-1.5 bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl/80 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 p-2 sm:px-3 sm:py-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] text-xs font-bold transition cursor-pointer"
+                className="flex items-center gap-2 bg-zinc-100/90 dark:bg-[#12141C] hover:bg-zinc-200/80 dark:hover:bg-[#191C26] text-zinc-600 dark:text-zinc-300 p-2 sm:px-3 sm:py-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.1] hover:border-purple-500/40 text-xs font-semibold cursor-pointer pressable"
               >
-                <i className="fas fa-search text-purple-600 dark:text-purple-400 text-xs"></i>
-                <span className="hidden sm:inline text-[11px] font-bold tracking-wide">${lang === 'az' ? 'Axtar...' : 'Search...'}</span>
+                <${IconSearch} className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                <span className="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Axtar...' : 'Search...'}</span>
+                <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-white/[0.06] text-zinc-400 border border-zinc-200 dark:border-white/[0.1] leading-none">
+                  Ctrl K
+                </kbd>
               </button>
 
               <!-- Language Switcher -->
