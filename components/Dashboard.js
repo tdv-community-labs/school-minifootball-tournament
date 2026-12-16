@@ -9,6 +9,7 @@ import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js';
+import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
 import {
   IconBall,
   IconTable,
@@ -65,6 +66,7 @@ export default function Dashboard({
   const [topAssists, setTopAssists] = useState([]);
   const [recentMatches, setRecentMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
+  const [activeYoutubeVideo, setActiveYoutubeVideo] = useState(null);
   const [allPlayersList, setAllPlayersList] = useState([]);
   const [leaderTab, setLeaderTab] = useState('rating'); // 'rating' | 'goals' | 'assists'
   const [isLoading, setIsLoading] = useState(true);
@@ -386,11 +388,11 @@ export default function Dashboard({
                 ${avgGoalsPerMatch}
               </div>
             </div>
-            <div className="rounded-xl bg-purple-500/20 border border-purple-400/30 backdrop-blur-md px-3.5 py-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-purple-200">
+            <div className="rounded-xl bg-amber-500/18 border border-amber-400/35 backdrop-blur-md px-3.5 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
                 ${lang === 'az' ? 'Lider' : 'Leader'}
               </div>
-              <div className="font-display text-2xl font-extrabold text-white leading-tight mt-0.5 truncate">
+              <div className="font-display text-2xl font-extrabold text-amber-300 leading-tight mt-0.5 truncate">
                 ${stats.leader}
               </div>
             </div>
@@ -418,21 +420,26 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(seasonRecap.mvp.name)}
-                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-amber-500/30 dark:border-amber-400/25"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">
-                    ${lang === 'az' ? 'Mövsümün MVP-si' : 'Season MVP'}
-                  </span>
-                  <span className=${`px-2 py-0.5 rounded-md font-display text-sm font-extrabold tabular-nums ${getRatingClass(seasonRecap.mvp.overallRating)}`}>
-                    ${seasonRecap.mvp.overallRating}
-                  </span>
-                </div>
-                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-500 transition-colors truncate">
-                  ${seasonRecap.mvp.name}
-                </div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
-                  ${seasonRecap.mvp.class} • ${seasonRecap.mvp.goals || 0}G / ${seasonRecap.mvp.assists || 0}A
+                <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500"></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-amber-500/15 blur-2xl"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                      <${IconTrophy} className="w-3.5 h-3.5" />
+                      ${lang === 'az' ? 'Mövsümün MVP-si' : 'Season MVP'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 font-display text-sm font-extrabold tabular-nums">
+                      ${seasonRecap.mvp.overallRating}
+                    </span>
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white group-hover:text-amber-400 transition-colors truncate">
+                    ${seasonRecap.mvp.name}
+                  </div>
+                  <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                    ${seasonRecap.mvp.class} • ${seasonRecap.mvp.goals || 0}G / ${seasonRecap.mvp.assists || 0}A
+                  </div>
                 </div>
               </button>
             `}
@@ -441,21 +448,25 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setSelectedMatch(seasonRecap.biggestWin.match)}
-                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-orange-500/30 dark:border-orange-500/25"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                    ${lang === 'az' ? 'Ən Böyük Qələbə' : 'Biggest Win'}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-display text-sm font-extrabold tabular-nums">
-                    ${seasonRecap.biggestWin.score}
-                  </span>
-                </div>
-                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
-                  ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
-                </div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-                  ${seasonRecap.biggestWin.winner} (+${seasonRecap.biggestWin.margin} ${lang === 'az' ? 'fərq' : 'GD'})
+                <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500"></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-orange-500/15 blur-2xl"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+                      ${lang === 'az' ? 'Ən Böyük Qələbə' : 'Biggest Win'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-400/35 text-orange-700 dark:text-orange-300 font-display text-sm font-extrabold tabular-nums">
+                      ${seasonRecap.biggestWin.score}
+                    </span>
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white group-hover:text-orange-400 transition-colors truncate">
+                    ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
+                  </div>
+                  <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                    ${seasonRecap.biggestWin.winner} (+${seasonRecap.biggestWin.margin} ${lang === 'az' ? 'fərq' : 'GD'})
+                  </div>
                 </div>
               </button>
             `}
@@ -464,21 +475,25 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setSelectedMatch(seasonRecap.highestScoring.match)}
-                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-rose-500/30 dark:border-rose-500/25"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">
-                    ${lang === 'az' ? 'Ən Qollu Matç' : 'Goal Fest'}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-300 font-display text-sm font-extrabold tabular-nums">
-                    ${seasonRecap.highestScoring.total} ${lang === 'az' ? 'QOL' : 'GLS'}
-                  </span>
-                </div>
-                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-400 transition-colors truncate">
-                  ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
-                </div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-                  ${seasonRecap.highestScoring.match.stage || activeYear}
+                <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400"></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-rose-500/15 blur-2xl"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+                      ${lang === 'az' ? 'Alovlu Matç • Qol Yağışı' : 'Goal Fest'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/35 text-rose-700 dark:text-rose-300 font-display text-sm font-extrabold tabular-nums">
+                      ${seasonRecap.highestScoring.total} ${lang === 'az' ? 'QOL' : 'GLS'}
+                    </span>
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white group-hover:text-rose-400 transition-colors truncate">
+                    ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
+                  </div>
+                  <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                    ${seasonRecap.highestScoring.match.stage || activeYear}
+                  </div>
                 </div>
               </button>
             `}
@@ -487,21 +502,25 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setActiveTab('standings')}
-                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+                className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-emerald-500/30 dark:border-emerald-500/25"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-                    ${lang === 'az' ? 'Ən Güclü Hücum' : 'Top Attack'}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-display text-sm font-extrabold tabular-nums">
-                    ${seasonRecap.bestAttack.gf} ${lang === 'az' ? 'QOL' : 'GF'}
-                  </span>
-                </div>
-                <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
-                  ${seasonRecap.bestAttack.class}
-                </div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
-                  ${seasonRecap.bestAttack.played} ${lang === 'az' ? 'oyun' : 'matches'} • ${seasonRecap.bestDefense ? `${lang === 'az' ? 'Ən yaxşı müdafiə' : 'Best def'}: ${seasonRecap.bestDefense.class} (${seasonRecap.bestDefense.ga})` : `${seasonRecap.bestAttack.points} pts`}
+                <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400"></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-emerald-500/15 blur-2xl"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                      ${lang === 'az' ? 'Ən Güclü Hücum' : 'Top Attack'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-700 dark:text-emerald-300 font-display text-sm font-extrabold tabular-nums">
+                      ${seasonRecap.bestAttack.gf} ${lang === 'az' ? 'QOL' : 'GF'}
+                    </span>
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
+                    ${seasonRecap.bestAttack.class}
+                  </div>
+                  <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+                    ${seasonRecap.bestAttack.played} ${lang === 'az' ? 'oyun' : 'matches'} • ${seasonRecap.bestDefense ? `${lang === 'az' ? 'Müdafiə' : 'Def'}: ${seasonRecap.bestDefense.class} (${seasonRecap.bestDefense.ga})` : `${seasonRecap.bestAttack.points} pts`}
+                  </div>
                 </div>
               </button>
             `}
@@ -810,25 +829,29 @@ export default function Dashboard({
                     key=${item.id}
                     type="button"
                     onClick=${item.onClick}
-                    className=${`stagger-item w-full text-left p-3.5 rounded-xl border cursor-pointer pressable group block transition-colors ${
+                    className=${`stagger-item w-full text-left p-3.5 rounded-xl border border-l-[3px] cursor-pointer pressable group block transition-colors ${
                       idx === 0
-                        ? 'bg-gradient-to-br from-purple-500/10 via-transparent to-emerald-500/10 border-purple-500/25 hover:border-purple-400/50'
-                        : 'bg-zinc-50/70 dark:bg-white/[0.02] border-zinc-200/70 dark:border-white/[0.06] hover:border-purple-500/35'
+                        ? 'bg-gradient-to-br from-orange-500/14 via-purple-500/8 to-transparent border-orange-500/30 border-l-orange-500 hover:border-orange-400/60'
+                        : idx === 1
+                          ? 'bg-gradient-to-br from-amber-500/10 via-transparent to-transparent border-zinc-200/80 dark:border-white/[0.08] border-l-amber-400 hover:border-amber-400/50'
+                          : 'bg-zinc-50/70 dark:bg-white/[0.025] border-zinc-200/80 dark:border-white/[0.08] border-l-emerald-500 hover:border-emerald-400/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span
-                        className=${`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                          item.tagTone === 'emerald'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                            : 'bg-purple-500/15 text-purple-700 dark:text-purple-300'
+                        className=${`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                          idx === 0
+                            ? 'bg-orange-500/20 text-orange-700 dark:text-orange-300'
+                            : idx === 1
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
                         ${item.tag}
                       </span>
                       <span className="text-[10px] font-semibold text-zinc-400 tabular-nums">${item.date}</span>
                     </div>
-                    <h4 className="font-display text-lg font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
+                    <h4 className="font-display text-lg font-extrabold text-zinc-900 dark:text-white group-hover:text-orange-500 dark:group-hover:text-orange-400 transition-colors leading-snug">
                       ${item.title}
                     </h4>
                     <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
@@ -964,54 +987,156 @@ export default function Dashboard({
         </div>
       </div>
 
-      <!-- Video Highlights Reel (Only shown when division has video matches) -->
-      ${seasonRecap.videoMatches.length > 0 && html`
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-4 rounded-full bg-emerald-500"></span>
-              <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
-                ${lang === 'az' ? 'Video İcmallar & Matç Arxivi' : 'Video Highlights & Replays'}
+      <!-- Official @TDV-BTLFootballCup YouTube Video Recaps & Highlights -->
+      <section className="space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2.5">
+            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-orange-500 via-amber-400 to-rose-500"></span>
+            <div>
+              <h3 className="font-display text-xl font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white leading-none">
+                ${lang === 'az' ? 'TDV BTL YouTube • Matç Recapları' : 'TDV BTL YouTube • Match Recaps'}
               </h3>
+              <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">
+                ${TDV_YOUTUBE_CHANNEL.name} (${TDV_YOUTUBE_CHANNEL.handle})
+              </p>
             </div>
-            <button
-              type="button"
-              onClick=${() => setActiveTab('matches')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 cursor-pointer pressable"
-            >
-              <span>${lang === 'az' ? 'Hamısına bax' : 'View all'}</span>
-              <${IconChevronRight} className="w-3.5 h-3.5" />
-            </button>
           </div>
+          <a
+            href=${TDV_YOUTUBE_CHANNEL.videosUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-600 dark:text-orange-300 font-display text-xs font-bold uppercase tracking-wider pressable"
+          >
+            <${IconPlay} className="w-3 h-3" />
+            <span>${lang === 'az' ? 'YouTube Kanalı' : 'YouTube Channel'}</span>
+          </a>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            ${seasonRecap.videoMatches.map(
-              (m) => html`
-                <button
-                  key=${m.id}
-                  type="button"
-                  onClick=${() => setSelectedMatch(m)}
-                  className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 truncate">
-                      ${m.stage || activeYear}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${YOUTUBE_RECAPS.map((vid) => {
+            const badgeStyle =
+              vid.accent === 'ember'
+                ? 'bg-orange-500/90 text-white'
+                : vid.accent === 'gold'
+                  ? 'bg-amber-400 text-zinc-950'
+                  : vid.accent === 'emerald'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-purple-600 text-white';
+
+            return html`
+              <button
+                key=${vid.id}
+                type="button"
+                onClick=${() => setActiveYoutubeVideo(vid)}
+                className="stagger-item broadcast-card broadcast-card-interactive overflow-hidden text-left cursor-pointer group flex flex-col"
+              >
+                <!-- Thumbnail with Play Overlay -->
+                <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
+                  <img
+                    src=${vid.thumbnail}
+                    alt=${vid.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+
+                  <span className=${`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-display text-[11px] font-extrabold uppercase tracking-wider shadow-md ${badgeStyle}`}>
+                    ${lang === 'az' ? vid.stage : vid.stageEn}
+                  </span>
+
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold tabular-nums border border-white/15">
+                    ${vid.duration}
+                  </span>
+
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-orange-950/60 border border-white/25 group-hover:scale-110 transition-transform">
+                      <${IconPlay} className="w-5 h-5 ml-0.5" />
                     </span>
-                    <span className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
-                      <${IconPlay} className="w-3.5 h-3.5 ml-0.5" />
+                  </div>
+
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+                    <span className="font-display text-2xl font-extrabold text-white tracking-wide drop-shadow">
+                      ${vid.title}
+                    </span>
+                    <span className="text-[10px] font-bold text-zinc-200 bg-black/60 px-2 py-0.5 rounded tabular-nums shrink-0">
+                      ${vid.views} ${lang === 'az' ? 'baxış' : 'views'}
                     </span>
                   </div>
-                  <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
-                    ${m.teamA} ${m.scoreA} – ${m.scoreB} ${m.teamB}
+                </div>
+
+                <!-- Recap Text -->
+                <div className="p-3.5 flex-1 flex flex-col justify-between">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    ${lang === 'az' ? vid.recapAz : vid.recapEn}
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between text-[11px] font-bold">
+                    <span className="text-orange-600 dark:text-orange-400 uppercase tracking-wider">
+                      ${lang === 'az' ? 'Videonu İzlə' : 'Watch Recap'}
+                    </span>
+                    <${IconChevronRight} className="w-3.5 h-3.5 text-zinc-400 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-                    ${m.videoTitle || (lang === 'az' ? 'Tam matç videosu və 5v5 analiz' : 'Full match replay & 5v5 analytics')}
-                  </div>
-                </button>
-              `
-            )}
+                </div>
+              </button>
+            `;
+          })}
+        </div>
+      </section>
+
+      <!-- Embedded YouTube Recap Player Modal -->
+      ${activeYoutubeVideo && html`
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          onClick=${() => setActiveYoutubeVideo(null)}
+        >
+          <div
+            className="w-full max-w-3xl bg-[#0E1017] border border-white/15 rounded-2xl overflow-hidden shadow-2xl view-transition-enter"
+            onClick=${(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-white/10">
+              <div className="min-w-0">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400">
+                  ${lang === 'az' ? activeYoutubeVideo.stage : activeYoutubeVideo.stageEn} • ${activeYoutubeVideo.duration}
+                </span>
+                <h4 className="font-display text-xl sm:text-2xl font-extrabold text-white truncate">
+                  ${activeYoutubeVideo.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick=${() => setActiveYoutubeVideo(null)}
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer pressable shrink-0"
+                aria-label="Close"
+              >
+                <i className="fas fa-times text-sm"></i>
+              </button>
+            </div>
+
+            <div className="aspect-video w-full bg-black">
+              <iframe
+                src=${`https://www.youtube-nocookie.com/embed/${activeYoutubeVideo.id}?autoplay=1&rel=0`}
+                title=${activeYoutubeVideo.title}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            </div>
+
+            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#12141C]">
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                ${lang === 'az' ? activeYoutubeVideo.recapAz : activeYoutubeVideo.recapEn}
+              </p>
+              <a
+                href=${activeYoutubeVideo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white font-display text-xs font-bold uppercase tracking-wider shrink-0 pressable"
+              >
+                <${IconPlay} className="w-3.5 h-3.5" />
+                <span>YouTube</span>
+              </a>
+            </div>
           </div>
-        </section>
+        </div>
       `}
 
       ${selectedMatch && html`

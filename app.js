@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v5';
-import Standings from './components/Standings.js?v=20261216_v5';
-import Matches from './components/Matches.js?v=20261216_v5';
-import Players from './components/Players.js?v=20261216_v5';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v5';
+import Dashboard from './components/Dashboard.js?v=20261216_v6';
+import Standings from './components/Standings.js?v=20261216_v6';
+import Matches from './components/Matches.js?v=20261216_v6';
+import Players from './components/Players.js?v=20261216_v6';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v6';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';

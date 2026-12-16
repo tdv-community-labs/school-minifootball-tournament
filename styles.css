@@ -12,11 +12,14 @@
   --border-subtle: light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.08));
   --border-hover: light-dark(rgba(124, 58, 237, 0.32), rgba(139, 92, 246, 0.38));
 
-  /* BRAND PALETTE: Royal Purple + Pitch Emerald */
+  /* BRAND PALETTE: Royal Purple + Pitch Emerald + Championship Gold + Fiery Ember + Ice Cyan */
   --brand-purple: #7C3AED;
   --brand-purple-bright: #8B5CF6;
   --brand-emerald: #10B981;
   --brand-emerald-bright: #34D399;
+  --brand-gold: #F59E0B;
+  --brand-ember: #F97316;
+  --brand-cyan: #38BDF8;
   --accent-lime: #84cc16;
 
   /* ELEVATION SHADOWS */
@@ -89,11 +92,12 @@ body {
     0 8px 24px -10px rgba(0, 0, 0, 0.5);
 }
 
-/* Ambient Page Canvas Glow */
+/* Ambient Page Canvas Glow (Purple + Emerald + Subtle Fiery Ember) */
 .tdv-ambient-bg {
   background-image:
-    radial-gradient(ellipse 65% 40% at 15% -5%, rgba(124, 58, 237, 0.14), transparent 65%),
-    radial-gradient(ellipse 55% 35% at 88% 0%, rgba(16, 185, 129, 0.1), transparent 60%);
+    radial-gradient(ellipse 65% 40% at 12% -5%, rgba(124, 58, 237, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 88% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
+    radial-gradient(ellipse 45% 30% at 50% 18%, rgba(249, 115, 22, 0.06), transparent 65%);
 }
 
 /* Micro-interactions: Tactile Buttons */
