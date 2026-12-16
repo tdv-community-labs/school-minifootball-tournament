@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v2';
-import Standings from './components/Standings.js?v=20261216_v2';
-import Matches from './components/Matches.js?v=20261216_v2';
-import Players from './components/Players.js?v=20261216_v2';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v2';
+import Dashboard from './components/Dashboard.js?v=20261216_v3';
+import Standings from './components/Standings.js?v=20261216_v3';
+import Matches from './components/Matches.js?v=20261216_v3';
+import Players from './components/Players.js?v=20261216_v3';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v3';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -106,15 +106,15 @@ export default function App() {
     }
   }, [isCheckingAuth]);
   const [activeTab, setActiveTabState] = useState('dashboard');
-  
+  const [tabDirection, setTabDirection] = useState('none');
+  const tabOrder = ['dashboard', 'standings', 'matches', 'players', 'admin'];
+
   const handleTabChange = (tab) => {
-    if (!document.startViewTransition) {
-      setActiveTabState(tab);
-      return;
-    }
-    document.startViewTransition(() => {
-      setActiveTabState(tab);
-    });
+    if (tab === activeTab) return;
+    const prevIdx = tabOrder.indexOf(activeTab);
+    const nextIdx = tabOrder.indexOf(tab);
+    setTabDirection(nextIdx >= prevIdx ? 'right' : 'left');
+    setActiveTabState(tab);
   };
   const [activeYear, setActiveYear] = useState(() => {
     return localStorage.getItem('btl_selected_year') || '2022-2023';
@@ -399,7 +399,7 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F5F8] dark:bg-[#0A0B0F] text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F5F8] dark:bg-[#0A0B0F] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
       <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
       <header className="sticky top-[33px] sm:top-[35px] z-40 bg-white/92 dark:bg-[#0D0F15]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
@@ -433,12 +433,12 @@ export default function App() {
             </div>
 
             <!-- Desktop 4-Tab Nav with Sliding Active Indicator -->
-            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] p-1 rounded-lg">
+            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#12141C]/90 border border-zinc-200/80 dark:border-white/[0.09] p-1 rounded-xl shadow-xs">
               <div
                 aria-hidden="true"
-                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-md bg-white dark:bg-purple-600/20 border border-purple-300/70 dark:border-purple-500/40 shadow-xs pointer-events-none"
+                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-lg bg-white dark:bg-gradient-to-r dark:from-purple-600/30 dark:to-emerald-500/20 border border-purple-300/70 dark:border-purple-400/35 shadow-sm pointer-events-none"
                 style=${{
-                  transform: `translateX(${sliderStyle.left}px)`,
+                  transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
                   width: `${sliderStyle.width}px`,
                   opacity: sliderStyle.opacity
                 }}
@@ -763,9 +763,12 @@ export default function App() {
         </div>
       </header>
 
-      <!-- Main Content Area with Smooth View Transition -->
+      <!-- Main Content Area with Crisp Directional View Transition (Zero Blur) -->
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 lg:pb-10 overflow-x-clip">
-        <div key=${activeTab + '_' + activeDivision + '_' + activeYear} className="view-transition-enter">
+        <div
+          key=${activeTab + '_' + activeDivision + '_' + activeYear}
+          className=${tabDirection === 'left' ? 'view-enter-left' : tabDirection === 'right' ? 'view-enter-right' : 'view-transition-enter'}
+        >
           <${ErrorBoundary}>
             ${renderContent()}
           </${ErrorBoundary}>

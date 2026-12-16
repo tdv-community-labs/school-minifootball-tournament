@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * FAYL ADI: components/Dashboard.js
- * MƏQSƏDİ: Sofascore Data-First Turnir Mərkəzi & Məktəb Futbolu Xəbər Bülleteni
+ * MƏQSƏDİ: Flagship TDV BTL Broadcast & Sofascore Matchday Hub + Xəbər Bülleteni
  * ============================================================================
  */
 import React, { useState, useEffect, useMemo } from 'react';
@@ -27,6 +27,21 @@ import {
 const html = htm.bind(React.createElement);
 
 const getRatingClass = (rating) => getSofascoreBadgeStyle(rating);
+
+const TeamMonogram = ({ name, isWinner }) => {
+  const short = String(name || '?').replace(/\s+/g, '').slice(0, 3).toUpperCase();
+  return html`
+    <div
+      className=${`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-display font-extrabold text-sm tracking-wide shrink-0 border ${
+        isWinner
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-400/35 shadow-[0_0_16px_-4px_rgba(16,185,129,0.45)]'
+          : 'bg-white/[0.06] text-zinc-200 border-white/[0.12]'
+      }`}
+    >
+      ${short}
+    </div>
+  `;
+};
 
 export default function Dashboard({
   setActiveTab,
@@ -116,7 +131,7 @@ export default function Dashboard({
     };
   }, [activeDivision, activeYear]);
 
-  // Build authentic, data-backed News Bulletin entries (zero fake AI slop)
+  // Authentic, data-backed News Bulletin entries
   const bulletinItems = useMemo(() => {
     const items = [];
     const divName = fallbackGetDivisionLabel(activeDivision, lang);
@@ -136,8 +151,8 @@ export default function Dashboard({
           : `${m.teamA} vs ${m.teamB}`,
         summary:
           lang === 'az'
-            ? `${m.stage || divName} mərhələsində qeydə alınan son qarşılaşma. Detallı 5v5 analiz üçün matça klikləyin.`
-            : `Latest fixture recorded in ${m.stage || divName}. Click the match to open 5v5 analytics.`,
+            ? `${m.stage || divName} mərhələsinin son oyunu qeydə alındı. 5v5 taktiki analiz və oyunçu reytinqlərinə baxın.`
+            : `Latest fixture recorded in ${m.stage || divName}. Open the match for 5v5 analytics and player ratings.`,
         onClick: () => setSelectedMatch(m)
       });
     }
@@ -152,11 +167,11 @@ export default function Dashboard({
         title:
           lang === 'az'
             ? `${top.class} ${top.points} xalla zirvədədir`
-            : `${top.class} leads the table with ${top.points} pts`,
+            : `${top.class} tops the table with ${top.points} pts`,
         summary:
           lang === 'az'
-            ? `${divName} üzrə ${top.played} oyunda ${top.won} qələbə və ${top.gd > 0 ? '+' + top.gd : top.gd} top fərqi.`
-            : `${top.won} wins in ${top.played} matches with ${top.gd > 0 ? '+' + top.gd : top.gd} goal difference in ${divName}.`,
+            ? `${divName} üzrə ${top.played} oyunda ${top.won} qələbə, ${top.gd > 0 ? '+' + top.gd : top.gd} top fərqi.`
+            : `${top.won} wins in ${top.played} matches (${top.gd > 0 ? '+' + top.gd : top.gd} GD) in ${divName}.`,
         onClick: () => setActiveTab('standings')
       });
     }
@@ -174,8 +189,8 @@ export default function Dashboard({
             : `${s.name} (${s.class}) — ${s.goals} goals`,
         summary:
           lang === 'az'
-            ? `${divName} bombardirlər yarışının lideri (${s.overallRating} reytinq).`
-            : `Leading the ${divName} scoring charts with a ${s.overallRating} rating.`,
+            ? `${divName} bombardirlər yarışının lideri (${s.overallRating} Sofascore reytinqi).`
+            : `Leading the ${divName} scoring charts with a ${s.overallRating} Sofascore rating.`,
         onClick: () => onOpenPlayerProfile && onOpenPlayerProfile(s.name)
       });
     }
@@ -188,8 +203,8 @@ export default function Dashboard({
         date: activeYear,
         title:
           lang === 'az'
-            ? `${activeYear} • ${divName} arxivi hazırdır`
-            : `${activeYear} • ${divName} archive ready`,
+            ? `${activeYear} • ${divName} arxivi`
+            : `${activeYear} • ${divName} archive`,
         summary:
           lang === 'az'
             ? 'Bu kateqoriya üzrə hələ matç əlavə edilməyib. Yuxarıdakı mövsüm seçicisindən əvvəlki illərə baxa bilərsiniz.'
@@ -207,99 +222,126 @@ export default function Dashboard({
   const avgGoalsPerMatch =
     stats.totalMatches > 0 ? (stats.totalGoals / stats.totalMatches).toFixed(1) : '0.0';
 
+  const featuredMatch = recentMatches[0] || null;
+  const secondaryMatches = recentMatches.slice(1);
+
   return html`
-    <div className="space-y-5">
-      <!-- Top Broadcast Header Strip (TDV BTL School Crest + Live Season Summary) -->
-      <section className="broadcast-card relative overflow-hidden p-4 sm:p-5">
-        <div
+    <div className="space-y-6">
+      <!-- Signature TDV BTL Royal Purple & Pitch Emerald Hero Banner (Elevated Broadcast Identity) -->
+      <section className="tdv-hero-surface relative overflow-hidden p-5 sm:p-7 text-white">
+        <!-- Subtle Embossed TDV School Crest Watermark on Right -->
+        <img
+          src="assets/tdv-logo.png"
+          alt=""
           aria-hidden="true"
-          className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-purple-600 via-purple-500 to-emerald-500"
-        ></div>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-zinc-100 dark:bg-[#191C26] border border-zinc-200 dark:border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
-              <img
-                src="assets/tdv-logo.png"
-                alt="TDV BTL Logo"
-                className="w-full h-full object-contain"
-              />
+          className="pointer-events-none select-none absolute -right-6 -bottom-10 sm:right-6 sm:-bottom-8 w-44 h-44 sm:w-56 sm:h-56 object-contain opacity-[0.13] mix-blend-luminosity"
+        />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <!-- Left: Crest, Season Tags & Broadcast Title -->
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-purple-200">
+                <${IconCalendar} className="w-3.5 h-3.5 text-emerald-400" />
+                ${activeYear}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                ${fallbackGetDivisionLabel(activeDivision, lang)}
+              </span>
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-purple-600/12 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25">
-                  <${IconCalendar} className="w-3 h-3" />
-                  ${activeYear}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
-                  ${fallbackGetDivisionLabel(activeDivision, lang)}
-                </span>
+
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 p-1.5 backdrop-blur-md shadow-lg shrink-0 flex items-center justify-center">
+                <img
+                  src="assets/tdv-logo.png"
+                  alt="TDV BTL Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight mt-1 truncate">
-                ${lang === 'az' ? 'TDV BTL Minifutbol Mərkəzi' : 'TDV BTL Football Hub'}
-              </h2>
+              <div className="min-w-0">
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide leading-none text-white">
+                  TDV BTL <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-emerald-300">MINIFUTBOL</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-300/90 mt-1 font-medium">
+                  ${lang === 'az'
+                    ? 'Canlı turnir cədvəli, 5v5 matç arxivi, oyunçu reytinqləri və məktəb futbol xəbərləri.'
+                    : 'Live standings, 5v5 match archive, Sofascore ratings, and school football dispatches.'}
+                </p>
+              </div>
+            </div>
+
+            <!-- Action CTAs -->
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick=${() => setActiveTab('standings')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-display text-sm font-bold uppercase tracking-wider shadow-lg shadow-purple-900/40 cursor-pointer pressable border border-purple-400/30"
+              >
+                <${IconTable} className="w-4 h-4" />
+                <span>${lang === 'az' ? 'Cədvəl & Pley-off' : 'Standings & Bracket'}</span>
+              </button>
+              <button
+                type="button"
+                onClick=${() => setActiveTab('matches')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-display text-sm font-bold uppercase tracking-wider backdrop-blur-md cursor-pointer pressable border border-white/15"
+              >
+                <${IconBall} className="w-4 h-4 text-emerald-400" />
+                <span>${lang === 'az' ? 'Bütün Matçlar' : 'All Matches'}</span>
+              </button>
             </div>
           </div>
 
-          <!-- Compact Inline KPI Strip + Actions -->
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 bg-zinc-100/80 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.07] rounded-lg px-3 py-2 w-full md:w-auto">
-              <div className="text-center md:text-left">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  ${lang === 'az' ? 'Oyun' : 'Matches'}
-                </div>
-                <div className="font-display text-xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none mt-0.5">
-                  ${stats.totalMatches}
-                </div>
+          <!-- Right: Glass KPI Strip inside Hero -->
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0 lg:w-[270px]">
+            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                ${lang === 'az' ? 'Oyunlar' : 'Matches'}
               </div>
-              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  ${lang === 'az' ? 'Qol' : 'Goals'}
-                </div>
-                <div className="font-display text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 leading-none mt-0.5">
-                  ${stats.totalGoals}
-                </div>
-              </div>
-              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  ${lang === 'az' ? 'Orta' : 'Avg'}
-                </div>
-                <div className="font-display text-xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none mt-0.5">
-                  ${avgGoalsPerMatch}
-                </div>
-              </div>
-              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  ${lang === 'az' ? 'Lider' : 'Leader'}
-                </div>
-                <div className="font-display text-xl font-extrabold text-purple-600 dark:text-purple-400 leading-none mt-0.5 truncate max-w-[70px]">
-                  ${stats.leader}
-                </div>
+              <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
+                ${stats.totalMatches}
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick=${() => setActiveTab('standings')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-display text-sm font-bold uppercase tracking-wider cursor-pointer pressable shadow-xs"
-            >
-              <${IconTable} className="w-4 h-4" />
-              <span>${lang === 'az' ? 'Cədvəl' : 'Standings'}</span>
-            </button>
+            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                ${lang === 'az' ? 'Ümumi Qol' : 'Goals'}
+              </div>
+              <div className="font-display text-2xl font-extrabold tabular-nums text-emerald-300 leading-tight mt-0.5">
+                ${stats.totalGoals}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/[0.07] border border-white/[0.12] backdrop-blur-md px-3.5 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300/80">
+                ${lang === 'az' ? 'Orta Qol' : 'Avg / Match'}
+              </div>
+              <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight mt-0.5">
+                ${avgGoalsPerMatch}
+              </div>
+            </div>
+            <div className="rounded-xl bg-purple-500/20 border border-purple-400/30 backdrop-blur-md px-3.5 py-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-purple-200">
+                ${lang === 'az' ? 'Lider' : 'Leader'}
+              </div>
+              <div className="font-display text-2xl font-extrabold text-white leading-tight mt-0.5 truncate">
+                ${stats.leader}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Main Sofascore 2-Column Data Grid -->
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- LEFT COLUMN (7 cols): Recent Matches + Mini Standings -->
+        <!-- LEFT COLUMN (7 cols): Featured Match + Recent Results + Mini Standings -->
         <div className="lg:col-span-7 space-y-5">
-          <!-- Recent Matches Scoreboard -->
+          <!-- Matchday Scoreboard Card -->
           <section className="broadcast-card overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
-              <div className="flex items-center gap-2">
-                <span className="w-1 h-4 rounded-full bg-emerald-500"></span>
-                <${IconBall} className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <${IconBall} className="w-4 h-4" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
                   ${t('recentMatches')}
                 </h3>
               </div>
@@ -313,106 +355,150 @@ export default function Dashboard({
               </button>
             </div>
 
-            <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
-              ${isLoading
-                ? Array.from({ length: 3 }).map(
-                    (_, i) => html`
-                      <div key=${i} className="px-4 py-3.5 flex items-center justify-between gap-3">
-                        <div className="h-4 w-16 rounded skeleton-pulse"></div>
-                        <div className="h-5 w-40 rounded skeleton-pulse"></div>
-                        <div className="h-4 w-12 rounded skeleton-pulse"></div>
-                      </div>
-                    `
-                  )
-                : recentMatches.length === 0
-                  ? html`
-                      <div className="px-4 py-10 text-center">
-                        <${IconBall} className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto mb-2" />
-                        <p className="text-sm font-bold text-zinc-600 dark:text-zinc-300">${t('noMatchesYet')}</p>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${t('noMatchesArchiveHint')}</p>
-                      </div>
-                    `
-                  : recentMatches.map((match) => {
-                      const sA = Number(match.scoreA);
-                      const sB = Number(match.scoreB);
+            ${isLoading
+              ? html`
+                  <div className="p-4 space-y-3">
+                    ${Array.from({ length: 3 }).map(
+                      (_, i) => html`
+                        <div key=${i} className="h-14 rounded-xl skeleton-pulse"></div>
+                      `
+                    )}
+                  </div>
+                `
+              : !featuredMatch
+                ? html`
+                    <div className="px-4 py-12 text-center">
+                      <${IconBall} className="w-9 h-9 text-zinc-400 dark:text-zinc-600 mx-auto mb-2" />
+                      <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">${t('noMatchesYet')}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${t('noMatchesArchiveHint')}</p>
+                    </div>
+                  `
+                : html`
+                    <!-- Featured Match Spotlight -->
+                    ${(() => {
+                      const sA = Number(featuredMatch.scoreA);
+                      const sB = Number(featuredMatch.scoreB);
                       const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
                       const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
-                      const hasVideo = Boolean(match.videoUrl || match.youtubeUrl);
+                      const hasVideo = Boolean(featuredMatch.videoUrl || featuredMatch.youtubeUrl);
 
                       return html`
-                        <button
-                          key=${match.id}
-                          type="button"
-                          onClick=${() => setSelectedMatch(match)}
-                          className="stagger-item w-full text-left px-3.5 sm:px-4 py-3 hover:bg-zinc-50 dark:hover:bg-[#191C26]/80 flex items-center justify-between gap-2 sm:gap-3 cursor-pointer pressable group"
-                        >
-                          <div className="flex flex-col min-w-[64px] sm:min-w-[80px] shrink-0">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 truncate">
-                              ${match.stage || (lang === 'az' ? 'Qrup' : 'Group')}
-                            </span>
-                            <span className="text-[10px] text-zinc-500 dark:text-zinc-500 tabular-nums">
-                              ${match.date || activeYear}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-3">
-                            <span
-                              className=${`flex-1 text-right text-xs sm:text-sm font-bold truncate ${
-                                aWon
-                                  ? 'text-zinc-950 dark:text-white'
-                                  : 'text-zinc-600 dark:text-zinc-400'
-                              }`}
-                            >
-                              ${match.teamA}
-                            </span>
-
-                            <div className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.08] font-display text-base sm:text-lg font-extrabold tabular-nums shrink-0">
-                              <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
-                                ${match.scoreA}
+                        <div className="p-3.5 sm:p-4 border-b border-zinc-200/70 dark:border-white/[0.06]">
+                          <button
+                            type="button"
+                            onClick=${() => setSelectedMatch(featuredMatch)}
+                            className="w-full text-left rounded-xl p-4 bg-gradient-to-r from-purple-950/90 via-[#151722] to-emerald-950/80 border border-purple-500/25 hover:border-purple-400/50 text-white cursor-pointer pressable group relative overflow-hidden"
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/30">
+                                ${featuredMatch.stage || (lang === 'az' ? 'Son Matç' : 'Featured')}
                               </span>
-                              <span className="text-zinc-400 text-xs">-</span>
-                              <span className=${bWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
-                                ${match.scoreB}
+                              <span className="text-[11px] font-semibold text-zinc-400 tabular-nums">
+                                ${featuredMatch.date || activeYear}
                               </span>
                             </div>
 
-                            <span
-                              className=${`flex-1 text-left text-xs sm:text-sm font-bold truncate ${
-                                bWon
-                                  ? 'text-zinc-950 dark:text-white'
-                                  : 'text-zinc-600 dark:text-zinc-400'
-                              }`}
-                            >
-                              ${match.teamB}
-                            </span>
-                          </div>
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                                <${TeamMonogram} name=${featuredMatch.teamA} isWinner=${aWon} />
+                                <span className=${`font-display text-lg sm:text-xl font-extrabold truncate ${aWon ? 'text-white' : 'text-zinc-300'}`}>
+                                  ${featuredMatch.teamA}
+                                </span>
+                              </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            ${hasVideo && html`
-                              <span
-                                title=${lang === 'az' ? 'Video icmal' : 'Video highlight'}
-                                className="w-6 h-6 rounded bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"
-                              >
-                                <${IconPlay} className="w-3 h-3" />
+                              <div className="px-3.5 py-1.5 rounded-xl bg-black/45 border border-white/15 font-display text-2xl sm:text-3xl font-extrabold tabular-nums flex items-center gap-2 shrink-0">
+                                <span className=${aWon ? 'text-emerald-400' : 'text-white'}>${featuredMatch.scoreA}</span>
+                                <span className="text-zinc-500 text-lg">:</span>
+                                <span className=${bWon ? 'text-emerald-400' : 'text-white'}>${featuredMatch.scoreB}</span>
+                              </div>
+
+                              <div className="flex items-center justify-end gap-2.5 flex-1 min-w-0">
+                                <span className=${`font-display text-lg sm:text-xl font-extrabold truncate text-right ${bWon ? 'text-white' : 'text-zinc-300'}`}>
+                                  ${featuredMatch.teamB}
+                                </span>
+                                <${TeamMonogram} name=${featuredMatch.teamB} isWinner=${bWon} />
+                              </div>
+                            </div>
+
+                            <div className="mt-3 pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] font-semibold text-zinc-300">
+                              <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                                ${hasVideo && html`<${IconPlay} className="w-3 h-3" />`}
+                                ${lang === 'az' ? '5v5 Matç Analizi & Reytinqlər' : '5v5 Match Analytics & Ratings'}
                               </span>
-                            `}
-                            <span className="w-6 h-6 rounded bg-zinc-100 dark:bg-white/[0.05] text-zinc-400 group-hover:text-purple-500 flex items-center justify-center transition-colors">
-                              <${IconChevronRight} className="w-3.5 h-3.5" />
-                            </span>
-                          </div>
-                        </button>
+                              <span className="inline-flex items-center gap-1 text-purple-300 group-hover:translate-x-0.5 transition-transform">
+                                ${lang === 'az' ? 'Bax' : 'Open'}
+                                <${IconChevronRight} className="w-3.5 h-3.5" />
+                              </span>
+                            </div>
+                          </button>
+                        </div>
                       `;
-                    })}
-            </div>
+                    })()}
+
+                    <!-- Secondary Recent Matches List -->
+                    ${secondaryMatches.length > 0 && html`
+                      <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
+                        ${secondaryMatches.map((match) => {
+                          const sA = Number(match.scoreA);
+                          const sB = Number(match.scoreB);
+                          const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
+                          const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
+                          const hasVideo = Boolean(match.videoUrl || match.youtubeUrl);
+
+                          return html`
+                            <button
+                              key=${match.id}
+                              type="button"
+                              onClick=${() => setSelectedMatch(match)}
+                              className="stagger-item w-full text-left px-4 py-3 hover:bg-zinc-50 dark:hover:bg-white/[0.03] flex items-center justify-between gap-2 sm:gap-3 cursor-pointer pressable group"
+                            >
+                              <div className="flex flex-col min-w-[64px] sm:min-w-[78px] shrink-0">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 truncate">
+                                  ${match.stage || (lang === 'az' ? 'Qrup' : 'Group')}
+                                </span>
+                                <span className="text-[10px] text-zinc-500 tabular-nums">
+                                  ${match.date || activeYear}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-3">
+                                <span className=${`flex-1 text-right text-xs sm:text-sm font-bold truncate ${aWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>
+                                  ${match.teamA}
+                                </span>
+                                <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.09] font-display text-base font-extrabold tabular-nums shrink-0">
+                                  <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>${match.scoreA}</span>
+                                  <span className="text-zinc-400 text-xs">-</span>
+                                  <span className=${bWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>${match.scoreB}</span>
+                                </div>
+                                <span className=${`flex-1 text-left text-xs sm:text-sm font-bold truncate ${bWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>
+                                  ${match.teamB}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                ${hasVideo && html`
+                                  <span className="w-6 h-6 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                    <${IconPlay} className="w-3 h-3" />
+                                  </span>
+                                `}
+                                <${IconChevronRight} className="w-4 h-4 text-zinc-400 group-hover:text-purple-500 transition-colors" />
+                              </div>
+                            </button>
+                          `;
+                        })}
+                      </div>
+                    `}
+                  `}
           </section>
 
           <!-- Mini Standings Table (Sofascore Top 5) -->
           <section className="broadcast-card overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
-              <div className="flex items-center gap-2">
-                <span className="w-1 h-4 rounded-full bg-purple-600"></span>
-                <${IconTable} className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                  <${IconTable} className="w-4 h-4" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
                   ${lang === 'az' ? 'Turnir Cədvəli • Top 5' : 'Standings • Top 5'}
                 </h3>
               </div>
@@ -436,13 +522,13 @@ export default function Dashboard({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-zinc-200/70 dark:border-white/[0.06] text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-[#0A0B0F]/60">
-                          <th className="py-2 pl-4 pr-2 w-8">#</th>
-                          <th className="py-2 px-2">${lang === 'az' ? 'Komanda' : 'Team'}</th>
-                          <th className="py-2 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
-                          <th className="py-2 px-2 text-center w-10 hidden sm:table-cell">${lang === 'az' ? 'Q' : 'W'}</th>
-                          <th className="py-2 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
-                          <th className="py-2 pl-2 pr-4 text-right w-12">${lang === 'az' ? 'X' : 'PTS'}</th>
+                        <tr className="border-b border-zinc-200/70 dark:border-white/[0.06] text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-white/[0.02]">
+                          <th className="py-2.5 pl-4 pr-2 w-9">#</th>
+                          <th className="py-2.5 px-2">${lang === 'az' ? 'Komanda' : 'Team'}</th>
+                          <th className="py-2.5 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
+                          <th className="py-2.5 px-2 text-center w-10 hidden sm:table-cell">${lang === 'az' ? 'Q' : 'W'}</th>
+                          <th className="py-2.5 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
+                          <th className="py-2.5 pl-2 pr-4 text-right w-14">${lang === 'az' ? 'X' : 'PTS'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.05] text-xs sm:text-sm">
@@ -452,14 +538,14 @@ export default function Dashboard({
                             <tr
                               key=${row.class}
                               onClick=${() => setActiveTab('standings')}
-                              className="stagger-item hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 cursor-pointer transition-colors"
+                              className="stagger-item hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
                             >
-                              <td className="py-2.5 pl-4 pr-2 relative">
+                              <td className="py-3 pl-4 pr-2 relative">
                                 ${isTopTwo && html`
-                                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-emerald-500"></span>
+                                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"></span>
                                 `}
                                 <span
-                                  className=${`font-display font-bold tabular-nums text-sm ${
+                                  className=${`font-display font-extrabold tabular-nums text-sm ${
                                     isTopTwo
                                       ? 'text-emerald-600 dark:text-emerald-400'
                                       : 'text-zinc-500 dark:text-zinc-400'
@@ -468,24 +554,24 @@ export default function Dashboard({
                                   ${idx + 1}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
+                              <td className="py-3 px-2 font-bold text-zinc-900 dark:text-white">
                                 ${row.class}
                                 ${row.group && html`
-                                  <span className="ml-1.5 text-[10px] font-semibold text-zinc-400 uppercase">
+                                  <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.06] text-zinc-500 dark:text-zinc-400 uppercase">
                                     ${row.group}
                                   </span>
                                 `}
                               </td>
-                              <td className="py-2.5 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400">
+                              <td className="py-3 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400">
                                 ${row.played}
                               </td>
-                              <td className="py-2.5 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400 hidden sm:table-cell">
+                              <td className="py-3 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400 hidden sm:table-cell">
                                 ${row.won}
                               </td>
-                              <td className="py-2.5 px-2 text-center tabular-nums font-semibold text-zinc-700 dark:text-zinc-300">
+                              <td className="py-3 px-2 text-center tabular-nums font-semibold text-zinc-700 dark:text-zinc-300">
                                 ${row.gd > 0 ? `+${row.gd}` : row.gd}
                               </td>
-                              <td className="py-2.5 pl-2 pr-4 text-right font-display text-base font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
+                              <td className="py-3 pl-2 pr-4 text-right font-display text-lg font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
                                 ${row.points}
                               </td>
                             </tr>
@@ -498,45 +584,50 @@ export default function Dashboard({
           </section>
         </div>
 
-        <!-- RIGHT COLUMN (5 cols): News Bulletin + Sofascore Leaders -->
+        <!-- RIGHT COLUMN (5 cols): Editorial News Bulletin + Sofascore Leaders -->
         <div className="lg:col-span-5 space-y-5">
           <!-- School Football News Bulletin -->
           <section className="broadcast-card overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
-              <div className="flex items-center gap-2">
-                <span className="w-1 h-4 rounded-full bg-purple-600"></span>
-                <${IconNews} className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                  <${IconNews} className="w-4 h-4" />
+                </div>
+                <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
                   ${lang === 'az' ? 'Xəbər Bülleteni' : 'News Bulletin'}
                 </h3>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+              <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 TDV BTL
               </span>
             </div>
 
-            <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
+            <div className="p-3.5 sm:p-4 space-y-2.5">
               ${bulletinItems.map(
-                (item) => html`
+                (item, idx) => html`
                   <button
                     key=${item.id}
                     type="button"
                     onClick=${item.onClick}
-                    className="stagger-item w-full text-left px-4 py-3.5 hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 cursor-pointer pressable group block"
+                    className=${`stagger-item w-full text-left p-3.5 rounded-xl border cursor-pointer pressable group block transition-colors ${
+                      idx === 0
+                        ? 'bg-gradient-to-br from-purple-500/10 via-transparent to-emerald-500/10 border-purple-500/25 hover:border-purple-400/50'
+                        : 'bg-zinc-50/70 dark:bg-white/[0.02] border-zinc-200/70 dark:border-white/[0.06] hover:border-purple-500/35'
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span
-                        className=${`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                        className=${`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                           item.tagTone === 'emerald'
-                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-purple-500/15 text-purple-700 dark:text-purple-300'
                         }`}
                       >
                         ${item.tag}
                       </span>
                       <span className="text-[10px] font-semibold text-zinc-400 tabular-nums">${item.date}</span>
                     </div>
-                    <h4 className="font-display text-base font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
+                    <h4 className="font-display text-lg font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
                       ${item.title}
                     </h4>
                     <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
@@ -550,12 +641,13 @@ export default function Dashboard({
 
           <!-- Season Leaders (Sofascore Rating / Goals / Assists Switcher) -->
           <section className="broadcast-card overflow-hidden">
-            <div className="px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07] space-y-2.5">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-white/[0.07] space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-1 h-4 rounded-full bg-emerald-500"></span>
-                  <${IconChart} className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <${IconChart} className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
                     ${lang === 'az' ? 'Mövsüm Liderləri' : 'Season Leaders'}
                   </h3>
                 </div>
@@ -570,7 +662,7 @@ export default function Dashboard({
               </div>
 
               <!-- Segmented Tab Control -->
-              <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-[#0A0B0F] p-1 rounded-lg border border-zinc-200/70 dark:border-white/[0.06]">
+              <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-[#0A0B0F] p-1 rounded-xl border border-zinc-200/70 dark:border-white/[0.07]">
                 ${[
                   { id: 'rating', label: lang === 'az' ? 'Reytinq' : 'Rating' },
                   { id: 'goals', label: lang === 'az' ? 'Qollar' : 'Goals' },
@@ -581,9 +673,9 @@ export default function Dashboard({
                       key=${tab.id}
                       type="button"
                       onClick=${() => setLeaderTab(tab.id)}
-                      className=${`py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
+                      className=${`py-1.5 rounded-lg font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
                         leaderTab === tab.id
-                          ? 'bg-white dark:bg-purple-600 text-purple-700 dark:text-white shadow-xs'
+                          ? 'bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-sm'
                           : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                       }`}
                     >
@@ -594,7 +686,7 @@ export default function Dashboard({
               </div>
             </div>
 
-            <div className="divide-y divide-zinc-200/60 dark:divide-white/[0.05]">
+            <div key=${leaderTab} className="view-transition-enter divide-y divide-zinc-200/60 dark:divide-white/[0.05]">
               ${activeLeaderList.length === 0
                 ? html`
                     <div className="px-4 py-8 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
@@ -614,14 +706,14 @@ export default function Dashboard({
                         key=${player.id || player.name}
                         type="button"
                         onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                        className="stagger-item w-full text-left px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 flex items-center justify-between gap-3 cursor-pointer pressable group"
+                        className="stagger-item w-full text-left px-4 py-3 hover:bg-zinc-50 dark:hover:bg-white/[0.03] flex items-center justify-between gap-3 cursor-pointer pressable group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
-                            className=${`font-display text-sm font-extrabold tabular-nums w-5 text-center shrink-0 ${
+                            className=${`w-6 h-6 rounded-lg font-display text-xs font-extrabold tabular-nums flex items-center justify-center shrink-0 ${
                               idx === 0
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-zinc-400 dark:text-zinc-500'
+                                ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35'
+                                : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-500 dark:text-zinc-400'
                             }`}
                           >
                             ${idx + 1}
@@ -630,8 +722,8 @@ export default function Dashboard({
                             <div className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate">
                               ${player.name}
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-                              <span className="font-semibold">${player.class}</span>
+                            <div className="flex items-center gap-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                              <span className="font-semibold text-zinc-600 dark:text-zinc-300">${player.class}</span>
                               <span className="inline-flex items-center gap-0.5 tabular-nums">
                                 <${IconTarget} className="w-3 h-3 text-emerald-500" />
                                 ${player.goals || 0}
@@ -651,7 +743,7 @@ export default function Dashboard({
                         ${leaderTab === 'rating'
                           ? html`
                               <span
-                                className=${`px-2 py-1 rounded-md font-display text-sm font-extrabold tabular-nums shrink-0 ${getRatingClass(
+                                className=${`px-2.5 py-1 rounded-lg font-display text-base font-extrabold tabular-nums shrink-0 shadow-xs ${getRatingClass(
                                   metricValue
                                 )}`}
                               >
@@ -659,7 +751,7 @@ export default function Dashboard({
                               </span>
                             `
                           : html`
-                              <span className="px-2.5 py-1 rounded-md bg-purple-600/12 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 font-display text-base font-extrabold tabular-nums shrink-0">
+                              <span className="px-2.5 py-1 rounded-lg bg-purple-600/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-display text-base font-extrabold tabular-nums shrink-0">
                                 ${metricValue}
                               </span>
                             `}
