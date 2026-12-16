@@ -98,44 +98,105 @@ export default function Dashboard({
 
       const totalGoals = finishedMatches.reduce((sum, m) => sum + Number(m.scoreA) + Number(m.scoreB), 0);
 
-      // Aggregate All-Time Standings across all seasons by class name
+      // Compute FIFA-style Power Rankings (Elo + Stage Multiplier + Champion Bonus) per (class, year) squad
+      const chronologicalFinished = [...finishedMatches].sort(
+        (a, b) => new Date(a.date || 0) - new Date(b.date || 0)
+      );
+      const getStageK = (stage = '') => {
+        const s = stage.toLowerCase();
+        if (s.includes('final') && !s.includes('yar') && !s.includes('4/1') && !s.includes('8/1') && !s.includes('16/1') && !s.includes('1/')) return 60;
+        if (s.includes('yar') || s.includes('semi') || s.includes('3-c')) return 45;
+        if (s.includes('4/1') || s.includes('1/4') || s.includes('8/1') || s.includes('1/8') || s.includes('16/1')) return 35;
+        return 25;
+      };
       const teamMap = new Map();
-      finishedMatches.forEach((m) => {
+      const ensureSquad = (cls, yr) => {
+        const key = `${cls}|${yr || ''}`;
+        if (!teamMap.has(key)) {
+          teamMap.set(key, {
+            key,
+            class: cls,
+            year: yr || '',
+            played: 0,
+            won: 0,
+            drawn: 0,
+            lost: 0,
+            gf: 0,
+            ga: 0,
+            gd: 0,
+            points: 0,
+            elo: 1500,
+            form: [],
+            isChampion: false
+          });
+        }
+        return teamMap.get(key);
+      };
+
+      chronologicalFinished.forEach((m) => {
+        const a = ensureSquad(m.teamA, m.year);
+        const b = ensureSquad(m.teamB, m.year);
         const sA = Number(m.scoreA);
         const sB = Number(m.scoreB);
-        const ensure = (cls) => {
-          if (!teamMap.has(cls)) {
-            teamMap.set(cls, { class: cls, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, gd: 0, points: 0 });
-          }
-          return teamMap.get(cls);
-        };
-        const a = ensure(m.teamA);
-        const b = ensure(m.teamB);
         a.played += 1;
         b.played += 1;
         a.gf += sA;
         a.ga += sB;
         b.gf += sB;
         b.ga += sA;
+
+        const expectedA = 1 / (1 + Math.pow(10, (b.elo - a.elo) / 400));
+        const actualA = sA > sB ? 1 : sA < sB ? 0 : 0.5;
+        const margin = Math.abs(sA - sB);
+        const mult = margin <= 1 ? 1 : 1 + Math.min(0.5, (margin - 1) * 0.12);
+        const delta = getStageK(m.stage) * mult * (actualA - expectedA);
+        a.elo += delta;
+        b.elo -= delta;
+
         if (sA > sB) {
           a.won += 1;
           a.points += 3;
           b.lost += 1;
+          a.form.push('W');
+          b.form.push('L');
         } else if (sB > sA) {
           b.won += 1;
           b.points += 3;
           a.lost += 1;
+          b.form.push('W');
+          a.form.push('L');
         } else {
           a.drawn += 1;
           b.drawn += 1;
           a.points += 1;
           b.points += 1;
+          a.form.push('D');
+          b.form.push('D');
+        }
+
+        const st = (m.stage || '').toLowerCase();
+        if (st === 'final' || (st.includes('final') && !st.includes('yar') && !st.includes('/') && !st.includes('3'))) {
+          if (sA > sB) {
+            a.elo += 65;
+            b.elo += 25;
+            a.isChampion = true;
+          } else if (sB > sA) {
+            b.elo += 65;
+            a.elo += 25;
+            b.isChampion = true;
+          }
         }
       });
 
       const normalizedStandings = Array.from(teamMap.values())
-        .map((row) => ({ ...row, gd: row.gf - row.ga }))
-        .sort((a, b) => (b.points - a.points) || (b.gd - a.gd) || (b.gf - a.gf));
+        .filter((row) => row.played >= 3)
+        .map((row) => ({
+          ...row,
+          gd: row.gf - row.ga,
+          fifaRating: Math.round(row.elo),
+          recentForm: row.form.slice(-4).reverse()
+        }))
+        .sort((a, b) => (b.fifaRating - a.fifaRating) || (b.won - a.won) || (b.gd - a.gd));
 
       // Aggregate All-Time Player Career Stats by cleaned player name
       const playerMap = new Map();
@@ -182,7 +243,7 @@ export default function Dashboard({
         leader: normalizedStandings[0] ? normalizedStandings[0].class : '-'
       });
       setAllStandings(normalizedStandings);
-      setMiniStandings(normalizedStandings.slice(0, 6));
+      setMiniStandings(normalizedStandings.slice(0, 8));
       setAllDivisionMatches(finishedMatches);
 
       setTopPlayers(
@@ -309,11 +370,11 @@ export default function Dashboard({
       const top = miniStandings[0];
       list.push({
         id: 'headline-leader',
-        tag: lang === 'az' ? 'CƏDVƏL LİDERİ' : 'TABLE LEADER',
+        tag: lang === 'az' ? 'FIFA REYTİNQ #1' : 'POWER RANKING #1',
         tone: 'emerald',
-        title: `${top.class} — ${top.points} ${lang === 'az' ? 'xal' : 'pts'}`,
+        title: `${top.class} (${top.year}) — ${top.fifaRating}`,
         meta: `${top.played} ${lang === 'az' ? 'oyun' : 'MP'} • ${top.won}W • ${top.gd > 0 ? '+' + top.gd : top.gd} GD`,
-        badge: top.class,
+        badge: String(top.fifaRating),
         onClick: () => setActiveTab('standings')
       });
     }
@@ -635,9 +696,14 @@ export default function Dashboard({
                 <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <${IconTable} className="w-4 h-4" />
                 </div>
-                <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
-                  ${lang === 'az' ? 'Ümumi Arxiv Cədvəli' : 'All-Time Standings'}
-                </h3>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white leading-tight">
+                    ${lang === 'az' ? 'TDV FIFA Reytinqi' : 'TDV Power Rankings'}
+                  </h3>
+                  <p className="text-[10px] font-semibold text-zinc-500 dark:text-purple-200/60">
+                    ${lang === 'az' ? 'Bütün mövsümlər üzrə ən güclü sinif heyətləri (Elo)' : 'Top historic class squads across all seasons (Elo)'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -661,19 +727,20 @@ export default function Dashboard({
                       <thead>
                         <tr className="border-b border-zinc-200/70 dark:border-white/[0.06] text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-white/[0.02]">
                           <th className="py-2.5 pl-4 pr-2 w-9">#</th>
-                          <th className="py-2.5 px-2">${lang === 'az' ? 'Komanda' : 'Team'}</th>
+                          <th className="py-2.5 px-2">${lang === 'az' ? 'Sinif & Mövsüm' : 'Squad & Season'}</th>
                           <th className="py-2.5 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
                           <th className="py-2.5 px-2 text-center w-24 hidden sm:table-cell">${lang === 'az' ? 'Forma' : 'Form'}</th>
                           <th className="py-2.5 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
-                          <th className="py-2.5 pl-2 pr-4 text-right w-14">${lang === 'az' ? 'X' : 'PTS'}</th>
+                          <th className="py-2.5 pl-2 pr-4 text-right w-16">${lang === 'az' ? 'REYTİNQ' : 'RATING'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.05] text-xs sm:text-sm">
                         ${miniStandings.map((row, idx) => {
                           const isTopTwo = idx < 2;
+                          const shortYear = (row.year || '').replace(/^20(\d\d)-20(\d\d)$/, '20$1-$2');
                           return html`
                             <tr
-                              key=${row.class}
+                              key=${row.key || row.class}
                               onClick=${() => (onOpenTeamProfile ? onOpenTeamProfile(row.class) : setActiveTab('standings'))}
                               className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
                             >
@@ -688,10 +755,13 @@ export default function Dashboard({
                               <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
                                 <div className="flex items-center gap-2">
                                   <${ClassCrest} name=${row.class} size="md" rank=${idx + 1} />
-                                  ${row.group && html`
-                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.07] text-zinc-500 dark:text-zinc-400 uppercase">
-                                      ${lang === 'az' ? `Qrup ${row.group}` : `Grp ${row.group}`}
+                                  ${shortYear && html`
+                                    <span className="text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded bg-purple-500/12 dark:bg-purple-400/15 border border-purple-400/20 text-purple-700 dark:text-purple-200">
+                                      ${shortYear}
                                     </span>
+                                  `}
+                                  ${row.isChampion && html`
+                                    <i className="fas fa-trophy text-[10px] text-amber-400" title=${lang === 'az' ? 'Çempion' : 'Champion'}></i>
                                   `}
                                 </div>
                               </td>
@@ -700,7 +770,7 @@ export default function Dashboard({
                               </td>
                               <td className="py-2.5 px-2 hidden sm:table-cell">
                                 <div className="flex items-center justify-center gap-1">
-                                  ${(seasonRecap.formMap[row.class] || []).slice(0, 4).map(
+                                  ${(row.recentForm || []).slice(0, 4).map(
                                     (res, fi) => html`
                                       <span
                                         key=${fi}
@@ -723,8 +793,8 @@ export default function Dashboard({
                                   ${row.gd > 0 ? `+${row.gd}` : row.gd}
                                 </span>
                               </td>
-                              <td className="py-2.5 pl-2 pr-4 text-right font-display text-lg font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
-                                ${row.points}
+                              <td className="py-2.5 pl-2 pr-4 text-right font-display text-base sm:text-lg font-extrabold tabular-nums text-purple-600 dark:text-purple-300">
+                                ${row.fifaRating}
                               </td>
                             </tr>
                           `;
