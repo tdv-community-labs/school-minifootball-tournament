@@ -16,7 +16,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v23';
+import Dashboard from './components/Dashboard.js?v=20261216_v24';
 import Standings from './components/Standings.js?v=20261216_v21';
 import Matches from './components/Matches.js?v=20261216_v22';
 import Players from './components/Players.js?v=20261216_v21';

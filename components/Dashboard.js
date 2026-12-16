@@ -46,7 +46,7 @@ export default function Dashboard({
   onOpenPlayerProfile,
   onOpenTeamProfile
 }) {
-  const [stats, setStats] = useState({ totalPlayers: 0, totalMatches: 0, totalGoals: 0, leader: '-' });
+  const [stats, setStats] = useState({ totalSeasons: 0, totalPlayers: 0, totalMatches: 0, totalGoals: 0, leader: '-' });
   const [allStandings, setAllStandings] = useState([]);
   const [miniStandings, setMiniStandings] = useState([]);
   const [allDivisionMatches, setAllDivisionMatches] = useState([]);
@@ -66,72 +66,146 @@ export default function Dashboard({
     let isMounted = true;
     const loadDashboardData = async () => {
       setIsLoading(true);
-      const [allPlayers, allMatches, standings] = await Promise.all([
-        db.getPlayers(activeYear),
-        db.getMatches(activeYear),
-        db.getStandings(activeDivision, activeYear)
-      ]);
+      const years = await db.getYears();
+      const perSeason = await Promise.all(
+        (years || []).map(async (yr) => {
+          const [pList, mList] = await Promise.all([db.getPlayers(yr), db.getMatches(yr)]);
+          return { yr, players: pList || [], matches: mList || [] };
+        })
+      );
       if (!isMounted) return;
 
-      setAllPlayersList(allPlayers || []);
-      const players = (allPlayers || []).filter(
-        (p) =>
-          isMatchDivision(p.division, activeDivision) &&
-          !p.isOwnGoal &&
-          !/avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || '')
-      );
-      const matches = (allMatches || []).filter((m) => isMatchDivision(m.division, activeDivision));
+      const allMatches = perSeason.flatMap((s) => s.matches);
+      const rawPlayers = perSeason
+        .flatMap((s) => s.players)
+        .filter((p) => !p.isOwnGoal && !/avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || ''));
 
-      const totalGoals = matches.reduce((sum, m) => {
+      setAllPlayersList(rawPlayers);
+
+      // Only finished matches with real numeric scores
+      const finishedMatches = allMatches.filter((m) => {
         const sA = Number(m.scoreA);
         const sB = Number(m.scoreB);
-        return sum + (Number.isFinite(sA) ? sA : 0) + (Number.isFinite(sB) ? sB : 0);
-      }, 0);
+        return (
+          m.teamA &&
+          m.teamB &&
+          m.teamA !== '?' &&
+          m.teamB !== '?' &&
+          Number.isFinite(sA) &&
+          Number.isFinite(sB)
+        );
+      });
 
-      const normalizedStandings = (standings || [])
-        .map((row) => {
-          const gf = Number(row.gf ?? row.goalsFor ?? 0);
-          const ga = Number(row.ga ?? row.goalsAgainst ?? 0);
-          const gd = Number.isFinite(Number(row.gd))
-            ? Number(row.gd)
-            : Number.isFinite(Number(row.goalDiff))
-              ? Number(row.goalDiff)
-              : gf - ga;
-          return { ...row, gf, ga, gd };
-        })
-        .sort((a, b) => (Number(b.points || 0) - Number(a.points || 0)) || (b.gd - a.gd) || (b.gf - a.gf));
+      const totalGoals = finishedMatches.reduce((sum, m) => sum + Number(m.scoreA) + Number(m.scoreB), 0);
+
+      // Aggregate All-Time Standings across all seasons by class name
+      const teamMap = new Map();
+      finishedMatches.forEach((m) => {
+        const sA = Number(m.scoreA);
+        const sB = Number(m.scoreB);
+        const ensure = (cls) => {
+          if (!teamMap.has(cls)) {
+            teamMap.set(cls, { class: cls, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, gd: 0, points: 0 });
+          }
+          return teamMap.get(cls);
+        };
+        const a = ensure(m.teamA);
+        const b = ensure(m.teamB);
+        a.played += 1;
+        b.played += 1;
+        a.gf += sA;
+        a.ga += sB;
+        b.gf += sB;
+        b.ga += sA;
+        if (sA > sB) {
+          a.won += 1;
+          a.points += 3;
+          b.lost += 1;
+        } else if (sB > sA) {
+          b.won += 1;
+          b.points += 3;
+          a.lost += 1;
+        } else {
+          a.drawn += 1;
+          b.drawn += 1;
+          a.points += 1;
+          b.points += 1;
+        }
+      });
+
+      const normalizedStandings = Array.from(teamMap.values())
+        .map((row) => ({ ...row, gd: row.gf - row.ga }))
+        .sort((a, b) => (b.points - a.points) || (b.gd - a.gd) || (b.gf - a.gf));
+
+      // Aggregate All-Time Player Career Stats by cleaned player name
+      const playerMap = new Map();
+      rawPlayers.forEach((p) => {
+        const clean = cleanPlayerName(p.name || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        const goals = Number(p.goals || 0);
+        const assists = Number(p.assists || 0);
+        const mp = Number(p.matchesPlayed || 0);
+        const rating = Number(p.overallRating || 0);
+        if (!playerMap.has(key)) {
+          playerMap.set(key, {
+            id: p.id || key,
+            name: clean,
+            class: p.class || '',
+            goals,
+            assists,
+            matchesPlayed: mp,
+            ratingSum: rating > 0 ? rating * Math.max(1, mp) : 0,
+            ratingWeight: rating > 0 ? Math.max(1, mp) : 0,
+            overallRating: rating
+          });
+        } else {
+          const cur = playerMap.get(key);
+          cur.goals += goals;
+          cur.assists += assists;
+          cur.matchesPlayed += mp;
+          if (rating > 0) {
+            cur.ratingSum += rating * Math.max(1, mp);
+            cur.ratingWeight += Math.max(1, mp);
+            cur.overallRating = Number((cur.ratingSum / cur.ratingWeight).toFixed(1));
+          }
+          if (!cur.class && p.class) cur.class = p.class;
+        }
+      });
+      const careerPlayers = Array.from(playerMap.values());
 
       setStats({
-        totalPlayers: players.length,
-        totalMatches: matches.length,
+        totalSeasons: (years || []).length,
+        totalPlayers: careerPlayers.length,
+        totalMatches: finishedMatches.length,
         totalGoals,
         leader: normalizedStandings[0] ? normalizedStandings[0].class : '-'
       });
       setAllStandings(normalizedStandings);
       setMiniStandings(normalizedStandings.slice(0, 6));
-      setAllDivisionMatches(matches);
+      setAllDivisionMatches(finishedMatches);
 
       setTopPlayers(
-        [...players]
+        [...careerPlayers]
           .filter((p) => p.matchesPlayed > 0 || p.goals > 0 || p.assists > 0)
-          .sort((a, b) => Number(b.overallRating || 0) - Number(a.overallRating || 0))
+          .sort((a, b) => Number(b.overallRating || 0) - Number(a.overallRating || 0) || b.goals - a.goals)
           .slice(0, 6)
       );
       setTopScorers(
-        [...players]
+        [...careerPlayers]
           .filter((p) => Number(p.goals || 0) > 0)
           .sort((a, b) => b.goals - a.goals || b.overallRating - a.overallRating)
           .slice(0, 6)
       );
       setTopAssists(
-        [...players]
+        [...careerPlayers]
           .filter((p) => Number(p.assists || 0) > 0)
           .sort((a, b) => b.assists - a.assists || b.overallRating - a.overallRating)
           .slice(0, 6)
       );
 
-      const sortedMatches = [...matches].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-      setRecentMatches(sortedMatches.slice(0, 8));
+      const sortedMatches = [...finishedMatches].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      setRecentMatches(sortedMatches.slice(0, 10));
       setIsLoading(false);
     };
 
@@ -139,7 +213,7 @@ export default function Dashboard({
     return () => {
       isMounted = false;
     };
-  }, [activeDivision, activeYear]);
+  }, []);
 
   const seasonRecap = useMemo(() => {
     let biggestWin = null;
@@ -508,7 +582,49 @@ export default function Dashboard({
       </section>
       </div>
 
-      <!-- 3. SOFASCORE 2-COLUMN LIVE DATA HUB (Standings + Compact Fixtures | MVP Race + Season Records) -->
+      <!-- 2B. ALL-TIME ARCHIVE OVERVIEW STRIP (Ümumi İcmal across all seasons) -->
+      ${!isLoading && html`
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="broadcast-card px-4 py-3 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-purple-200/65">${lang === 'az' ? 'Ümumi Mövsüm' : 'Seasons'}</div>
+              <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white tabular-nums mt-0.5">${stats.totalSeasons}</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-500 dark:text-purple-300">
+              <${IconCalendar} className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="broadcast-card px-4 py-3 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-purple-200/65">${lang === 'az' ? 'Oynanılan Matç' : 'Total Matches'}</div>
+              <div className="font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">${stats.totalMatches}</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-500 dark:text-emerald-300">
+              <${IconBall} className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="broadcast-card px-4 py-3 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-purple-200/65">${lang === 'az' ? 'Ümumi Qollar' : 'All-Time Goals'}</div>
+              <div className="font-display text-2xl font-extrabold text-amber-500 dark:text-amber-300 tabular-nums mt-0.5">${stats.totalGoals}</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-500 dark:text-amber-300">
+              <${IconTarget} className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="broadcast-card px-4 py-3 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-purple-200/65">${lang === 'az' ? 'Arxiv Oyunçuları' : 'Players Tracked'}</div>
+              <div className="font-display text-2xl font-extrabold text-sky-500 dark:text-sky-300 tabular-nums mt-0.5">${stats.totalPlayers}</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-500 dark:text-sky-300">
+              <${IconTrophy} className="w-4 h-4" />
+            </div>
+          </div>
+        </section>
+      `}
+
+      <!-- 3. SOFASCORE 2-COLUMN LIVE DATA HUB (All-Time Standings | All-Time Leaders & Records) -->
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT 7 COLS: Sofascore Standings Top-6 + Compact Scoreboard -->
         <div className="lg:col-span-7 space-y-5">
@@ -520,7 +636,7 @@ export default function Dashboard({
                   <${IconTable} className="w-4 h-4" />
                 </div>
                 <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
-                  ${lang === 'az' ? 'Turnir Cədvəli' : 'Standings'}
+                  ${lang === 'az' ? 'Ümumi Arxiv Cədvəli' : 'All-Time Standings'}
                 </h3>
               </div>
               <button
@@ -680,7 +796,7 @@ export default function Dashboard({
                   <${IconTrophy} className="w-4 h-4" />
                 </div>
                 <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
-                  ${lang === 'az' ? 'Mövsümün Ən Yaxşıları' : 'Player of the Season'}
+                  ${lang === 'az' ? 'Bütün Zamanların Liderləri' : 'All-Time Leaders'}
                 </h3>
               </div>
               <button
