@@ -467,7 +467,7 @@ export default function App() {
                   className=${`p-2 rounded-lg border text-xs font-bold cursor-pointer pressable ${
                     activeTab === 'admin'
                       ? 'bg-purple-600 text-white border-purple-500'
-                      : 'bg-zinc-100 dark:bg-[#12141C] text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
+                      : 'bg-zinc-100 dark:bg-[#240028] text-zinc-600 dark:text-white/80 border-zinc-200/80 dark:border-white/15 hover:border-[#00FF85]/50'
                   }`}
                 >
                   <${IconAdmin} className="w-4 h-4" />
@@ -475,7 +475,7 @@ export default function App() {
               `}
               <!-- Active User Profile Chip & Logout -->
               ${userSession ? html`
-                <div className="flex items-center gap-1 sm:gap-1.5 bg-zinc-100 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] px-1.5 sm:px-2.5 py-1 rounded-lg">
+                <div className="flex items-center gap-1 sm:gap-1.5 bg-zinc-100 dark:bg-[#240028] border border-zinc-200/80 dark:border-white/15 px-1.5 sm:px-2.5 py-1 rounded-lg">
                   <div className="w-5 h-5 rounded bg-purple-600/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs uppercase">
                     ${(userSession.fullName || userSession.username || 'T').slice(0, 1)}
                   </div>
@@ -499,7 +499,7 @@ export default function App() {
                 type="button"
                 onClick=${() => setIsSearchOpen(true)}
                 title=${lang === 'az' ? 'Axtarış (Ctrl+K)' : 'Search (Ctrl+K)'}
-                className="flex items-center gap-2 bg-zinc-100/90 dark:bg-[#12141C] hover:bg-zinc-200/80 dark:hover:bg-[#191C26] text-zinc-600 dark:text-zinc-300 p-2 sm:px-3 sm:py-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.1] hover:border-purple-500/40 text-xs font-semibold cursor-pointer pressable"
+                className="flex items-center gap-2 bg-zinc-100/90 dark:bg-[#240028] hover:bg-zinc-200/80 dark:hover:bg-[#38003C] text-zinc-600 dark:text-white/80 p-2 sm:px-3 sm:py-1.5 rounded-lg border border-zinc-200/80 dark:border-white/15 hover:border-[#00FF85]/50 text-xs font-semibold cursor-pointer pressable"
               >
                 <${IconSearch} className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                 <span className="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Axtar...' : 'Search...'}</span>
@@ -802,7 +802,7 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setShowRulesModal(false); }}
         >
-          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-left animate-scaleIn max-h-[90vh] flex flex-col transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19001B] rounded-xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-white/15 text-left animate-scaleIn max-h-[90vh] flex flex-col transition-colors duration-200">
             <!-- Header -->
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-white/10">
               <div className="flex items-center space-x-3">
@@ -897,7 +897,7 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setShowContactModal(false); }}
         >
-          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-center animate-scaleIn transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19001B] rounded-xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-white/15 text-center animate-scaleIn transition-colors duration-200">
             <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4 border border-emerald-500/20">
               <i className="fas fa-envelope-open-text"></i>
             </div>
@@ -957,7 +957,7 @@ export default function App() {
       <!-- Password Prompt Overlay Modal -->
       ${showPasswordPrompt && html`
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-center animate-scaleIn transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19001B] rounded-xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-white/15 text-center animate-scaleIn transition-colors duration-200">
             <div className="w-12 h-12 bg-emerald-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <i className="fas fa-lock text-lg"></i>
             </div>

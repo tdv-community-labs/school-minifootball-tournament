@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261216_v24">
+  <link rel="stylesheet" href="styles.css?v=20261216_v25">
 
   <script src="env.js" onerror="this.remove()"></script>
   <script>
@@ -214,55 +214,15 @@
     })();
   </script>
 
-  <!-- TDV Community Labs Ecosystem Global Bar (Non-sticky so header has full breathing room) -->
-  <aside id="tdv-ecosystem-topbar" aria-label="TDV Community Labs Ecosystem Bar" class="bg-white/95 dark:bg-[#08090D] border-b border-zinc-200 dark:border-white/[0.07] py-1 px-3 sm:px-4 text-[11px] relative z-30" style="font-family: 'Barlow', system-ui, sans-serif;">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-      <!-- Left: Institutional Crest & Identity -->
-      <div class="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-        <a href="https://tdv-community-labs.github.io/tdv-hub/" class="inline-flex items-center gap-2 font-extrabold text-zinc-950 dark:text-white hover:text-emerald-600 dark:hover:text-amber-300 transition" style="text-decoration: none;">
-          <img src="assets/tdv-logo.jpg" alt="TDV BTL Crest" class="w-5 h-5 rounded-full object-cover border border-amber-400/70 shadow-sm shrink-0" />
-          <span class="tracking-tight text-zinc-950 dark:text-white font-black text-[11px] hidden min-[380px]:inline">TDV Community Labs</span>
-          <span class="tracking-tight text-zinc-950 dark:text-white font-black text-[11px] min-[380px]:hidden">TDV BTL</span>
-        </a>
-        <span class="text-zinc-400 dark:text-zinc-600 hidden sm:inline">•</span>
-        <span class="text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold hidden md:inline">Sports Liqası</span>
-      </div>
-
-      <!-- Right: Unified Ecosystem Switcher Pill -->
-      <nav class="flex items-center gap-0.5 sm:gap-1 bg-zinc-100 dark:bg-[#161336] border border-zinc-200 dark:border-purple-400/20 p-0.5 sm:p-1 rounded-2xl text-xs font-medium shadow-sm shrink-0">
-        <a href="https://tdv-community-labs.github.io/tdv-hub/" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition flex items-center gap-1.5" style="text-decoration: none;" title="TDV Hub Mərkəzi Portalı">
-          <i class="fas fa-house text-blue-500 text-xs"></i>
-          <span class="hidden sm:inline">Mərkəz</span>
-        </a>
-        <a href="https://tdv-e-school.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition flex items-center gap-1.5" style="text-decoration: none;" title="TDV E-School Təhsil Portalı">
-          <i class="fas fa-graduation-cap text-indigo-500 text-xs"></i>
-          <span class="hidden sm:inline">E-School</span>
-        </a>
-        <a href="https://school-minifootball-tournament.vercel.app/" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold shadow-md flex items-center gap-1.5 border border-emerald-400/40" style="text-decoration: none;" title="TDV Sports Minifutbol (Aktiv)">
-          <i class="fas fa-trophy text-amber-300 text-xs"></i>
-          <span class="hidden sm:inline">Sports</span>
-        </a>
-        <a href="https://tdv-games.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition flex items-center gap-1.5 group" style="text-decoration: none;" title="TDV Games & Mafia">
-          <i class="fas fa-gamepad text-purple-500 text-xs"></i>
-          <span class="hidden sm:inline">Games</span>
-          <span class="hidden sm:inline text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300 font-bold border border-purple-500/30">Mafia</span>
-        </a>
-        <a href="https://github.com/tdv-community-labs" target="_blank" rel="noopener noreferrer" class="hidden sm:flex px-2 py-1.5 rounded-xl text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition" title="GitHub Təşkilatı" style="text-decoration: none;">
-          <i class="fab fa-github text-xs"></i>
-        </a>
-      </nav>
-    </div>
-  </aside>
-
   <div id="root" class="min-h-[100dvh] max-w-[100vw] overflow-x-clip flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
     <!-- Initial Spinner while modules load -->
-    <div class="min-h-[100dvh] flex flex-col items-center justify-center bg-zinc-950 text-white space-y-4">
+    <div class="min-h-[100dvh] flex flex-col items-center justify-center bg-[#100014] text-white space-y-4">
       <div class="relative flex items-center justify-center">
-        <div class="animate-spin rounded-full h-14 w-14 border-4 border-emerald-500/30 border-t-emerald-500"></div>
-        <i class="fas fa-futbol absolute text-xl text-emerald-400"></i>
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-[#00FF85]/25 border-t-[#00FF85]"></div>
+        <i class="fas fa-futbol absolute text-xl text-[#00FF85]"></i>
       </div>
       <div class="text-center">
-        <div class="font-black tracking-wider text-sm uppercase bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">TDV Sports</div>
+        <div class="font-black tracking-wider text-sm uppercase text-[#00FF85]">TDVBTLFOOTBALL</div>
         <p class="text-[10px] text-zinc-400 mt-0.5">Turnir məlumatları və cədvəllər hazırlanır...</p>
       </div>
     </div>

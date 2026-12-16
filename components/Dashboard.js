@@ -98,41 +98,119 @@ export default function Dashboard({
 
       const totalGoals = finishedMatches.reduce((sum, m) => sum + Number(m.scoreA) + Number(m.scoreB), 0);
 
-      // Build balanced Season-by-Season Archive Overview (No single-year 2022-23 bias!)
-      const seasonOverview = perSeason
-        .map(({ yr, players: sPlayers, matches: sMatches }) => {
-          const validM = (sMatches || []).filter(
-            (m) => m.teamA && m.teamB && m.teamA !== '?' && m.teamB !== '?' && Number.isFinite(Number(m.scoreA)) && Number.isFinite(Number(m.scoreB))
-          );
-          const sGoals = validM.reduce((sum, m) => sum + Number(m.scoreA) + Number(m.scoreB), 0);
-          const finalMatch = validM.find((m) => {
-            const st = (m.stage || '').toLowerCase();
-            return st === 'final' || (st.includes('final') && !st.includes('yar') && !st.includes('/') && !st.includes('3'));
+      // Compute balanced FIFA-style Power Rankings (Elo + Stage Multiplier + Champion Bonus) across ALL seasons
+      // (Max 2 squads per season in Top-8 so no single year like 2022-23 dominates Home)
+      const chronologicalFinished = [...finishedMatches].sort(
+        (a, b) => new Date(a.date || 0) - new Date(b.date || 0)
+      );
+      const getStageK = (stage = '') => {
+        const s = stage.toLowerCase();
+        if (s.includes('final') && !s.includes('yar') && !s.includes('4/1') && !s.includes('8/1') && !s.includes('16/1') && !s.includes('1/')) return 60;
+        if (s.includes('yar') || s.includes('semi') || s.includes('3-c')) return 45;
+        if (s.includes('4/1') || s.includes('1/4') || s.includes('8/1') || s.includes('1/8') || s.includes('16/1')) return 35;
+        return 25;
+      };
+      const teamMap = new Map();
+      const ensureSquad = (cls, yr) => {
+        const key = `${cls}|${yr || ''}`;
+        if (!teamMap.has(key)) {
+          teamMap.set(key, {
+            key,
+            class: cls,
+            year: yr || '',
+            played: 0,
+            won: 0,
+            drawn: 0,
+            lost: 0,
+            gf: 0,
+            ga: 0,
+            gd: 0,
+            points: 0,
+            elo: 1500,
+            form: [],
+            isChampion: false
           });
-          let champion = null;
-          if (finalMatch) {
-            const sA = Number(finalMatch.scoreA);
-            const sB = Number(finalMatch.scoreB);
-            champion = sA >= sB ? finalMatch.teamA : finalMatch.teamB;
+        }
+        return teamMap.get(key);
+      };
+
+      chronologicalFinished.forEach((m) => {
+        const a = ensureSquad(m.teamA, m.year);
+        const b = ensureSquad(m.teamB, m.year);
+        const sA = Number(m.scoreA);
+        const sB = Number(m.scoreB);
+        a.played += 1;
+        b.played += 1;
+        a.gf += sA;
+        a.ga += sB;
+        b.gf += sB;
+        b.ga += sA;
+
+        const expectedA = 1 / (1 + Math.pow(10, (b.elo - a.elo) / 400));
+        const actualA = sA > sB ? 1 : sA < sB ? 0 : 0.5;
+        const margin = Math.abs(sA - sB);
+        const mult = margin <= 1 ? 1 : 1 + Math.min(0.5, (margin - 1) * 0.12);
+        const delta = getStageK(m.stage) * mult * (actualA - expectedA);
+        a.elo += delta;
+        b.elo -= delta;
+
+        if (sA > sB) {
+          a.won += 1;
+          a.points += 3;
+          b.lost += 1;
+          a.form.push('W');
+          b.form.push('L');
+        } else if (sB > sA) {
+          b.won += 1;
+          b.points += 3;
+          a.lost += 1;
+          b.form.push('W');
+          a.form.push('L');
+        } else {
+          a.drawn += 1;
+          b.drawn += 1;
+          a.points += 1;
+          b.points += 1;
+          a.form.push('D');
+          b.form.push('D');
+        }
+
+        const st = (m.stage || '').toLowerCase();
+        if (st === 'final' || (st.includes('final') && !st.includes('yar') && !st.includes('/') && !st.includes('3'))) {
+          if (sA > sB) {
+            a.elo += 65;
+            b.elo += 25;
+            a.isChampion = true;
+          } else if (sB > sA) {
+            b.elo += 65;
+            a.elo += 25;
+            b.isChampion = true;
           }
-          const topScorer = (sPlayers || [])
-            .filter((p) => !p.isOwnGoal && Number(p.goals || 0) > 0)
-            .sort((a, b) => Number(b.goals || 0) - Number(a.goals || 0))[0];
+        }
+      });
 
-          return {
-            key: yr,
-            year: yr,
-            matchesCount: validM.length,
-            goalsCount: sGoals,
-            avgGoals: validM.length > 0 ? (sGoals / validM.length).toFixed(1) : '0.0',
-            champion,
-            topScorer: topScorer ? `${cleanPlayerName(topScorer.name)} (${topScorer.goals})` : null
-          };
-        })
-        .filter((s) => s.matchesCount > 0)
-        .sort((a, b) => String(b.year).localeCompare(String(a.year)));
+      const allRankedSquads = Array.from(teamMap.values())
+        .filter((row) => row.played >= 3)
+        .map((row) => ({
+          ...row,
+          gd: row.gf - row.ga,
+          fifaRating: Math.round(row.elo),
+          recentForm: row.form.slice(-4).reverse()
+        }))
+        .sort((a, b) => (b.fifaRating - a.fifaRating) || (b.won - a.won) || (b.gd - a.gd));
 
-      const normalizedStandings = seasonOverview;
+      // Balance across seasons: max 2 squads per season in Top-8 showcase
+      const perYearCount = {};
+      const balancedStandings = [];
+      for (const row of allRankedSquads) {
+        const yKey = row.year || 'unknown';
+        if ((perYearCount[yKey] || 0) < 2) {
+          perYearCount[yKey] = (perYearCount[yKey] || 0) + 1;
+          balancedStandings.push(row);
+        }
+        if (balancedStandings.length >= 8) break;
+      }
+      const normalizedStandings = balancedStandings.length > 0 ? balancedStandings : allRankedSquads.slice(0, 8);
 
       // Aggregate All-Time Player Career Stats by cleaned player name
       const playerMap = new Map();
@@ -437,54 +515,64 @@ export default function Dashboard({
           </section>
         `}
 
-        <!-- 2. UEFA 65% / 35% SPLIT STADIUM HERO (Immersive Match Feature + Stacked Headlines) -->
+        <!-- 2. TDV × PREMIER LEAGUE BROADCAST SPLIT STADIUM HERO -->
         <section className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <!-- LEFT 8 COLS (65%): Full-Bleed Royal Purple + Emerald Stadium Feature Card -->
-        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[245px] sm:min-h-[340px] flex flex-col justify-between group">
+        <!-- LEFT 8 COLS (65%): PL Broadcast Feature Stage (sunpietro_pl angled slabs + PL Scorebug) -->
+        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[255px] sm:min-h-[345px] flex flex-col justify-between group">
           <!-- Real YouTube Match Atmosphere Background -->
           <img
             src=${FEATURED_MATCH_ARTICLE.thumbnail}
             alt=${FEATURED_MATCH_ARTICLE.matchTitle}
-            className="absolute inset-0 w-full h-full object-cover opacity-38 mix-blend-luminosity group-hover:scale-[1.03] transition-transform duration-500"
+            className="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-luminosity group-hover:scale-[1.03] transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-950/90 via-purple-900/70 to-[#050507]/95"></div>
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-purple-500/25 blur-3xl"></div>
-          <div aria-hidden="true" className="pointer-events-none absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-emerald-500/20 blur-3xl"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-[#38003C]/92 via-[#240028]/78 to-[#100014]/96"></div>
+          <div aria-hidden="true" className="pl-intro-cyan-slab right opacity-65"></div>
 
           <!-- Embossed Circular TDV School Crest Watermark -->
           <img
             src="assets/tdv-logo.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute top-5 right-5 w-28 h-28 sm:w-36 sm:h-36 rounded-full object-contain opacity-20"
+            className="pointer-events-none select-none absolute top-5 right-5 w-24 h-24 sm:w-32 sm:h-32 rounded-full object-contain opacity-20"
           />
 
-          <!-- Top Bar inside Hero -->
-          <div className="relative z-10 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 p-1 backdrop-blur-md">
-                <img src="assets/tdv-logo.png" alt="TDV BTL" className="w-full h-full object-contain" />
+          <!-- Top Bar inside Hero: Official PL Broadcast Scorebug -->
+          <div className="relative z-10 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-2">
+            <div className="pl-scorebug-chassis">
+              <div className="pl-lion-tab">
+                <img src="assets/tdv-logo.png" alt="TDV" />
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 font-display text-[11px] font-extrabold uppercase tracking-widest backdrop-blur-md">
-                ${FEATURED_MATCH_ARTICLE.tag}
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                <${IconPitch} className="w-3 h-3" />
-                5v5 • TDV BTL
-              </span>
+              <div className="pl-sb-team">
+                <span>10F</span>
+                <span className="pl-team-strip home" style=${{ background: '#8A0C4A' }}></span>
+              </div>
+              <div className="pl-sb-scores">
+                <span className="text-[#00FF85]">5</span>
+                <span className="opacity-35 text-xs">-</span>
+                <span>4</span>
+              </div>
+              <div className="pl-sb-team">
+                <span className="pl-team-strip away" style=${{ background: '#0057B8' }}></span>
+                <span>11A</span>
+              </div>
+              <div className="pl-sb-clock">FT</div>
             </div>
+
+            <span className="px-2.5 py-1 rounded bg-[#00FF85] text-[#19001B] font-broadcast text-[10px] uppercase tracking-widest">
+              ${FEATURED_MATCH_ARTICLE.tag}
+            </span>
           </div>
 
-          <!-- Bottom Editorial Copy + Actions -->
+          <!-- Bottom Editorial Copy + Broadcast Actions -->
           <div className="relative z-10 p-4 sm:p-7 space-y-3">
             <div>
-              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">
+              <div className="text-[11px] sm:text-xs font-broadcast uppercase tracking-widest text-[#00FFFF] mb-1">
                 ${TDV_YOUTUBE_CHANNEL.name} • ${YOUTUBE_RECAPS[0]?.duration || '31:40'}
               </div>
-              <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold uppercase tracking-wide text-white leading-[1.02] drop-shadow">
+              <h2 className="font-broadcast text-2xl sm:text-4xl md:text-5xl uppercase tracking-wide text-white leading-[1.02] drop-shadow">
                 ${FEATURED_MATCH_ARTICLE.headline}
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-200/90 mt-1.5 max-w-xl leading-relaxed line-clamp-2">
+              <p className="text-xs sm:text-sm text-white/80 mt-1.5 max-w-xl leading-relaxed line-clamp-2">
                 ${FEATURED_MATCH_ARTICLE.excerpt}
               </p>
             </div>
@@ -493,7 +581,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => YOUTUBE_RECAPS[0] && setActiveYoutubeVideo(YOUTUBE_RECAPS[0])}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-emerald-950/50 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-md bg-[#00FF85] hover:bg-[#33ff9d] text-[#19001B] font-broadcast text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-black/40 cursor-pointer pressable"
               >
                 <${IconPlay} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>${lang === 'az' ? 'Oyunu İzlə' : 'Watch Match'}</span>
@@ -501,15 +589,15 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick=${() => setIsArticleOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white font-display text-xs sm:text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-white/20 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-md bg-[#38003C] hover:bg-[#5C0632] text-white font-broadcast text-xs sm:text-sm uppercase tracking-wider border border-white/20 cursor-pointer pressable"
               >
-                <${IconNews} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
+                <${IconNews} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#00FFFF]" />
                 <span>${lang === 'az' ? 'Tam Məqalə' : 'Full Article'}</span>
               </button>
               <button
                 type="button"
                 onClick=${() => setActiveTab('standings')}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-purple-600/85 hover:bg-purple-500 text-white font-display text-xs sm:text-sm font-bold uppercase tracking-wider backdrop-blur-md border border-purple-400/40 cursor-pointer pressable"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-md bg-black/50 hover:bg-black/70 text-[#00FF85] font-broadcast text-xs sm:text-sm uppercase tracking-wider border border-[#00FF85]/40 cursor-pointer pressable"
               >
                 <${IconTable} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>${lang === 'az' ? 'Cədvəl' : 'Standings'}</span>
@@ -518,14 +606,14 @@ export default function Dashboard({
           </div>
         </div>
 
-        <!-- RIGHT 4 COLS (35%): UEFA-Style Stacked "Headlines" Panel -->
-        <aside className="lg:col-span-4 rounded-2xl bg-[#0D1029]/80 backdrop-blur-md border border-white/15 overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-white/[0.03]">
-            <h3 className="font-display text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
-              <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-purple-400"></span>
+        <!-- RIGHT 4 COLS (35%): PL Broadcast Stacked "Headlines" Panel -->
+        <aside className="lg:col-span-4 broadcast-card overflow-hidden flex flex-col">
+          <div className="pl-card-header px-4 py-3 flex items-center justify-between">
+            <h3 className="font-broadcast text-base uppercase tracking-wider text-white flex items-center gap-2">
+              <span className="w-1.5 h-4 rounded-full bg-[#00FF85]"></span>
               ${lang === 'az' ? 'Başlıqlar & Liderlər' : 'Headlines & Leaders'}
             </h3>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300 tabular-nums">
+            <span className="px-2 py-0.5 rounded bg-black/50 text-[10px] font-broadcast uppercase tracking-widest text-[#00FF85] tabular-nums">
               ${stats.totalMatches} ${lang === 'az' ? 'OYUN' : 'MP'} • ${stats.totalGoals} ${lang === 'az' ? 'QOL' : 'G'}
             </span>
           </div>
@@ -629,7 +717,7 @@ export default function Dashboard({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT 7 COLS: Sofascore Standings Top-6 + Compact Scoreboard -->
         <div className="lg:col-span-7 space-y-5">
-          <!-- All-Seasons Tournament Archive Overview -->
+          <!-- TDV FIFA Power Rankings (All-Seasons Balanced Elo) -->
           <div className="broadcast-card overflow-hidden">
             <div className="pl-card-header flex items-center justify-between px-4 sm:px-5 py-3">
               <div className="flex items-center gap-2.5">
@@ -638,10 +726,10 @@ export default function Dashboard({
                 </div>
                 <div>
                   <h3 className="font-broadcast text-base sm:text-lg uppercase tracking-wider text-white leading-tight">
-                    ${lang === 'az' ? 'Turnir Mövsümləri Arxivi' : 'Tournament Seasons Archive'}
+                    ${lang === 'az' ? 'TDV FIFA Power Rankings' : 'TDV FIFA Power Rankings'}
                   </h3>
                   <p className="text-[10px] font-semibold text-white/65">
-                    ${lang === 'az' ? 'Bütün mövsümlərin ümumi statistikası və çempionları' : 'All-time season summaries and champions'}
+                    ${lang === 'az' ? 'Bütün mövsümlər üzrə balanslaşdırılmış ən güclü heyətlər (Elo)' : 'All-seasons balanced strongest squads (Elo)'}
                   </p>
                 </div>
               </div>
@@ -658,7 +746,7 @@ export default function Dashboard({
             ${miniStandings.length === 0
               ? html`
                   <div className="px-4 py-8 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                    ${lang === 'az' ? 'Mövsüm məlumatı hələ yoxdur.' : 'No season archive data yet.'}
+                    ${lang === 'az' ? 'Reytinq məlumatı hələ yoxdur.' : 'No ranking data yet.'}
                   </div>
                 `
               : html`
@@ -666,45 +754,79 @@ export default function Dashboard({
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-zinc-200/70 dark:border-white/[0.08] text-[10px] font-broadcast uppercase tracking-wider text-zinc-500 dark:text-white/55 bg-zinc-50/70 dark:bg-black/25">
-                          <th className="py-2.5 pl-4 pr-2">${lang === 'az' ? 'Mövsüm' : 'Season'}</th>
-                          <th className="py-2.5 px-2 text-center">${lang === 'az' ? 'Matç' : 'MP'}</th>
-                          <th className="py-2.5 px-2 text-center">${lang === 'az' ? 'Qol' : 'GLS'}</th>
-                          <th className="py-2.5 px-2 hidden sm:table-cell">${lang === 'az' ? 'Bombardir' : 'Top Scorer'}</th>
-                          <th className="py-2.5 pl-2 pr-4 text-right">${lang === 'az' ? 'Çempion' : 'Champion'}</th>
+                          <th className="py-2.5 pl-4 pr-2 w-9">#</th>
+                          <th className="py-2.5 px-2">${lang === 'az' ? 'Sinif & Mövsüm' : 'Squad & Season'}</th>
+                          <th className="py-2.5 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
+                          <th className="py-2.5 px-2 text-center w-24 hidden sm:table-cell">${lang === 'az' ? 'Forma' : 'Form'}</th>
+                          <th className="py-2.5 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
+                          <th className="py-2.5 pl-2 pr-4 text-right w-16">${lang === 'az' ? 'ELO' : 'ELO'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.06] text-xs sm:text-sm">
-                        ${miniStandings.map((row, idx) => html`
-                          <tr
-                            key=${row.key}
-                            onClick=${() => setActiveTab('standings')}
-                            className="hover:bg-zinc-50 dark:hover:bg-white/[0.04] cursor-pointer transition-colors"
-                          >
-                            <td className="py-2.5 pl-4 pr-2 font-broadcast text-zinc-900 dark:text-white tabular-nums">
-                              <span className="inline-flex items-center gap-2">
-                                <span className=${`w-1.5 h-4 rounded-full ${idx === 0 ? 'bg-[#00FF85]' : 'bg-white/25'}`}></span>
-                                ${row.year}
-                              </span>
-                            </td>
-                            <td className="py-2.5 px-2 text-center font-broadcast tabular-nums text-zinc-700 dark:text-white/80">
-                              ${row.matchesCount}
-                            </td>
-                            <td className="py-2.5 px-2 text-center font-broadcast tabular-nums text-emerald-600 dark:text-[#00FF85]">
-                              ${row.goalsCount}
-                            </td>
-                            <td className="py-2.5 px-2 hidden sm:table-cell text-xs text-zinc-600 dark:text-white/75 truncate max-w-[160px]">
-                              ${row.topScorer || '—'}
-                            </td>
-                            <td className="py-2.5 pl-2 pr-4 text-right">
-                              ${row.champion ? html`
-                                <span className="inline-flex items-center gap-1.5 justify-end">
-                                  <i className="fas fa-trophy text-[10px] text-amber-400"></i>
-                                  <${ClassCrest} name=${row.champion} size="sm" rank=${1} />
+                        ${miniStandings.map((row, idx) => {
+                          const isTopTwo = idx < 2;
+                          const shortYear = (row.year || '').replace(/^20(\d\d)-20(\d\d)$/, '20$1-$2');
+                          return html`
+                            <tr
+                              key=${row.key || row.class}
+                              onClick=${() => (onOpenTeamProfile ? onOpenTeamProfile(row.class) : setActiveTab('standings'))}
+                              className="hover:bg-zinc-50 dark:hover:bg-white/[0.04] cursor-pointer transition-colors"
+                            >
+                              <td className="py-2.5 pl-4 pr-2 relative">
+                                ${isTopTwo && html`
+                                  <span className=${`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r ${idx === 0 ? 'bg-amber-400' : 'bg-[#00FF85]'}`}></span>
+                                `}
+                                <span className=${`font-broadcast tabular-nums text-sm ${idx === 0 ? 'text-amber-400' : isTopTwo ? 'text-[#00FF85]' : 'text-zinc-500 dark:text-white/50'}`}>
+                                  ${idx + 1}
                                 </span>
-                              ` : html`<span className="text-xs text-zinc-500">—</span>`}
-                            </td>
-                          </tr>
-                        `)}
+                              </td>
+                              <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
+                                <div className="flex items-center gap-2">
+                                  <${ClassCrest} name=${row.class} size="md" rank=${idx + 1} />
+                                  ${shortYear && html`
+                                    <span className="text-[10px] font-broadcast tabular-nums px-1.5 py-0.5 rounded bg-[#38003C] border border-white/15 text-white/90">
+                                      ${shortYear}
+                                    </span>
+                                  `}
+                                  ${row.isChampion && html`
+                                    <i className="fas fa-trophy text-[10px] text-amber-400" title=${lang === 'az' ? 'Çempion' : 'Champion'}></i>
+                                  `}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-broadcast tabular-nums text-zinc-600 dark:text-white/75">
+                                ${row.played}
+                              </td>
+                              <td className="py-2.5 px-2 hidden sm:table-cell">
+                                <div className="flex items-center justify-center gap-1">
+                                  ${(row.recentForm || []).slice(0, 4).map(
+                                    (res, fi) => html`
+                                      <span
+                                        key=${fi}
+                                        className=${`w-4 h-4 rounded text-[9px] font-extrabold flex items-center justify-center ${
+                                          res === 'W'
+                                            ? 'bg-[#00FF85]/20 text-[#00FF85]'
+                                            : res === 'D'
+                                              ? 'bg-white/10 text-white/70'
+                                              : 'bg-rose-500/20 text-rose-400'
+                                        }`}
+                                      >
+                                        ${res}
+                                      </span>
+                                    `
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-broadcast tabular-nums">
+                                <span className=${row.gd > 0 ? 'text-[#00FF85]' : row.gd < 0 ? 'text-rose-400' : 'text-zinc-500'}>
+                                  ${row.gd > 0 ? `+${row.gd}` : row.gd}
+                                </span>
+                              </td>
+                              <td className="py-2.5 pl-2 pr-4 text-right font-broadcast text-base sm:text-lg tabular-nums text-[#00FF85]">
+                                ${row.fifaRating}
+                              </td>
+                            </tr>
+                          `;
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -962,7 +1084,7 @@ export default function Dashboard({
                 allowFullScreen
               ></iframe>
             </div>
-            <div className="p-4 flex items-center justify-between gap-3 bg-[#12141C]">
+            <div className="p-4 flex items-center justify-between gap-3 bg-[#19001B] border-t border-white/10">
               <span className="text-xs font-semibold text-zinc-400">${TDV_YOUTUBE_CHANNEL.handle}</span>
               <a
                 href=${activeYoutubeVideo.url}
