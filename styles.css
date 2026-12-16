@@ -95,11 +95,14 @@ body {
     0 18px 42px -16px rgba(124, 58, 237, 0.38);
 }
 
-/* Clean Ambient Stadium Canvas (Zero graph-paper grid noise) */
+/* Rich Full-Viewport Fixed Stadium Atmosphere (Stays alive behind every card as you scroll) */
 .tdv-ambient-bg {
+  background-color: light-dark(#F4F6FA, #090C15);
   background-image:
-    radial-gradient(ellipse 65% 38% at 15% -6%, rgba(124, 58, 237, 0.18), transparent 62%),
-    radial-gradient(ellipse 55% 34% at 88% 0%, rgba(16, 185, 129, 0.12), transparent 58%);
+    radial-gradient(ellipse 68% 48% at 10% 0%, rgba(124, 58, 237, 0.28), transparent 62%),
+    radial-gradient(ellipse 58% 45% at 92% 18%, rgba(16, 185, 129, 0.2), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(79, 70, 229, 0.2), transparent 65%);
+  background-attachment: fixed;
 }
 
 /* Micro-interactions: Tactile Buttons */

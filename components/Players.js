@@ -166,6 +166,59 @@ export default function Players({
         </select>
       </div>
 
+      <!-- Top 3 Podium Showcase (Gives Players tab real visual weight & hierarchy) -->
+      ${!loading && sortedPlayers.length >= 3 && !searchTerm && selectedClass === 'All' && html`
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          ${sortedPlayers.slice(0, 3).map((p, idx) => {
+            const rating = p.overallRating || 6.5;
+            const rankStyles = [
+              'border-amber-400/40 bg-gradient-to-br from-amber-500/12 via-[#121624] to-[#121624]',
+              'border-emerald-400/35 bg-gradient-to-br from-emerald-500/10 via-[#121624] to-[#121624]',
+              'border-purple-400/35 bg-gradient-to-br from-purple-500/10 via-[#121624] to-[#121624]'
+            ];
+            return html`
+              <button
+                key=${p.id || p.name}
+                type="button"
+                onClick=${() => onOpenPlayerProfile?.(p.name)}
+                className=${`broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group ${rankStyles[idx]}`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className=${`w-6 h-6 rounded-md font-display text-xs font-extrabold flex items-center justify-center ${
+                      idx === 0 ? 'bg-amber-400 text-zinc-950' : idx === 1 ? 'bg-emerald-400 text-zinc-950' : 'bg-purple-500 text-white'
+                    }`}>
+                      #${idx + 1}
+                    </span>
+                    <${ClassCrest} name=${p.class} size="sm" rank=${idx + 1} />
+                  </div>
+                  <span className=${`px-2.5 py-1 rounded-lg font-display text-base font-extrabold tabular-nums ${getSofascoreBadgeStyle(rating)}`}>
+                    ${rating}
+                  </span>
+                </div>
+                <div className="font-display text-lg font-bold text-zinc-900 dark:text-white group-hover:text-purple-400 transition-colors truncate">
+                  ${cleanPlayerName(p.name)}
+                </div>
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.07] text-center tabular-nums">
+                  <div>
+                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Oyun' : 'MP'}</span>
+                    <span className="font-display text-sm font-bold text-zinc-900 dark:text-white">${p.matchesPlayed || 0}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Qol' : 'G'}</span>
+                    <span className="font-display text-sm font-bold text-emerald-400">${p.goals || 0}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Ast' : 'A'}</span>
+                    <span className="font-display text-sm font-bold text-purple-400">${p.assists || 0}</span>
+                  </div>
+                </div>
+              </button>
+            `;
+          })}
+        </div>
+      `}
+
       <!-- Clean Sofascore Leaderboard Table -->
       <section key=${sortBy + '_' + selectedClass} className="view-transition-enter broadcast-card overflow-hidden">
         ${loading

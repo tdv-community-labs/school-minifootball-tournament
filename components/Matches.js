@@ -189,7 +189,7 @@ export default function Matches({
               className=${`px-3.5 py-1.5 rounded-xl font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer pressable border ${
                 selectedStage === st.id
                   ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                  : 'bg-white dark:bg-[#12141C] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08] hover:border-purple-500/40 hover:text-zinc-900 dark:hover:text-white'
+                  : 'bg-white dark:bg-[#121624] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08] hover:border-purple-500/40 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
               ${st.label}
@@ -197,6 +197,33 @@ export default function Matches({
           `
         )}
       </div>
+
+      <!-- Real Matchday Summary Strip (Fixes empty feel with real division stats) -->
+      ${!isLoading && filteredMatches.length > 0 && (() => {
+        const totalGoals = filteredMatches.reduce((s, m) => s + (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0), 0);
+        const avgGoals = (totalGoals / filteredMatches.length).toFixed(1);
+        const videoCount = filteredMatches.filter((m) => m.videoUrl || m.youtubeUrl).length;
+        return html`
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="broadcast-card px-4 py-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Matç Sayı' : 'Fixtures'}</div>
+              <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white tabular-nums mt-0.5">${filteredMatches.length}</div>
+            </div>
+            <div className="broadcast-card px-4 py-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Ümumi Qol' : 'Total Goals'}</div>
+              <div className="font-display text-2xl font-extrabold text-emerald-500 tabular-nums mt-0.5">${totalGoals}</div>
+            </div>
+            <div className="broadcast-card px-4 py-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Oyun Başına Qol' : 'Goals / Match'}</div>
+              <div className="font-display text-2xl font-extrabold text-purple-400 tabular-nums mt-0.5">${avgGoals}</div>
+            </div>
+            <div className="broadcast-card px-4 py-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Video İcmallar' : 'Video Replays'}</div>
+              <div className="font-display text-2xl font-extrabold text-amber-400 tabular-nums mt-0.5">${videoCount}</div>
+            </div>
+          </div>
+        `;
+      })()}
 
       <!-- Clean Sofascore Grouped Fixture List -->
       <div key=${selectedStage + '_' + searchQuery} className="view-transition-enter space-y-4">
@@ -263,21 +290,14 @@ export default function Matches({
                               </span>
                             </div>
 
-                            <!-- Scoreboard Center -->
-                            <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-3.5">
-                              <div className="flex items-center justify-end gap-2 flex-1 min-w-0">
-                                <span
-                                  className=${`text-right text-sm sm:text-base font-bold truncate ${
-                                    aWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
-                                  }`}
-                                >
-                                  ${match.teamA}
-                                </span>
-                                <${ClassCrest} name=${match.teamA} size="md" />
+                            <!-- Scoreboard Center (No duplicate class labels) -->
+                            <div className="flex items-center justify-center flex-1 min-w-0 gap-2.5 sm:gap-4">
+                              <div className="flex items-center justify-end flex-1 min-w-0">
+                                <${ClassCrest} name=${match.teamA} size="lg" rank=${aWon ? 2 : null} />
                               </div>
 
                               <div className="flex flex-col items-center shrink-0">
-                                <div className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-[#0B0E18] border border-zinc-200/80 dark:border-white/[0.12] font-display text-lg font-extrabold tabular-nums flex items-center gap-1.5">
+                                <div className="px-3.5 py-1 rounded-xl bg-zinc-100 dark:bg-[#0B0E17] border border-zinc-200/80 dark:border-white/[0.12] font-display text-lg font-extrabold tabular-nums flex items-center gap-1.5">
                                   <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
                                     ${match.scoreA}
                                   </span>
@@ -293,15 +313,8 @@ export default function Matches({
                                 `}
                               </div>
 
-                              <div className="flex items-center justify-start gap-2 flex-1 min-w-0">
-                                <${ClassCrest} name=${match.teamB} size="md" />
-                                <span
-                                  className=${`text-left text-sm sm:text-base font-bold truncate ${
-                                    bWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
-                                  }`}
-                                >
-                                  ${match.teamB}
-                                </span>
+                              <div className="flex items-center justify-start flex-1 min-w-0">
+                                <${ClassCrest} name=${match.teamB} size="lg" rank=${bWon ? 2 : null} />
                               </div>
                             </div>
 

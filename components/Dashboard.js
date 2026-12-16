@@ -341,25 +341,15 @@ export default function Dashboard({
                       <span className="text-purple-200/60 tabular-nums shrink-0">FT</span>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-1.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <${MiniCrest} name=${m.teamA} won=${aWon} />
-                          <span className=${`text-xs font-bold truncate ${aWon ? 'text-white' : 'text-purple-200/65'}`}>
-                            ${m.teamA}
-                          </span>
-                        </div>
+                        <${MiniCrest} name=${m.teamA} />
                         <span className=${`font-display text-base font-extrabold tabular-nums ${aWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
                           ${m.scoreA}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-1.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <${MiniCrest} name=${m.teamB} won=${bWon} />
-                          <span className=${`text-xs font-bold truncate ${bWon ? 'text-white' : 'text-purple-200/65'}`}>
-                            ${m.teamB}
-                          </span>
-                        </div>
+                        <${MiniCrest} name=${m.teamB} />
                         <span className=${`font-display text-base font-extrabold tabular-nums ${bWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
                           ${m.scoreB}
                         </span>
@@ -580,12 +570,11 @@ export default function Dashboard({
                                 </span>
                               </td>
                               <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
-                                <div className="flex items-center gap-2.5">
+                                <div className="flex items-center gap-2">
                                   <${ClassCrest} name=${row.class} size="md" rank=${idx + 1} />
-                                  <span>${row.class}</span>
                                   ${row.group && html`
                                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.07] text-zinc-500 dark:text-zinc-400 uppercase">
-                                      ${row.group}
+                                      ${lang === 'az' ? `Qrup ${row.group}` : `Grp ${row.group}`}
                                     </span>
                                   `}
                                 </div>
@@ -648,11 +637,9 @@ export default function Dashboard({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamA} size="sm" />
-                    <span className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-amber-300 truncate">
-                      ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
-                    </span>
-                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamB} size="sm" />
+                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamA} size="md" rank=${1} />
+                    <span className="text-xs font-bold text-zinc-500 uppercase">vs</span>
+                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamB} size="md" />
                   </div>
                 </button>
               `}
@@ -672,11 +659,11 @@ export default function Dashboard({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamA} size="sm" />
-                    <span className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-rose-300 truncate">
-                      ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
+                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamA} size="md" />
+                    <span className="font-display text-base font-extrabold text-zinc-900 dark:text-white tabular-nums">
+                      ${seasonRecap.highestScoring.score}
                     </span>
-                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamB} size="sm" />
+                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamB} size="md" />
                   </div>
                 </button>
               `}
