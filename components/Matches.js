@@ -14,7 +14,7 @@ import {
 } from '../services/i18n.js?v=20260912_0120';
 import { normalizeStage } from '../services/matchUtils.js?v=20260912_0120';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20260912_0120';
-import { IconBall, IconPlay, IconChevronRight, IconSearch } from './icons.js';
+import { IconBall, IconPlay, IconChevronRight, IconSearch, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -264,17 +264,20 @@ export default function Matches({
                             </div>
 
                             <!-- Scoreboard Center -->
-                            <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-4">
-                              <span
-                                className=${`flex-1 text-right text-sm sm:text-base font-bold truncate ${
-                                  aWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
-                                }`}
-                              >
-                                ${match.teamA}
-                              </span>
+                            <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-3.5">
+                              <div className="flex items-center justify-end gap-2 flex-1 min-w-0">
+                                <span
+                                  className=${`text-right text-sm sm:text-base font-bold truncate ${
+                                    aWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
+                                  }`}
+                                >
+                                  ${match.teamA}
+                                </span>
+                                <${ClassCrest} name=${match.teamA} size="md" />
+                              </div>
 
                               <div className="flex flex-col items-center shrink-0">
-                                <div className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.1] font-display text-lg font-extrabold tabular-nums flex items-center gap-1.5">
+                                <div className="px-3 py-1 rounded-xl bg-zinc-100 dark:bg-[#0B0E18] border border-zinc-200/80 dark:border-white/[0.12] font-display text-lg font-extrabold tabular-nums flex items-center gap-1.5">
                                   <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
                                     ${match.scoreA}
                                   </span>
@@ -290,13 +293,16 @@ export default function Matches({
                                 `}
                               </div>
 
-                              <span
-                                className=${`flex-1 text-left text-sm sm:text-base font-bold truncate ${
-                                  bWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
-                                }`}
-                              >
-                                ${match.teamB}
-                              </span>
+                              <div className="flex items-center justify-start gap-2 flex-1 min-w-0">
+                                <${ClassCrest} name=${match.teamB} size="md" />
+                                <span
+                                  className=${`text-left text-sm sm:text-base font-bold truncate ${
+                                    bWon ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'
+                                  }`}
+                                >
+                                  ${match.teamB}
+                                </span>
+                              </div>
                             </div>
 
                             <!-- Video & Open Action -->

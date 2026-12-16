@@ -8,7 +8,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
-import { IconUsers, IconChevronRight } from './icons.js';
+import { IconUsers, IconChevronRight, ClassCrest, getClassPalette } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -232,7 +232,7 @@ export default function Players({
                                     ${player.name}
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300">
+                                    <span className=${`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${getClassPalette(player.class).pill}`}>
                                       ${player.class}
                                     </span>
                                     ${isKeeper && html`

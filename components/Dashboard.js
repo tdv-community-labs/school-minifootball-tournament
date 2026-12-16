@@ -26,26 +26,15 @@ import {
   IconAssist,
   IconPitch,
   IconChart,
-  IconCalendar
+  IconCalendar,
+  ClassCrest,
+  getClassPalette
 } from './icons.js';
 
 const html = htm.bind(React.createElement);
 const getRatingClass = (rating) => getSofascoreBadgeStyle(rating);
 
-const MiniCrest = ({ name, won }) => {
-  const short = String(name || '?').replace(/\s+/g, '').slice(0, 3).toUpperCase();
-  return html`
-    <span
-      className=${`w-6 h-6 rounded-full text-[9px] font-display font-extrabold flex items-center justify-center shrink-0 border ${
-        won
-          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-400/45 shadow-[0_0_10px_-2px_rgba(16,185,129,0.5)]'
-          : 'bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 border-zinc-300/60 dark:border-white/[0.12]'
-      }`}
-    >
-      ${short}
-    </span>
-  `;
-};
+const MiniCrest = ({ name }) => html`<${ClassCrest} name=${name} size="sm" />`;
 
 export default function Dashboard({
   setActiveTab,
@@ -409,7 +398,7 @@ export default function Dashboard({
               <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 p-1 backdrop-blur-md">
                 <img src="assets/tdv-logo.png" alt="TDV BTL" className="w-full h-full object-contain" />
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-600 text-white font-display text-[11px] font-extrabold uppercase tracking-widest shadow-md">
+              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 font-display text-[11px] font-extrabold uppercase tracking-widest backdrop-blur-md">
                 ${FEATURED_MATCH_ARTICLE.tag}
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
@@ -589,12 +578,15 @@ export default function Dashboard({
                                 </span>
                               </td>
                               <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
-                                ${row.class}
-                                ${row.group && html`
-                                  <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.06] text-zinc-500 uppercase">
-                                    ${row.group}
-                                  </span>
-                                `}
+                                <div className="flex items-center gap-2.5">
+                                  <${ClassCrest} name=${row.class} size="md" />
+                                  <span>${row.class}</span>
+                                  ${row.group && html`
+                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.07] text-zinc-500 dark:text-zinc-400 uppercase">
+                                      ${row.group}
+                                    </span>
+                                  `}
+                                </div>
                               </td>
                               <td className="py-2.5 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400">
                                 ${row.played}
@@ -636,26 +628,29 @@ export default function Dashboard({
                 `}
           </div>
 
-          <!-- Season Records 2x2 Fiery & Gold Grid -->
-          ${(seasonRecap.biggestWin || seasonRecap.highestScoring || seasonRecap.bestAttack || seasonRecap.mvp) && html`
+          <!-- Season Records 2x2 Refined Grid (No loud neon orange) -->
+          ${(seasonRecap.biggestWin || seasonRecap.highestScoring) && html`
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               ${seasonRecap.biggestWin && html`
                 <button
                   type="button"
                   onClick=${() => setSelectedMatch(seasonRecap.biggestWin.match)}
-                  className="broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-orange-500/25"
+                  className="broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
                 >
-                  <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-orange-500 via-amber-400 to-rose-500"></div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-500">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-500 dark:text-amber-300">
                       ${lang === 'az' ? 'Ən Böyük Qələbə' : 'Biggest Win'}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-orange-500/20 text-orange-600 dark:text-orange-300 font-display text-sm font-extrabold tabular-nums">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-600 dark:text-amber-300 font-display text-sm font-extrabold tabular-nums">
                       ${seasonRecap.biggestWin.score}
                     </span>
                   </div>
-                  <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-orange-400 truncate">
-                    ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
+                  <div className="flex items-center gap-2">
+                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamA} size="sm" />
+                    <span className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-amber-300 truncate">
+                      ${seasonRecap.biggestWin.match.teamA} vs ${seasonRecap.biggestWin.match.teamB}
+                    </span>
+                    <${ClassCrest} name=${seasonRecap.biggestWin.match.teamB} size="sm" />
                   </div>
                 </button>
               `}
@@ -664,19 +659,22 @@ export default function Dashboard({
                 <button
                   type="button"
                   onClick=${() => setSelectedMatch(seasonRecap.highestScoring.match)}
-                  className="broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden border-rose-500/25"
+                  className="broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
                 >
-                  <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-500"></div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-rose-500">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-rose-500 dark:text-rose-300">
                       ${lang === 'az' ? 'Ən Qollu Matç' : 'Goal Fest'}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-300 font-display text-sm font-extrabold tabular-nums">
+                    <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-600 dark:text-rose-300 font-display text-sm font-extrabold tabular-nums">
                       ${seasonRecap.highestScoring.total} ${lang === 'az' ? 'QOL' : 'GLS'}
                     </span>
                   </div>
-                  <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-rose-400 truncate">
-                    ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
+                  <div className="flex items-center gap-2">
+                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamA} size="sm" />
+                    <span className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-rose-300 truncate">
+                      ${seasonRecap.highestScoring.match.teamA} ${seasonRecap.highestScoring.score} ${seasonRecap.highestScoring.match.teamB}
+                    </span>
+                    <${ClassCrest} name=${seasonRecap.highestScoring.match.teamB} size="sm" />
                   </div>
                 </button>
               `}
@@ -769,7 +767,9 @@ export default function Dashboard({
                             ${player.name}
                           </div>
                           <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                            <span className="font-semibold text-zinc-600 dark:text-zinc-300">${player.class}</span>
+                            <span className=${`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${getClassPalette(player.class).pill}`}>
+                              ${player.class}
+                            </span>
                             <span className="inline-flex items-center gap-0.5 tabular-nums">
                               <${IconTarget} className="w-3 h-3 text-emerald-500" />
                               ${player.goals || 0}

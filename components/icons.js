@@ -153,3 +153,42 @@ export const IconSearch = (props) => html`
     <path d="M20 20l-3.8-3.8" />
   <//>
 `;
+
+// Unique Football Club Shield Crest per Class (so 11C, 11F, 11A, 11H, 11D, 10F are instantly distinguishable)
+const CLASS_PALETTES = {
+  A: { bg: 'from-rose-600 to-red-800', border: 'border-rose-400/50', text: 'text-white', pill: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+  B: { bg: 'from-blue-600 to-indigo-800', border: 'border-blue-400/50', text: 'text-white', pill: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
+  C: { bg: 'from-emerald-500 to-teal-700', border: 'border-emerald-300/50', text: 'text-white', pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  D: { bg: 'from-amber-500 to-yellow-700', border: 'border-amber-300/50', text: 'text-zinc-950', pill: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+  E: { bg: 'from-violet-600 to-purple-800', border: 'border-violet-400/50', text: 'text-white', pill: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
+  F: { bg: 'from-cyan-500 to-sky-700', border: 'border-cyan-300/50', text: 'text-zinc-950', pill: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+  G: { bg: 'from-teal-500 to-emerald-800', border: 'border-teal-300/50', text: 'text-white', pill: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+  H: { bg: 'from-fuchsia-600 to-rose-800', border: 'border-fuchsia-400/50', text: 'text-white', pill: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' }
+};
+
+export function getClassPalette(teamName) {
+  const str = String(teamName || '').toUpperCase();
+  const letterMatch = str.match(/[A-H]/);
+  const key = letterMatch ? letterMatch[0] : 'E';
+  return CLASS_PALETTES[key] || CLASS_PALETTES.E;
+}
+
+export const ClassCrest = ({ name, size = 'sm' }) => {
+  const palette = getClassPalette(name);
+  const label = String(name || '?').replace(/\s+/g, '').slice(0, 4).toUpperCase();
+  const sizeClass =
+    size === 'lg'
+      ? 'w-9 h-9 text-xs'
+      : size === 'md'
+        ? 'w-7 h-7 text-[10px]'
+        : 'w-6 h-6 text-[9px]';
+
+  return html`
+    <span
+      className=${`inline-flex items-center justify-center shrink-0 rounded-lg bg-gradient-to-br ${palette.bg} ${palette.border} ${palette.text} border font-display font-extrabold tracking-tight shadow-sm ${sizeClass}`}
+      style=${{ clipPath: 'polygon(12% 0%, 88% 0%, 100% 18%, 100% 72%, 50% 100%, 0% 72%, 0% 18%)' }}
+    >
+      ${label}
+    </span>
+  `;
+};
