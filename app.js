@@ -342,13 +342,7 @@ export default function App() {
     { id: 'standings', label: t('navStandings', lang), icon: 'fas fa-list-ol' },
     { id: 'matches', label: t('navMatches', lang), icon: 'fas fa-futbol' },
     { id: 'players', label: t('navPlayers', lang), icon: 'fas fa-users' },
-    { id: 'market', label: 'Bazar & Liderlər', icon: 'fas fa-chart-line' },
-    { id: 'fanzone', label: 'Fanzona & Xəbərlər', icon: 'fas fa-newspaper' },
-    { id: 'trophies', label: 'Trofey Zalı', icon: 'fas fa-trophy' },
-    { id: 'playoffs', label: 'Pley-off Ağacı', icon: 'fas fa-sitemap' },
-    { id: 'discipline', label: 'İntizam & Fair Play', icon: 'fas fa-gavel' },
-    { id: 'compare', label: 'H2H', icon: 'fas fa-balance-scale' },
-    { id: 'dreamteam', label: 'Xəyalındakı 5-lik', icon: 'fas fa-star' },
+    { id: 'playoffs', label: lang === 'az' ? 'Pley-off' : 'Playoffs', icon: 'fas fa-sitemap' },
     ...(isAdminAuthorized ? [{ id: 'admin', label: t('navAdmin', lang), icon: 'fas fa-user-cog' }] : [])
   ];
 
