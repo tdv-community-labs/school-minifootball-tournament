@@ -23,8 +23,10 @@ export default function TeamProfileModal({ teamName, activeYear, onClose, onOpen
       const allMatches = await db.getMatches(activeYear);
       const allPlayers = await db.getPlayers(activeYear);
       
-      // Filter players for this team
-      const roster = allPlayers.filter(p => p.className === teamName).sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      // Filter players for this team (supports both `class` and `className` fields)
+      const roster = (allPlayers || [])
+        .filter(p => (p.class === teamName || p.className === teamName) && !p.isOwnGoal)
+        .sort((a, b) => Number(b.overallRating || b.rating || 0) - Number(a.overallRating || a.rating || 0));
       
       // Calculate team stats from matches
       let pld = 0, w = 0, d = 0, l = 0, gf = 0, ga = 0;

@@ -30,8 +30,8 @@ import Playoffs from './components/Playoffs.js';
 import Discipline from './components/Discipline.js';
 import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
 import PlayerProfileModal from './components/PlayerProfileModal.js?v=20260912_0120';
-import TeamProfileModal from './components/TeamProfileModal.js';
-import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v7';
+import TeamProfileModal from './components/TeamProfileModal.js?v=20261216_v8';
+import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v8';
 import PublicAiChatbot from './components/PublicAiChatbot.js?v=20260912_0120';
 import { db } from './services/database.js?v=20260912_0120';
 import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
@@ -138,6 +138,7 @@ export default function App() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedPlayerProfile, setSelectedPlayerProfile] = useState(null);
+  const [selectedTeamProfile, setSelectedTeamProfile] = useState(null);
 
   // Language state (defaults to English as requested)
   const [lang, setLang] = useState(() => {
@@ -1010,19 +1011,19 @@ export default function App() {
         </div>
       `}
 
-      <!-- Global Search Modal -->
+      <!-- Global Search Modal (Sofascore Tabbed: All | Classes | Players | Matches) -->
       <${GlobalSearchModal}
         isOpen=${isSearchOpen}
         onClose=${() => setIsSearchOpen(false)}
+        activeYear=${activeYear}
         onSelectPlayer=${(name) => {
           setIsSearchOpen(false);
           setSelectedPlayerProfile(name);
         }}
-        onSelectClass=${(cName, yr, div) => {
+        onSelectClass=${(cName, yr) => {
           setIsSearchOpen(false);
-          if (yr) handleYearChange(yr);
-          if (div) setActiveDivision(div);
-          handleTabChange('standings');
+          if (yr && yr !== activeYear) handleYearChange(yr);
+          setSelectedTeamProfile(cName);
         }}
         onSelectMatch=${(m) => {
           setIsSearchOpen(false);
@@ -1032,6 +1033,19 @@ export default function App() {
         }}
         lang=${lang}
       />
+
+      <!-- Unified Team / Class Profile Modal -->
+      ${selectedTeamProfile && html`
+        <${TeamProfileModal}
+          teamName=${selectedTeamProfile}
+          activeYear=${activeYear}
+          onClose=${() => setSelectedTeamProfile(null)}
+          onOpenPlayerProfile=${(name) => {
+            setSelectedTeamProfile(null);
+            setSelectedPlayerProfile(name);
+          }}
+        />
+      `}
 
       <!-- Unified Player Career Profile Modal -->
       <${PlayerProfileModal}
