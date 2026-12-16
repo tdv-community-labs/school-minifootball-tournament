@@ -39,8 +39,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-import cv2
-import numpy as np
 import requests
 
 
@@ -84,6 +82,9 @@ def build_storyboards(
     keeping goals, saves, shots, and match timestamps clearly legible.
     Returns list of (time_range_label, base64_jpeg).
     """
+    import cv2
+    import numpy as np
+
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
         raise RuntimeError(f"Could not open video: {video_path}")
@@ -216,7 +217,10 @@ Return ONLY valid JSON (no markdown fences, no prose) matching this exact schema
   ]
 }}
 
-Rules:
+Rules (CRITICAL — DO NOT SHORTEN OR TRUNCATE ARRAYS):
+- `shots` MUST include EVERY SINGLE GOAL scored in the match (exact count of `outcome: "goal"` must match the real final score) PLUS at least 5-8 key saves, shots off target, or woodwork you observe in the video, each with its real `MM:SS` timestamp.
+- `commentary` MUST cover the FULL match chronologically: kickoff whistle, EVERY goal with exact `MM:SS`, key goalkeeper saves, yellow/red cards, and final whistle (at least 12-22 events).
+- `momentum` MUST cover the ENTIRE match in 2-minute intervals from min 2 to the end of the match (at least 8-15 data points).
 - `outcome` must be one of: "goal", "saved", "miss", "post", "blocked".
 - `commentary.type` must be one of: "whistle", "goal", "save", "shot", "card_yellow", "card_red", "sub", "foul".
 - `pitchX` is 0..100 (left to right), `pitchY` is 0..100 (top to bottom). `goalX`/`goalY` are 0..100 inside the goal frame.
@@ -235,26 +239,52 @@ def extract_json_object(raw_text: str) -> dict:
     return json.loads(cleaned[start : end + 1])
 
 
-def call_gemini(sheets: list[tuple[str, str]], prompt: str, model: str, api_key: str) -> dict:
+def call_gemini(
+    sheets: list[tuple[str, str]] | None,
+    prompt: str,
+    model: str,
+    api_key: str,
+    youtube_url: str | None = None,
+) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    parts = [{"text": prompt}]
-    for label, b64 in sheets:
-        parts.append({"text": f"Storyboard {label}:"})
-        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
+    if youtube_url and not sheets:
+        parts = [
+            {"file_data": {"file_uri": youtube_url}},
+            {"text": prompt},
+        ]
+    else:
+        parts = [{"text": prompt}]
+        for label, b64 in (sheets or []):
+            parts.append({"text": f"Storyboard {label}:"})
+            parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
 
     payload = {
         "contents": [{"parts": parts}],
         "generationConfig": {
             "temperature": 0.2,
+            "maxOutputTokens": 8192,
             "responseMimeType": "application/json",
         },
     }
-    print(f"[3/4] Sending {len(sheets)} storyboards to Gemini ({model})...")
-    resp = requests.post(url, json=payload, timeout=300)
-    resp.raise_for_status()
-    data = resp.json()
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    return extract_json_object(text)
+    fallback_models = [model] + [m for m in ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3-flash-preview"] if m != model]
+    last_err = None
+    for idx, cur_model in enumerate(fallback_models):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={api_key}"
+        if idx > 0:
+            print(f"  -> Retrying with fallback model ({cur_model})...")
+        elif youtube_url and not sheets:
+            print(f"[2/3] Analyzing YouTube video directly via Gemini ({cur_model}) — zero download needed...")
+        else:
+            print(f"[3/4] Sending {len(sheets or [])} storyboards to Gemini ({cur_model})...")
+        resp = requests.post(url, json=payload, timeout=300)
+        if resp.ok:
+            data = resp.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            return extract_json_object(text)
+        last_err = f"Gemini API {resp.status_code} ({cur_model}): {resp.text[:400]}"
+        if resp.status_code not in (429, 500, 503):
+            break
+    raise RuntimeError(last_err)
 
 
 def call_deepseek(sheets: list[tuple[str, str]], prompt: str, model: str, api_key: str, base_url: str) -> dict:
@@ -284,6 +314,8 @@ def call_deepseek(sheets: list[tuple[str, str]], prompt: str, model: str, api_ke
 # ─────────────────────────────────────────────────────────────────────────────
 def run_optional_bytetrack_heatmap(video_path: str, sample_fps: float = 1.5, yolo_model: str = "yolo11n.pt") -> dict:
     """Lazy-imported optional CV heatmap pass for tripod-mounted matches."""
+    import cv2
+    import numpy as np
     from sklearn.cluster import KMeans
     from ultralytics import YOLO
 
@@ -376,21 +408,26 @@ def main():
         env_var = "GEMINI_API_KEY" if args.provider == "gemini" else "DEEPSEEK_API_KEY"
         parser.error(f"Missing API key. Set {env_var} environment variable or pass --api-key.")
 
-    model = args.model or ("gemini-2.5-flash" if args.provider == "gemini" else "deepseek-v4.1-flash-1214")
+    model = args.model or ("gemini-3.1-flash-lite" if args.provider == "gemini" else "deepseek-v4.1-flash-1214")
     repo_root = Path(__file__).resolve().parent.parent
     analytics_path = repo_root / "data" / "match-analytics.json"
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        video_path = args.video or download_youtube(args.youtube, tmpdir)
-        sheets = build_storyboards(video_path, interval_sec=args.interval, max_sheets=args.max_sheets)
-        prompt = build_sofascore_prompt(args.team_a, args.team_b, args.score_a, args.score_b)
+    prompt = build_sofascore_prompt(args.team_a, args.team_b, args.score_a, args.score_b)
+    heatmap_data = None
 
-        if args.provider == "gemini":
-            parsed = call_gemini(sheets, prompt, model, api_key)
-        else:
-            parsed = call_deepseek(sheets, prompt, model, api_key, args.deepseek_base_url)
-
-        heatmap_data = run_optional_bytetrack_heatmap(video_path) if args.with_heatmap else None
+    if args.provider == "gemini" and args.youtube and not args.video and not args.with_heatmap:
+        # Fast zero-download direct YouTube analysis via Gemini native video understanding
+        parsed = call_gemini(None, prompt, model, api_key, youtube_url=args.youtube)
+    else:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            video_path = args.video or download_youtube(args.youtube, tmpdir)
+            sheets = build_storyboards(video_path, interval_sec=args.interval, max_sheets=args.max_sheets)
+            if args.provider == "gemini":
+                parsed = call_gemini(sheets, prompt, model, api_key)
+            else:
+                parsed = call_deepseek(sheets, prompt, model, api_key, args.deepseek_base_url)
+            if args.with_heatmap:
+                heatmap_data = run_optional_bytetrack_heatmap(video_path)
 
     print(f"[4/4] Merging Sofascore analytics into {analytics_path} for '{args.match_id}'...")
     data = json.loads(analytics_path.read_text(encoding="utf-8")) if analytics_path.exists() else {}
