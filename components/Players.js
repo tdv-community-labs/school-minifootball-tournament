@@ -72,15 +72,22 @@ export default function Players({ activeDivision, activeYear, lang = 'en', t = (
   const getDivisionLabel = (div) => fallbackGetDivisionLabel(div, lang);
 
   return html`
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-5">
       <!-- Title & Header -->
-      <div>
-        <h2 className="text-2xl font-black text-zinc-900 dark:text-white font-sans tabular-nums tracking-tight">${t('playersTitle')} — ${getDivisionLabel(activeDivision)}</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Sofascore reytinq sistemi ilə hesablanmış performans statistikası' : 'Performance statistics evaluated with the Sofascore rating engine'}</p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
+            ${t('playersTitle')} — <span className="text-purple-600 dark:text-purple-400">${getDivisionLabel(activeDivision)}</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">${lang === 'az' ? 'Sofascore reytinq sistemi ilə hesablanmış performans statistikası' : 'Performance statistics evaluated with the Sofascore rating engine'}</p>
+        </div>
+        <span className="text-xs font-bold tabular-nums text-zinc-500 dark:text-zinc-400">
+          ${sortedPlayers.length} ${lang === 'az' ? 'oyunçu' : 'players'}
+        </span>
       </div>
 
       <!-- Filters Panel -->
-      <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl p-5 rounded-3xl border border-zinc-200 dark:border-white/10 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-stretch transition-colors duration-200">
+      <div className="broadcast-card p-3.5 sm:p-4 flex flex-col md:flex-row gap-3 justify-between items-stretch">
         <div className="relative flex-1">
           <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-zinc-400">
             <i className="fas fa-search text-xs"></i>
@@ -90,28 +97,28 @@ export default function Players({ activeDivision, activeYear, lang = 'en', t = (
             value=${searchTerm}
             onChange=${(e) => setSearchTerm(e.target.value)}
             placeholder=${t('searchPlayerPlaceholder')}
-            className="w-full bg-zinc-50 dark:bg-[#050505] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-400 text-xs rounded-2xl focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block pl-10 pr-3 py-3 transition"
+            className="w-full bg-zinc-50 dark:bg-[#0A0B0F] border border-zinc-200 dark:border-white/[0.1] text-zinc-900 dark:text-white placeholder-zinc-400 text-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 block pl-9 pr-3 py-2.5"
           />
         </div>
-        <div className="w-full md:w-64">
+        <div className="w-full md:w-56">
           <select
             value=${selectedClass}
             onChange=${(e) => setSelectedClass(e.target.value)}
-            className="w-full bg-zinc-50 dark:bg-[#050505] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs rounded-2xl focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block p-3 font-semibold transition cursor-pointer"
+            className="w-full bg-zinc-50 dark:bg-[#0A0B0F] border border-zinc-200 dark:border-white/[0.1] text-zinc-900 dark:text-white text-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 block p-2.5 font-semibold cursor-pointer"
           >
-            <option value="All" className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-zinc-900 dark:text-white">${t('filterClassAll')}</option>
+            <option value="All" className="bg-white dark:bg-[#12141C] text-zinc-900 dark:text-white">${t('filterClassAll')}</option>
             ${activeClasses.map(cls => html`
-              <option key=${cls.id} value=${cls.name} className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-zinc-900 dark:text-white">${cls.name} ${lang === 'az' ? 'Sinfi' : 'Grade'}</option>
+              <option key=${cls.id} value=${cls.name} className="bg-white dark:bg-[#12141C] text-zinc-900 dark:text-white">${cls.name} ${lang === 'az' ? 'Sinfi' : 'Grade'}</option>
             `)}
           </select>
         </div>
       </div>
 
       <!-- Players Cards Grid -->
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         ${sortedPlayers.length === 0 
           ? html`
-              <div className="col-span-3 text-center py-12 text-zinc-400 dark:text-zinc-500 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl border border-dashed border-zinc-200 dark:border-white/10 tabular-nums tracking-tight">
+              <div className="col-span-full text-center py-12 text-zinc-500 dark:text-zinc-400 broadcast-card border-dashed text-sm font-semibold">
                 ${t('noPlayersFound')}
               </div>
             `
@@ -122,83 +129,74 @@ export default function Players({ activeDivision, activeYear, lang = 'en', t = (
                 (player.position || '').toLowerCase().includes('qap');
 
               const rankColors = [
-                'bg-amber-400 text-zinc-950',
-                'bg-zinc-300 text-zinc-950',
-                'bg-amber-700 text-white'
+                'bg-emerald-500 text-zinc-950',
+                'bg-purple-500 text-white',
+                'bg-zinc-600 text-white'
               ];
 
-              
-                // UI/UX ProMax: Determine FUT-style gradient based on rating
-                
-
-                return html`
-                  <div
-                    key=${player.id}
-                    onClick=${() => onOpenPlayerProfile?.(player.name)}
-                    className=${`group bg-white dark:bg-[#080808]/90 dark:backdrop-blur-2xl border border-zinc-200 dark:border-white/10 rounded-3xl p-4 sm:p-6 shadow-xs ${borderGlow} ${shadowGlow} hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between relative overflow-hidden cursor-pointer`}
-                  >
-                    <!-- Top colour bar (Animated) -->
-                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-sky-500 to-purple-500 opacity-80 group-hover:opacity-100 transition-opacity"></div>
-
-                  <!-- Top-3 rank medal -->
-                  ${idx < 3 ? html`
-                    <div className=${"absolute top-3 left-3 w-6 h-6 rounded-full flex items-center justify-center font-black text-[10px] shadow-xs " + rankColors[idx]}>
-                      ${idx + 1}
-                    </div>
-                  ` : null}
+              return html`
+                <div
+                  key=${player.id}
+                  onClick=${() => onOpenPlayerProfile?.(player.name)}
+                  className="stagger-item group broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between relative overflow-hidden cursor-pointer"
+                >
+                  <!-- Top colour accent bar -->
+                  <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-purple-600 to-emerald-500 opacity-75 group-hover:opacity-100 transition-opacity"></div>
 
                   <!-- Player Details row -->
-                  <div className="flex justify-between items-start mb-4 sm:mb-6 gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <span className="text-[10px] font-black text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-white/20 px-2 py-0.5 rounded-lg uppercase tracking-wider tabular-nums tracking-tight">
-                          ${player.class} Sinfi
+                  <div className="flex justify-between items-start mb-4 gap-2 pt-1">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        ${idx < 3 && html`
+                          <span className=${`w-5 h-5 rounded flex items-center justify-center font-display font-extrabold text-xs ${rankColors[idx]}`}>
+                            ${idx + 1}
+                          </span>
+                        `}
+                        <span className="text-[10px] font-bold text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-[#191C26] border border-zinc-200/80 dark:border-white/[0.08] px-2 py-0.5 rounded uppercase tracking-wider tabular-nums">
+                          ${player.class}
                         </span>
                         ${isKeeper ? html`
-                          <span className="text-[10px] font-black text-sky-700 dark:text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-lg uppercase tracking-wider tabular-nums tracking-tight">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" className="inline-block opacity-80 mr-1.5 align-middle"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 11V4a2 2 0 0 0-4 0v7M10 11V5a2 2 0 0 0-4 0v6M6 11V7a2 2 0 0 0-4 0v9a8 8 0 0 0 16 0v-4a2 2 0 0 0-4 0v-1"></path></svg> ${lang === 'az' ? 'Qapıçı' : 'Goalkeeper'}
+                          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded uppercase tracking-wider">
+                            ${lang === 'az' ? 'Qapıçı' : 'GK'}
                           </span>
                         ` : null}
                       </div>
                       <h3
-                        onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                        className="text-base font-black text-zinc-900 dark:text-white mt-1.5 leading-snug cursor-pointer hover:underline hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5 tabular-nums tracking-tight"
-                        title=${lang === 'az' ? 'Karyera profilinə bax' : 'View career profile'}
+                        className="font-display text-lg font-extrabold text-zinc-900 dark:text-white mt-1.5 leading-snug group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate"
                       >
                         ${player.name}
-                        <i className="fas fa-arrow-up-right-from-square text-[10px] text-zinc-400 opacity-60"></i>
                       </h3>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mt-0.5">${player.position || '—'}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">${player.position || '—'}</p>
                     </div>
 
-                    <!-- Sofascore badge -->
-                    <div className=${"min-w-[3.5rem] h-14 rounded-2xl flex flex-col items-center justify-center px-2 shadow-xs " + badgeClass}>
-                      <span className="text-base leading-none">${rating}</span>
-                      <span className="text-[8px] font-semibold opacity-80 mt-0.5">${t('rating')}</span>
+                    <!-- Sofascore rating badge -->
+                    <div className=${`min-w-[3rem] h-12 rounded-lg flex flex-col items-center justify-center px-2 shrink-0 ${badgeClass}`}>
+                      <span className="font-display text-lg font-extrabold leading-none tabular-nums">${rating}</span>
+                      <span className="text-[8px] font-bold uppercase tracking-wider opacity-85 mt-0.5">${t('rating')}</span>
                     </div>
                   </div>
 
                   <!-- Stats row -->
-                  <div className="grid grid-cols-3 gap-2 bg-zinc-50 dark:bg-zinc-800/60 p-3 rounded-2xl border border-zinc-200/60 dark:border-white/20 text-center tabular-nums tracking-tight">
+                  <div className="grid grid-cols-3 gap-2 bg-zinc-50 dark:bg-[#0A0B0F] p-2.5 rounded-lg border border-zinc-200/70 dark:border-white/[0.06] text-center tabular-nums">
                     <div>
-                      <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">${t('matchesPlayed')}</span>
-                      <span className="text-base font-extrabold text-zinc-900 dark:text-white">${player.matchesPlayed || 0}</span>
+                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider block">${t('matchesPlayed')}</span>
+                      <span className="font-display text-lg font-extrabold text-zinc-900 dark:text-white">${player.matchesPlayed || 0}</span>
                     </div>
-                    <div className="border-x border-zinc-200 dark:border-white/20">
+                    <div className="border-x border-zinc-200 dark:border-white/[0.08]">
                       ${isKeeper
                         ? html`
-                          <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">${lang === 'az' ? 'Qurtarış' : 'Saves'}</span>
-                          <span className="text-base font-extrabold text-sky-600 dark:text-sky-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" className="inline-block opacity-80 mr-1.5 align-middle"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 11V4a2 2 0 0 0-4 0v7M10 11V5a2 2 0 0 0-4 0v6M6 11V7a2 2 0 0 0-4 0v9a8 8 0 0 0 16 0v-4a2 2 0 0 0-4 0v-1"></path></svg> ${player.saves || 0}</span>
+                          <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider block">${lang === 'az' ? 'Qurtarış' : 'Saves'}</span>
+                          <span className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${player.saves || 0}</span>
                         `
                         : html`
-                          <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">${t('goals')}</span>
-                          <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" className="inline-block opacity-80 mr-1.5 align-middle"><circle cx="12" cy="12" r="10"/><path d="M12 12l3.5-2m-7 4l3.5-2m0 0v4m-3.5-2h7"></path></svg> ${player.goals || 0}</span>
+                          <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider block">${t('goals')}</span>
+                          <span className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${player.goals || 0}</span>
                         `
                       }
                     </div>
                     <div>
-                      <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">${t('assists')}</span>
-                      <span className="text-base font-extrabold text-zinc-900 dark:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" className="inline-block opacity-80 mr-1.5 align-middle"><path d="M4 16v-2.38C4 11.5 5.97 10 8 10h.88c1.33 0 2.6-.53 3.54-1.46L13.8 7.15A2 2 0 0 1 15.2 6.57h1.46c.74 0 1.34.6 1.34 1.34V9.6c0 .48.16.94.46 1.3l2.08 2.6c.3.37.46.83.46 1.3v1.2c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2z"></path></svg> ${player.assists || 0}</span>
+                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider block">${t('assists')}</span>
+                      <span className="font-display text-lg font-extrabold text-purple-600 dark:text-purple-400">${player.assists || 0}</span>
                     </div>
                   </div>
                 </div>

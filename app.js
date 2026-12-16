@@ -14,12 +14,13 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  *   5. Dil (AZ, EN) və Qaranlıq/İşıqlı Tema (Dark/Light Mode) keçidləri.
  * ============================================================================
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20260912_0120';
-import Standings from './components/Standings.js?v=20260912_0120';
-import Matches from './components/Matches.js?v=20260912_0120';
-import Players from './components/Players.js?v=20260912_0120';
+import Dashboard from './components/Dashboard.js?v=20261216_v2';
+import Standings from './components/Standings.js?v=20261216_v2';
+import Matches from './components/Matches.js?v=20261216_v2';
+import Players from './components/Players.js?v=20261216_v2';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v2';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -338,13 +339,29 @@ export default function App() {
   };
 
   const navItems = [
-    { id: 'dashboard', label: t('navHome', lang), icon: 'fas fa-chart-pie' },
-    { id: 'standings', label: t('navStandings', lang), icon: 'fas fa-list-ol' },
-    { id: 'matches', label: t('navMatches', lang), icon: 'fas fa-futbol' },
-    { id: 'players', label: t('navPlayers', lang), icon: 'fas fa-users' },
-    { id: 'playoffs', label: lang === 'az' ? 'Pley-off' : 'Playoffs', icon: 'fas fa-sitemap' },
-    ...(isAdminAuthorized ? [{ id: 'admin', label: t('navAdmin', lang), icon: 'fas fa-user-cog' }] : [])
+    { id: 'dashboard', label: t('navHome', lang), Icon: IconHome },
+    { id: 'standings', label: t('navStandings', lang), Icon: IconTable },
+    { id: 'matches', label: t('navMatches', lang), Icon: IconBall },
+    { id: 'players', label: t('navPlayers', lang), Icon: IconUsers }
   ];
+
+  // Sliding active indicator for Desktop Nav
+  const navRefs = useRef({});
+  const [sliderStyle, setSliderStyle] = useState({ left: 0, width: 0, opacity: 0 });
+
+  useEffect(() => {
+    const updateSlider = () => {
+      const el = navRefs.current[activeTab];
+      if (el) {
+        setSliderStyle({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
+      } else {
+        setSliderStyle(prev => ({ ...prev, opacity: 0 }));
+      }
+    };
+    updateSlider();
+    window.addEventListener('resize', updateSlider);
+    return () => window.removeEventListener('resize', updateSlider);
+  }, [activeTab, lang]);
 
   const divisions = availableDivisions.map(divId => ({
     id: divId,
@@ -382,49 +399,65 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-100 font-sans flex flex-col transition-colors duration-200">
-      <!-- Top Premium Navbar (Branded TDV Sports) -->
-      <header className="sticky top-[33px] sm:top-[35px] z-40 bg-white/90 dark:bg-[#09090b]/85 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] transition-all duration-200 no-print flex flex-col">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full no-scrollbar">
-          <div className="flex items-center justify-between h-16 gap-3">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F5F8] dark:bg-[#0A0B0F] text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+      <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
+      <header className="sticky top-[33px] sm:top-[35px] z-40 bg-white/92 dark:bg-[#0D0F15]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
+          <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
             
-            <!-- Left Logo Section: Dedicated Sports Product Logo -->
-            <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-              <div className="flex items-center space-x-2.5 cursor-pointer shrink-0 group" onClick=${() => handleTabChange('dashboard')}>
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-purple-600/30 shrink-0 group-hover:scale-105 transition-transform">
-                  <i className="fas fa-futbol text-lg text-white"></i>
+            <!-- Left Logo Section: Authentic TDV BTL School Crest -->
+            <div className="flex items-center space-x-2.5 shrink-0">
+              <button
+                type="button"
+                className="flex items-center space-x-2.5 cursor-pointer shrink-0 group pressable text-left"
+                onClick=${() => handleTabChange('dashboard')}
+              >
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-purple-700/20 to-emerald-500/15 border border-purple-500/30 dark:border-purple-400/25 flex items-center justify-center p-1 shadow-xs shrink-0">
+                  <${SiteLogo} className="w-full h-full object-contain" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h1 className="text-sm sm:text-base md:text-lg font-black tracking-wider text-zinc-900 dark:text-white uppercase truncate m-0">
-                      <span className="hidden sm:inline">${t('appTitle', lang)} </span><span className="text-purple-600 dark:text-purple-400 font-extrabold">${t('appSubtitle', lang)}</span>
-                    </h1>
-                    <span className="hidden sm:inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                      LİQA
+                    <span className="font-display text-lg sm:text-xl font-extrabold tracking-wide text-zinc-900 dark:text-white uppercase leading-none">
+                      TDV BTL <span className="text-purple-600 dark:text-purple-400">SPORTS</span>
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      5v5
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 tracking-wider uppercase hidden min-[480px]:inline">
-                    TDV COMMUNITY LABS • ATLETİKA & FUTBOL
+                  <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 tracking-wider uppercase hidden min-[480px]:inline leading-tight mt-0.5">
+                    ${lang === 'az' ? 'Məktəb Futbol Liqası & Arxiv' : 'School Football League & Archive'}
                   </span>
                 </div>
-              </div>
+              </button>
             </div>
 
-            <!-- Desktop Nav Items -->
-            <nav className="hidden lg:flex items-center space-x-1 bg-zinc-100/80 dark:bg-[#030303]/60 border border-zinc-200/60 dark:border-white/[0.06] p-1 rounded-2xl backdrop-blur-md overflow-x-auto no-scrollbar max-w-full">
+            <!-- Desktop 4-Tab Nav with Sliding Active Indicator -->
+            <nav className="hidden lg:flex items-center relative bg-zinc-100/90 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] p-1 rounded-lg">
+              <div
+                aria-hidden="true"
+                className="nav-slider-pill absolute top-1 bottom-1 left-0 rounded-md bg-white dark:bg-purple-600/20 border border-purple-300/70 dark:border-purple-500/40 shadow-xs pointer-events-none"
+                style=${{
+                  transform: `translateX(${sliderStyle.left}px)`,
+                  width: `${sliderStyle.width}px`,
+                  opacity: sliderStyle.opacity
+                }}
+              ></div>
               ${navItems.map(item => {
                 const isActive = activeTab === item.id;
+                const NavIcon = item.Icon;
                 return html`
                   <button
                     key=${item.id}
+                    ref=${(el) => { navRefs.current[item.id] = el; }}
                     onClick=${() => handleTabChange(item.id)}
-                    className=${`px-2.5 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-150 flex items-center space-x-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive 
-                        ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-sm border border-purple-200/80 dark:border-purple-800/40' 
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-white/50 dark:hover:bg-zinc-900/50'
+                    className=${`relative z-10 px-4 py-1.5 rounded-md font-display text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer pressable ${
+                      isActive
+                        ? 'text-purple-700 dark:text-white'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
-                    <i className=${`${item.icon} text-xs ${isActive ? 'text-purple-600 dark:text-purple-400' : 'text-zinc-400 dark:text-zinc-500'}`}></i>
+                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-purple-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'}`} />
                     <span>${item.label}</span>
                   </button>
                 `;
@@ -433,19 +466,35 @@ export default function App() {
 
             <!-- Right Controls: always visible (desktop + mobile) -->
             <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+              ${isAdminAuthorized && html`
+                <button
+                  type="button"
+                  onClick=${() => handleTabChange('admin')}
+                  title=${t('navAdmin', lang)}
+                  className=${`p-2 rounded-lg border text-xs font-bold cursor-pointer pressable ${
+                    activeTab === 'admin'
+                      ? 'bg-purple-600 text-white border-purple-500'
+                      : 'bg-zinc-100 dark:bg-[#12141C] text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
+                  }`}
+                >
+                  <${IconAdmin} className="w-4 h-4" />
+                </button>
+              `}
               <!-- Active User Profile Chip & Logout -->
               ${userSession ? html`
-                <div className="flex items-center gap-1 sm:gap-2 bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl/80 border border-zinc-200/80 dark:border-white/[0.08] px-2 sm:px-2.5 py-1 rounded-xl shadow-xs">
-                  <span className="text-sm">${userSession.avatar || '⚽'}</span>
+                <div className="flex items-center gap-1.5 bg-zinc-100 dark:bg-[#12141C] border border-zinc-200/80 dark:border-white/[0.08] px-2 sm:px-2.5 py-1 rounded-lg">
+                  <div className="w-5 h-5 rounded bg-purple-600/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs uppercase">
+                    ${(userSession.fullName || userSession.username || 'T').slice(0, 1)}
+                  </div>
                   <div className="flex flex-col text-left leading-tight hidden md:flex">
-                    <span className="text-[11px] font-black text-zinc-900 dark:text-zinc-100 truncate max-w-[100px]">${userSession.fullName || userSession.username}</span>
-                    <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold">${userSession.schoolClass || 'Oyunçu'}</span>
+                    <span className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate max-w-[100px]">${userSession.fullName || userSession.username}</span>
+                    <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-semibold">${userSession.schoolClass || 'Oyunçu'}</span>
                   </div>
                   <button
                     type="button"
                     onClick=${() => { authService.logout(); setUserSession(null); }}
                     title="Çıxış (Girişi kilidlə)"
-                    className="ml-0.5 sm:ml-1 p-1 text-rose-500 hover:text-rose-600 transition cursor-pointer"
+                    className="ml-0.5 p-1 text-rose-500 hover:text-rose-400 transition-colors cursor-pointer"
                   >
                     <i className="fas fa-sign-out-alt text-xs"></i>
                   </button>
@@ -564,6 +613,7 @@ export default function App() {
             <div className="space-y-1">
               ${navItems.map(item => {
                 const isActive = activeTab === item.id;
+                const NavIcon = item.Icon;
                 return html`
                   <button
                     key=${item.id}
@@ -571,13 +621,13 @@ export default function App() {
                       handleTabChange(item.id);
                       setIsMobileMenuOpen(false);
                     }}
-                    className=${`w-full text-left px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition flex items-center space-x-3 cursor-pointer ${
+                    className=${`w-full text-left px-4 py-2.5 rounded-lg font-display text-sm font-bold uppercase tracking-wider flex items-center space-x-3 cursor-pointer pressable ${
                       isActive 
-                        ? 'bg-purple-600 text-white shadow-xs' 
+                        ? 'bg-purple-600 text-white' 
                         : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                     }`}
                   >
-                    <i className=${`${item.icon} w-5 text-xs`}></i>
+                    <${NavIcon} className="w-4 h-4" />
                     <span>${item.label}</span>
                   </button>
                 `;
@@ -658,15 +708,15 @@ export default function App() {
         `}
 
         <!-- Tournament Controls Bar (Season & Division) -->
-        <div className="bg-zinc-50/95 dark:bg-[#080808] dark:backdrop-blur-xl/90 border-t border-zinc-200/80 dark:border-white/10/80 py-2 sm:py-2.5 w-full backdrop-blur-md shadow-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+        <div className="bg-zinc-100/80 dark:bg-[#0A0B0F]/95 border-t border-zinc-200/80 dark:border-white/[0.06] py-2 w-full">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             
-            <!-- Season Selector Pill -->
+            <!-- Season Selector -->
             ${years.length > 0 && html`
               <div className="relative inline-flex items-center shrink-0">
-                <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-purple-500/50 rounded-xl px-3 py-1.5 shadow-2xs transition-all cursor-pointer">
-                  <i className="far fa-calendar-alt text-purple-600 dark:text-purple-400 text-xs"></i>
-                  <span className="text-xs font-black text-zinc-900 dark:text-zinc-100 tracking-wide whitespace-nowrap">${activeYear}</span>
+                <div className="flex items-center gap-1.5 bg-white dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.1] hover:border-purple-500/50 rounded-md px-2.5 py-1.5 cursor-pointer pressable">
+                  <${IconCalendar} className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs font-bold tabular-nums text-zinc-900 dark:text-zinc-100 tracking-wide whitespace-nowrap">${activeYear}</span>
                   <i className="fas fa-chevron-down text-[9px] text-zinc-400 ml-0.5"></i>
                 </div>
                 <select
@@ -676,7 +726,7 @@ export default function App() {
                   title=${lang === 'az' ? 'Mövsümü seçin' : 'Select Season'}
                 >
                   ${years.map(y => html`
-                    <option key=${y} value=${y} className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-zinc-900 dark:text-white font-bold text-xs">
+                    <option key=${y} value=${y} className="bg-white dark:bg-[#12141C] text-zinc-900 dark:text-white font-bold text-xs">
                       ${y} ${lang === 'az' ? 'Mövsümü' : 'Season'}
                     </option>
                   `)}
@@ -685,12 +735,12 @@ export default function App() {
             `}
 
             <!-- Separator -->
-            <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800 shrink-0"></div>
+            <div className="h-4 w-px bg-zinc-300 dark:bg-white/10 shrink-0"></div>
 
             <!-- Division Switcher Bar -->
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest hidden min-[440px]:inline-block mr-1">
-                <i className="fas fa-trophy mr-1 text-amber-500"></i> ${lang === 'az' ? 'Liqa:' : 'Division:'}
+              <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest hidden min-[440px]:inline-flex items-center gap-1 mr-1">
+                <${IconTrophy} className="w-3.5 h-3.5 text-purple-500" /> ${lang === 'az' ? 'Liqa:' : 'Division:'}
               </span>
               ${divisions.map(div => {
                 const isSelected = activeDivision === div.id;
@@ -698,10 +748,10 @@ export default function App() {
                   <button
                     key=${div.id}
                     onClick=${() => setActiveDivision(div.id)}
-                    className=${`px-3 py-1.5 rounded-xl text-xs font-bold tracking-wide whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                    className=${`px-3 py-1.5 rounded-md text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer pressable ${
                       isSelected 
-                        ? 'bg-purple-600 text-white shadow-xs border border-purple-500/40' 
-                        : 'bg-white dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/20 hover:border-purple-300'
+                        ? 'bg-purple-600 text-white border border-purple-500/60 shadow-xs' 
+                        : 'bg-white dark:bg-[#12141C] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40'
                     }`}
                   >
                     ${div.label}
@@ -713,11 +763,13 @@ export default function App() {
         </div>
       </header>
 
-      <!-- Main Content Area -->
-      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-28 sm:pb-8 overflow-x-clip">
-        <${ErrorBoundary} key=${activeTab + '_' + activeDivision + '_' + activeYear}>
-          ${renderContent()}
-        </${ErrorBoundary}>
+      <!-- Main Content Area with Smooth View Transition -->
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 lg:pb-10 overflow-x-clip">
+        <div key=${activeTab + '_' + activeDivision + '_' + activeYear} className="view-transition-enter">
+          <${ErrorBoundary}>
+            ${renderContent()}
+          </${ErrorBoundary}>
+        </div>
       </main>
 
       <!-- Premium Footer -->
@@ -991,13 +1043,14 @@ export default function App() {
         lang=${lang}
       />
 
-      <!-- Native Mobile Bottom Navigation Bar (Sofascore Standard) -->
+      <!-- Native Mobile 4-Tab Bottom Navigation Bar (Sofascore Standard, >=44px touch targets) -->
       <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#030303]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/10/80 py-1.5 px-2 flex justify-around items-center shadow-lg transition-colors duration-200"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0D0F15]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] px-2 pt-1 grid grid-cols-4 gap-1 shadow-lg"
         style=${{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}
       >
         ${navItems.map(item => {
           const isActive = activeTab === item.id;
+          const NavIcon = item.Icon;
           return html`
             <button
               key=${item.id}
@@ -1005,14 +1058,17 @@ export default function App() {
                 handleTabChange(item.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className=${`flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition-all cursor-pointer ${
+              className=${`relative flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-lg cursor-pointer pressable ${
                 isActive
-                  ? 'text-purple-600 dark:text-purple-400 font-black bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/20'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-bold'
+                  ? 'text-purple-600 dark:text-white bg-purple-500/10 dark:bg-purple-500/15'
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
-              <i className=${`${item.icon} text-base mb-0.5`}></i>
-              <span className="text-[10px] tracking-wider uppercase">${item.label}</span>
+              ${isActive && html`
+                <span className="absolute top-0 left-1/4 right-1/4 h-[2px] rounded-full bg-emerald-500"></span>
+              `}
+              <${NavIcon} className=${`w-5 h-5 mb-0.5 ${isActive ? 'text-purple-600 dark:text-emerald-400' : ''}`} />
+              <span className="font-display text-[11px] font-bold tracking-wider uppercase leading-none">${item.label}</span>
             </button>
           `;
         })}

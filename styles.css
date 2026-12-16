@@ -1,26 +1,35 @@
 
 /* 
   =============================================================
-  TDV ECOSYSTEM DESIGN TOKENS (Linear / Vercel / Stripe Grade)
+  TDV SPORTS — ATHLETIC BROADCAST & SOFASCORE DESIGN SYSTEM
   =============================================================
 */
 :root {
   color-scheme: light dark;
-  --surface-bg: light-dark(#F8FAFC, #090A0F);
-  --surface-card: light-dark(#FFFFFF, #0F1117);
-  --surface-elevated: light-dark(#F1F5F9, #161922);
-  --border-subtle: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
-  --border-hover: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.15));
-  --accent-lime: #84cc16;
-  
-  /* SHADOWS (Surface elevation, not heavy black boxes) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.02);
+  --surface-bg: light-dark(#F4F5F8, #0A0B0F);
+  --surface-card: light-dark(#FFFFFF, #12141C);
+  --surface-elevated: light-dark(#ECEEF4, #191C26);
+  --border-subtle: light-dark(rgba(15, 23, 42, 0.09), rgba(255, 255, 255, 0.08));
+  --border-hover: light-dark(rgba(124, 58, 237, 0.32), rgba(139, 92, 246, 0.38));
 
-  /* SPRING PHYSICS & ANIMATIONS */
-  --transition-spring: 150ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-spring-slow: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* BRAND PALETTE: Royal Purple + Pitch Emerald */
+  --brand-purple: #7C3AED;
+  --brand-purple-bright: #8B5CF6;
+  --brand-emerald: #10B981;
+  --brand-emerald-bright: #34D399;
+  --accent-lime: #84cc16;
+
+  /* ELEVATION SHADOWS */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 14px 28px -8px rgba(0, 0, 0, 0.28);
+
+  /* EMIL KOWALSKI MOTION CURVES (GPU-Only, < 300ms) */
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-quint: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-spring: 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  --transition-spring-slow: 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html {
@@ -31,39 +40,127 @@ html {
 /* Base resets for optical perfection */
 body {
   background-color: var(--surface-bg);
-  transition: background-color var(--transition-spring), color var(--transition-spring);
+  transition: background-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Typography refinements */
+.font-display {
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .tracking-tight { letter-spacing: -0.02em; }
 .max-w-65ch { max-width: 65ch; }
 
-/* Concentric Border Radius Utility Math */
-.radius-card { border-radius: 20px; padding: 12px; }
-.radius-inner { border-radius: 8px; /* 20 - 12 = 8 */ }
+/* Architectural Sharp Radii */
+.radius-card { border-radius: 10px; padding: 12px; }
+.radius-inner { border-radius: 6px; }
 
-/* Micro-interactions: Buttons */
-.btn-spring {
-  transition: all var(--transition-spring);
-}
-.btn-spring:active {
-  transform: scale(0.98);
+/* Broadcast Surface Card */
+.broadcast-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
 }
 
-/* Micro-interactions: Cards */
+/* Micro-interactions: Tactile Buttons */
+.btn-spring,
+.pressable {
+  transition: transform 140ms var(--ease-out-expo), background-color 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo);
+}
+.btn-spring:active,
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Micro-interactions: Cards (Gated to pointer hover devices only) */
 .card-spring {
   background-color: var(--surface-card);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
-  transition: all var(--transition-spring);
+  transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
 }
-.card-spring:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .card-spring:hover,
+  .broadcast-card-interactive:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+}
+.broadcast-card-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Section / View Transition (Home <-> Standings <-> Matches <-> Players) */
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.view-transition-enter {
+  animation: viewEnter 220ms var(--ease-out-expo) both;
+}
+
+/* Staggered Card / Row Entrance (35ms steps, non-blocking) */
+@keyframes staggerFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.stagger-item {
+  opacity: 0;
+  animation: staggerFadeUp 220ms var(--ease-out-expo) forwards;
+}
+.stagger-item:nth-child(1) { animation-delay: 0ms; }
+.stagger-item:nth-child(2) { animation-delay: 35ms; }
+.stagger-item:nth-child(3) { animation-delay: 70ms; }
+.stagger-item:nth-child(4) { animation-delay: 105ms; }
+.stagger-item:nth-child(5) { animation-delay: 140ms; }
+.stagger-item:nth-child(6) { animation-delay: 175ms; }
+
+/* Sliding Active Pill Indicator */
+.nav-slider-pill {
+  transition: transform 220ms var(--ease-out-expo), width 220ms var(--ease-out-expo), opacity 160ms var(--ease-out-expo);
+  will-change: transform, width;
+}
+
+/* Hide scrollbars cleanly where horizontal snap pills are used */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .view-transition-enter,
+  .stagger-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .nav-slider-pill,
+  .btn-spring,
+  .pressable,
+  .card-spring,
+  .broadcast-card {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Skeleton Loading (No Layout Shifts) */

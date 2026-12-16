@@ -538,25 +538,25 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
         <div className="flex bg-zinc-100 dark:bg-[#050505] p-1.5 rounded-[20px] border border-zinc-200 dark:border-white/20 shadow-xs">
           <button
             onClick=${() => setViewMode('table')}
-            className=${`px-4 py-2 rounded-[8px] text-xs font-extrabold uppercase tracking-wide transition-all whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
+            className=${`px-4 py-2 rounded-md font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-2 cursor-pointer pressable ${
               viewMode === 'table' 
-                ? 'bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-purple-600 dark:text-purple-400 shadow-xs border border-purple-200/80 dark:border-purple-800/80 font-black' 
+                ? 'bg-purple-600 text-white shadow-xs' 
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <i className="fas fa-list-ol text-sm"></i>
+            <i className="fas fa-list-ol text-xs"></i>
             <span>${t('tabGroupStage')}</span>
           </button>
           
           <button
             onClick=${() => setViewMode('bracket')}
-            className=${`px-4 py-2 rounded-[8px] text-xs font-extrabold uppercase tracking-wide transition-all whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
+            className=${`px-4 py-2 rounded-md font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center gap-2 cursor-pointer pressable ${
               viewMode === 'bracket' 
-                ? 'bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-purple-600 dark:text-purple-400 shadow-xs border border-purple-200/80 dark:border-purple-800/80 font-black' 
+                ? 'bg-purple-600 text-white shadow-xs' 
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <i className="fas fa-sitemap text-sm"></i>
+            <i className="fas fa-sitemap text-xs"></i>
             <span>${t('tabPlayoffs')}</span>
           </button>
         </div>
@@ -566,14 +566,14 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
       <!-- VIEW MODE 1: STANDINGS TABLE (GROUPED) -->
       <!-- ════════════════════════════════════════════════════════════════════════ -->
       ${viewMode === 'table' && html`
-        <div className="space-y-6">
+        <div key=${'table_' + selectedGroup} className="view-transition-enter space-y-5">
           
           <!-- Group Selector Filter Pills -->
           ${hasMultipleGroups && html`
-            <div className="flex flex-wrap items-center gap-2 p-1.5 bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl rounded-[20px] border border-zinc-200 dark:border-white/10 w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 dark:bg-[#12141C] rounded-lg border border-zinc-200 dark:border-white/[0.08] w-fit">
               <button
                 onClick=${() => setSelectedGroup('ALL')}
-                className=${`px-4 py-2 rounded-[8px] text-xs font-black uppercase tracking-wider transition cursor-pointer ${
+                className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
                   selectedGroup === 'ALL'
                     ? 'bg-purple-600 text-white shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
@@ -585,17 +585,17 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                 <button
                   key=${grp}
                   onClick=${() => setSelectedGroup(grp)}
-                  className=${`px-4 py-2 rounded-[8px] text-xs font-black uppercase tracking-wider transition flex items-center gap-2 cursor-pointer ${
+                  className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer pressable ${
                     selectedGroup === grp
                       ? 'bg-purple-600 text-white shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
                   }`}
                 >
-                  <span className=${`w-2.5 h-2.5 rounded-full ${
-                    grp === 'A' ? 'bg-emerald-500 ring-2 ring-emerald-300 dark:ring-emerald-700' :
-                    grp === 'B' ? 'bg-sky-500 ring-2 ring-sky-300 dark:ring-sky-700' :
-                    grp === 'C' ? 'bg-amber-500 ring-2 ring-amber-300 dark:ring-amber-700' :
-                    'bg-purple-500 ring-2 ring-purple-300 dark:ring-purple-700'
+                  <span className=${`w-2 h-2 rounded-full ${
+                    grp === 'A' ? 'bg-emerald-500' :
+                    grp === 'B' ? 'bg-purple-400' :
+                    grp === 'C' ? 'bg-amber-400' :
+                    'bg-sky-400'
                   }`}></span>
                   <span>${t('group' + grp) || (lang === 'az' ? `Qrup ${grp}` : `Group ${grp}`)}</span>
                 </button>
@@ -604,7 +604,7 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
           `}
 
           ${table.length === 0 ? html`
-            <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl p-8 text-center text-zinc-400 dark:text-zinc-500 shadow-xs tabular-nums">
+            <div className="broadcast-card p-8 text-center text-zinc-500 dark:text-zinc-400 tabular-nums text-sm font-semibold">
               ${t('tableEmptyNotice')}
             </div>
           ` : groupsToDisplay.map(grp => {
@@ -612,7 +612,7 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
               const groupTitle = t('group' + grp) || (lang === 'az' ? `Qrup ${grp}` : `Group ${grp}`);
 
               return html`
-                <div key=${grp} className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl shadow-xs overflow-hidden animate-fadeIn transition-colors duration-200">
+                <div key=${grp} className="broadcast-card overflow-hidden">
                   
                   <!-- Group Card Header -->
                   ${hasMultipleGroups && html`

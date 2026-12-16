@@ -1,5 +1,5 @@
 // TDV Minifootball Tournament Service Worker — Offline Support & Fast Cache Strategy
-const CACHE_NAME = 'tdv-tournament-v1';
+const CACHE_NAME = 'tdv-tournament-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   './manifest.json',
   './app.js',
   './assets/tdv-logo.png',
+  './components/icons.js',
   './components/ui.js',
   './components/UnifiedAuthBarrier.js',
   './components/Dashboard.js',
@@ -76,7 +77,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Static and Module Assets: Stale-While-Revalidate
+  // 2. Same-origin code/style assets: Network-First so deploys apply immediately
+  const url = new URL(event.request.url);
+  const isCodeAsset = url.origin === self.location.origin && /\.(js|css|html|json)$/.test(url.pathname);
+  if (isCodeAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, clone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // 3. Images / Fonts / External CDN Assets: Cache-First with background refresh
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {

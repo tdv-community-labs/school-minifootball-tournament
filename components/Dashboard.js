@@ -1,62 +1,78 @@
 /**
  * ============================================================================
  * FAYL ADI: components/Dashboard.js
- * MƏQSƏDİ: Turnirin Əsas Vitrini və İcmal İdarəetmə Paneli (Home / Dashboard)
- * 
- * BU KOMPONENTİN VƏZİFƏLƏRİ:
- *   1. Turnirin cari vəziyyəti: Komandaların sayı, oyunçuların sayı, vurulan qollar.
- *   2. Liderlər lövhəsi: Mövsümün ən yaxşı bombardiri və ən yüksək Sofascore reytinqli oyunçusu.
- *   3. Son oyunlar: Son keçirilmiş matçların hesabları və video icmalları.
- *   4. Sürətli keçidlər: Digər bölmələrə rahat istiqamətləndirmə.
- * 
- * PROPS:
- *   - activeYear: string (məs: '2022-2023')
- *   - activeDivision: string (məs: '10-11')
- *   - onNavigate: function (tab dəyişməsi)
- *   - onSelectPlayer: function (oyunçu profil modalını açmaq)
+ * MƏQSƏDİ: Sofascore Data-First Turnir Mərkəzi & Məktəb Futbolu Xəbər Bülleteni
  * ============================================================================
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js';
+import {
+  IconBall,
+  IconTable,
+  IconTrophy,
+  IconUsers,
+  IconNews,
+  IconChevronRight,
+  IconPlay,
+  IconTarget,
+  IconAssist,
+  IconPitch,
+  IconChart,
+  IconCalendar
+} from './icons.js';
 
 const html = htm.bind(React.createElement);
 
-// Helper for rating colors (uses official Sofascore tiering)
 const getRatingClass = (rating) => getSofascoreBadgeStyle(rating);
 
-export default function Dashboard({ setActiveTab, activeDivision, activeYear, lang = 'en', t = (k) => fallbackT(k, lang), onOpenPlayerProfile }) {
+export default function Dashboard({
+  setActiveTab,
+  activeDivision,
+  activeYear,
+  lang = 'en',
+  t = (k) => fallbackT(k, lang),
+  onOpenPlayerProfile
+}) {
   const [stats, setStats] = useState({
     totalPlayers: 0,
     totalMatches: 0,
     totalGoals: 0,
     leader: '-'
   });
+  const [miniStandings, setMiniStandings] = useState([]);
   const [topPlayers, setTopPlayers] = useState([]);
   const [topScorers, setTopScorers] = useState([]);
   const [topAssists, setTopAssists] = useState([]);
   const [recentMatches, setRecentMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [allPlayersList, setAllPlayersList] = useState([]);
+  const [leaderTab, setLeaderTab] = useState('rating'); // 'rating' | 'goals' | 'assists'
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const loadDashboardData = async () => {
-      const allPlayers = await db.getPlayers(activeYear);
+      setIsLoading(true);
+      const [allPlayers, allMatches, standings] = await Promise.all([
+        db.getPlayers(activeYear),
+        db.getMatches(activeYear),
+        db.getStandings(activeDivision, activeYear)
+      ]);
+      if (!isMounted) return;
+
       setAllPlayersList(allPlayers || []);
-      const allMatches = await db.getMatches(activeYear);
-      const standings = await db.getStandings(activeDivision, activeYear);
 
-      // Filter by division
-      const players = allPlayers.filter(p => 
-        isMatchDivision(p.division, activeDivision) &&
-        !p.isOwnGoal &&
-        !/avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || '')
+      const players = (allPlayers || []).filter(
+        (p) =>
+          isMatchDivision(p.division, activeDivision) &&
+          !p.isOwnGoal &&
+          !/avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || '')
       );
-      const matches = allMatches.filter(m => isMatchDivision(m.division, activeDivision));
+      const matches = (allMatches || []).filter((m) => isMatchDivision(m.division, activeDivision));
 
-      // General Stats
       const totalPlayers = players.length;
       const totalMatches = matches.length;
       const totalGoals = matches.reduce((sum, m) => {
@@ -64,305 +80,604 @@ export default function Dashboard({ setActiveTab, activeDivision, activeYear, la
         const sB = Number(m.scoreB);
         return sum + (Number.isFinite(sA) ? sA : 0) + (Number.isFinite(sB) ? sB : 0);
       }, 0);
-      const leader = standings[0] ? standings[0].class : '-';
+      const leader = standings && standings[0] ? standings[0].class : '-';
 
       setStats({ totalPlayers, totalMatches, totalGoals, leader });
+      setMiniStandings((standings || []).slice(0, 5));
 
-      // Top Players (by rating, min 1 match or scored goals/assists)
       const rankedPlayers = [...players]
-        .filter(p => (p.matchesPlayed > 0 || p.goals > 0 || p.assists > 0))
-        .sort((a, b) => b.overallRating - a.overallRating)
-        .slice(0, 3);
+        .filter((p) => p.matchesPlayed > 0 || p.goals > 0 || p.assists > 0)
+        .sort((a, b) => Number(b.overallRating || 0) - Number(a.overallRating || 0))
+        .slice(0, 5);
       setTopPlayers(rankedPlayers);
 
-      // Top Goal Scorers (only players with at least 1 goal)
       const scorers = [...players]
-        .filter(p => Number(p.goals || 0) > 0)
+        .filter((p) => Number(p.goals || 0) > 0)
         .sort((a, b) => b.goals - a.goals || b.overallRating - a.overallRating)
         .slice(0, 5);
       setTopScorers(scorers);
 
-      // Top Assist Leaders (only players with at least 1 assist)
       const assists = [...players]
-        .filter(p => Number(p.assists || 0) > 0)
+        .filter((p) => Number(p.assists || 0) > 0)
         .sort((a, b) => b.assists - a.assists || b.overallRating - a.overallRating)
         .slice(0, 5);
       setTopAssists(assists);
 
-      // Recent 3 matches
       const recent = [...matches]
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .slice(0, 3);
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+        .slice(0, 5);
       setRecentMatches(recent);
+      setIsLoading(false);
     };
 
     loadDashboardData();
+    return () => {
+      isMounted = false;
+    };
   }, [activeDivision, activeYear]);
 
+  // Build authentic, data-backed News Bulletin entries (zero fake AI slop)
+  const bulletinItems = useMemo(() => {
+    const items = [];
+    const divName = fallbackGetDivisionLabel(activeDivision, lang);
+
+    if (recentMatches.length > 0) {
+      const m = recentMatches[0];
+      const sA = Number(m.scoreA);
+      const sB = Number(m.scoreB);
+      const hasScore = Number.isFinite(sA) && Number.isFinite(sB);
+      items.push({
+        id: 'latest-match',
+        tag: lang === 'az' ? 'SON NƏTİCƏ' : 'LATEST RESULT',
+        tagTone: 'emerald',
+        date: m.date || activeYear,
+        title: hasScore
+          ? `${m.teamA} ${sA} – ${sB} ${m.teamB}`
+          : `${m.teamA} vs ${m.teamB}`,
+        summary:
+          lang === 'az'
+            ? `${m.stage || divName} mərhələsində qeydə alınan son qarşılaşma. Detallı 5v5 analiz üçün matça klikləyin.`
+            : `Latest fixture recorded in ${m.stage || divName}. Click the match to open 5v5 analytics.`,
+        onClick: () => setSelectedMatch(m)
+      });
+    }
+
+    if (miniStandings.length > 0) {
+      const top = miniStandings[0];
+      items.push({
+        id: 'table-leader',
+        tag: lang === 'az' ? 'LİDERLİK' : 'TABLE LEADER',
+        tagTone: 'purple',
+        date: activeYear,
+        title:
+          lang === 'az'
+            ? `${top.class} ${top.points} xalla zirvədədir`
+            : `${top.class} leads the table with ${top.points} pts`,
+        summary:
+          lang === 'az'
+            ? `${divName} üzrə ${top.played} oyunda ${top.won} qələbə və ${top.gd > 0 ? '+' + top.gd : top.gd} top fərqi.`
+            : `${top.won} wins in ${top.played} matches with ${top.gd > 0 ? '+' + top.gd : top.gd} goal difference in ${divName}.`,
+        onClick: () => setActiveTab('standings')
+      });
+    }
+
+    if (topScorers.length > 0) {
+      const s = topScorers[0];
+      items.push({
+        id: 'top-scorer',
+        tag: lang === 'az' ? 'BOMBARDİR' : 'TOP SCORER',
+        tagTone: 'emerald',
+        date: activeYear,
+        title:
+          lang === 'az'
+            ? `${s.name} (${s.class}) — ${s.goals} qol`
+            : `${s.name} (${s.class}) — ${s.goals} goals`,
+        summary:
+          lang === 'az'
+            ? `${divName} bombardirlər yarışının lideri (${s.overallRating} reytinq).`
+            : `Leading the ${divName} scoring charts with a ${s.overallRating} rating.`,
+        onClick: () => onOpenPlayerProfile && onOpenPlayerProfile(s.name)
+      });
+    }
+
+    if (items.length === 0) {
+      items.push({
+        id: 'archive-notice',
+        tag: lang === 'az' ? 'ARXİV' : 'ARCHIVE',
+        tagTone: 'purple',
+        date: activeYear,
+        title:
+          lang === 'az'
+            ? `${activeYear} • ${divName} arxivi hazırdır`
+            : `${activeYear} • ${divName} archive ready`,
+        summary:
+          lang === 'az'
+            ? 'Bu kateqoriya üzrə hələ matç əlavə edilməyib. Yuxarıdakı mövsüm seçicisindən əvvəlki illərə baxa bilərsiniz.'
+            : 'No fixtures recorded for this division yet. Switch seasons above to browse archived tournaments.',
+        onClick: () => setActiveTab('matches')
+      });
+    }
+
+    return items;
+  }, [recentMatches, miniStandings, topScorers, activeDivision, activeYear, lang]);
+
+  const activeLeaderList =
+    leaderTab === 'rating' ? topPlayers : leaderTab === 'goals' ? topScorers : topAssists;
+
+  const avgGoalsPerMatch =
+    stats.totalMatches > 0 ? (stats.totalGoals / stats.totalMatches).toFixed(1) : '0.0';
+
   return html`
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-5">
+      <!-- Top Broadcast Header Strip (TDV BTL School Crest + Live Season Summary) -->
+      <section className="broadcast-card relative overflow-hidden p-4 sm:p-5">
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-purple-600 via-purple-500 to-emerald-500"
+        ></div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-zinc-100 dark:bg-[#191C26] border border-zinc-200 dark:border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
+              <img
+                src="assets/tdv-logo.png"
+                alt="TDV BTL Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-purple-600/12 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25">
+                  <${IconCalendar} className="w-3 h-3" />
+                  ${activeYear}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                  ${fallbackGetDivisionLabel(activeDivision, lang)}
+                </span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight mt-1 truncate">
+                ${lang === 'az' ? 'TDV BTL Minifutbol Mərkəzi' : 'TDV BTL Football Hub'}
+              </h2>
+            </div>
+          </div>
 
-      <!-- Welcome Banner: Royal Purple & TDV Sports Identity -->
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-950 via-purple-900 to-zinc-950 text-white p-6 sm:p-8 shadow-xl border border-purple-500/30 transition-colors duration-200">
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 h-64 w-64 rounded-full bg-purple-500 opacity-20 blur-3xl pointer-events-none"></div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2 opacity-15 hidden md:block pointer-events-none">
-          <img src="assets/tdv-logo.jpg" alt="" className="w-48 h-48 rounded-full object-cover filter brightness-125" />
-        </div>
-        <div className="relative z-10 max-w-2xl">
-          <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/25 border border-purple-400/40 px-3 py-1 text-xs font-bold text-purple-200 uppercase tracking-widest">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              ${fallbackGetDivisionLabel(activeDivision, lang)}
-            </span>
-            <span className="inline-block rounded-full bg-amber-500/20 border border-amber-400/30 px-3 py-1 text-xs font-bold text-amber-300 uppercase tracking-widest">
-              TDV BTL LİQA
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-purple-600/30 border border-purple-400/50 px-3 py-1 text-xs font-bold text-purple-200 uppercase tracking-widest">
-              <span>⚡</span> 5v5 Minifutbol
-            </span>
-          </div>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-            ${t('welcomeTitle')}
-          </h2>
-          <p className="mt-2 text-purple-100/90 text-sm md:text-base leading-relaxed">
-            ${t('welcomeDesc')}
-          </p>
-        </div>
-      </div>
-
-      <!-- Quick Stats Bento Grid -->
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-        <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-2xl p-4 sm:p-5 shadow-xs border border-zinc-200 dark:border-white/10 hover:border-purple-500/40 dark:hover:border-purple-500/40 transition-all flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 text-base sm:text-lg border border-purple-500/20">
-            <i className="fas fa-users"></i>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate">${t('statTotalPlayers')}</p>
-            <p className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">${stats.totalPlayers}</p>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-2xl p-4 sm:p-5 shadow-xs border border-zinc-200 dark:border-white/10 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 transition-all flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-base sm:text-lg border border-emerald-500/20">
-            <i className="fas fa-running"></i>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate">${t('statTotalMatches')}</p>
-            <p className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">${stats.totalMatches}</p>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-2xl p-4 sm:p-5 shadow-xs border border-zinc-200 dark:border-white/10 hover:border-teal-500/40 dark:hover:border-teal-500/40 transition-all flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 text-base sm:text-lg border border-teal-500/20">
-            <i className="fas fa-futbol"></i>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate">${t('statTotalGoals')}</p>
-            <p className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">${stats.totalGoals}</p>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-2xl p-4 sm:p-5 shadow-xs border border-zinc-200 dark:border-white/10 hover:border-amber-500/40 dark:hover:border-amber-500/40 transition-all flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 text-base sm:text-lg border border-amber-500/20">
-            <i className="fas fa-trophy"></i>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-semibold truncate">${t('statLeader')}</p>
-            <p className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white truncate">${stats.leader}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top Ranked Players (Sofascore Rating Showcase) -->
-      <div>
-        <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-4 border-l-4 border-purple-600 pl-3">
-          ${t('sofastarTitle')}
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          ${topPlayers.length === 0 
-            ? html`
-                <div className="col-span-3 text-center py-8 text-zinc-400 dark:text-zinc-500 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-2xl border border-zinc-200 dark:border-white/10 border-dashed">
-                  <p className="text-sm font-semibold">${t('noMatchesYet')}</p>
+          <!-- Compact Inline KPI Strip + Actions -->
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 bg-zinc-100/80 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.07] rounded-lg px-3 py-2 w-full md:w-auto">
+              <div className="text-center md:text-left">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  ${lang === 'az' ? 'Oyun' : 'Matches'}
                 </div>
-              ` 
-            : topPlayers.map((player, index) => html`
-                <div key=${player.id} className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-2xl p-5 shadow-xs flex justify-between items-center relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-500/40 dark:hover:border-purple-500/40">
-                  <div className="absolute top-0 left-0 w-1.5 h-full bg-purple-600"></div>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-xs font-black text-purple-700 dark:text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-lg">
-                        #${index + 1}
-                      </span>
-                      <h4
-                        onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                        className="text-base font-bold text-zinc-900 dark:text-white cursor-pointer hover:underline hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-                        title=${lang === 'az' ? 'Karyera profilinə bax' : 'View career profile'}
-                      >
-                        ${player.name}
-                      </h4>
-                    </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${player.class} • ${player.position || ''}</p>
-                    <div className="flex gap-3 mt-3 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                      <span>⚽ ${player.goals} ${t('goals')}</span>
-                      <span>👟 ${player.assists} ${t('assists')}</span>
-                      <span>🏟️ ${player.matchesPlayed} ${t('matchesPlayed')}</span>
-                    </div>
-                  </div>
-                  
-                  <div className=${`w-14 h-14 rounded-full flex flex-col items-center justify-center font-black shadow-xs ${getRatingClass(player.overallRating)}`}>
-                    <span className="text-lg leading-none">${player.overallRating}</span>
-                    <span className="text-[9px] font-medium opacity-80 mt-0.5">${t('rating')}</span>
-                  </div>
+                <div className="font-display text-xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none mt-0.5">
+                  ${stats.totalMatches}
                 </div>
-              `)}
-        </div>
-      </div>
+              </div>
+              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  ${lang === 'az' ? 'Qol' : 'Goals'}
+                </div>
+                <div className="font-display text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 leading-none mt-0.5">
+                  ${stats.totalGoals}
+                </div>
+              </div>
+              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  ${lang === 'az' ? 'Orta' : 'Avg'}
+                </div>
+                <div className="font-display text-xl font-extrabold tabular-nums text-zinc-900 dark:text-white leading-none mt-0.5">
+                  ${avgGoalsPerMatch}
+                </div>
+              </div>
+              <div className="text-center md:text-left border-l border-zinc-200 dark:border-white/[0.08] pl-2 sm:pl-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  ${lang === 'az' ? 'Lider' : 'Leader'}
+                </div>
+                <div className="font-display text-xl font-extrabold text-purple-600 dark:text-purple-400 leading-none mt-0.5 truncate max-w-[70px]">
+                  ${stats.leader}
+                </div>
+              </div>
+            </div>
 
-      <!-- Recent Match Results & Top Stats Grid -->
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- Left: Recent Matches -->
-        <div className="lg:col-span-7 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl p-6 shadow-xs border border-zinc-200 dark:border-white/10 transition-colors duration-200">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white">${t('recentMatches')}</h3>
-            <button onClick=${() => setActiveTab('matches')} className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors flex items-center space-x-1 cursor-pointer">
-              <span>${t('viewAllMatches')}</span> <i className="fas fa-chevron-right text-[10px]"></i>
+            <button
+              type="button"
+              onClick=${() => setActiveTab('standings')}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-display text-sm font-bold uppercase tracking-wider cursor-pointer pressable shadow-xs"
+            >
+              <${IconTable} className="w-4 h-4" />
+              <span>${lang === 'az' ? 'Cədvəl' : 'Standings'}</span>
             </button>
           </div>
-          <div className="space-y-3">
-            ${recentMatches.length === 0 
-              ? html`
-                  <div className="text-center py-8 text-zinc-400 dark:text-zinc-500">
-                    <p className="text-sm font-medium">${t('noMatchesYet')}</p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mt-1">${t('noMatchesArchiveHint')}</p>
-                  </div>
-                ` 
-              : recentMatches.map(match => html`
-                  <div 
-                    key=${match.id} 
-                    onClick=${() => setSelectedMatch(match)}
-                    className="p-3 sm:p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 hover:bg-purple-50/50 dark:hover:bg-zinc-800/80 border border-zinc-200/60 dark:border-white/20 hover:border-purple-400/50 dark:hover:border-purple-500/50 transition-all flex justify-between items-center gap-2 cursor-pointer group shadow-2xs hover:shadow-xs"
-                    title=${lang === 'az' ? '5v5 Matç Analizi və İstilik Xəritəsinə bax' : 'View 5v5 Match Analytics & Heatmap'}
-                  >
-                    <span className="text-[9px] sm:text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-lg uppercase whitespace-nowrap shrink-0">
-                      ${match.stage}
-                    </span>
-                    <div className="flex flex-col items-center justify-center flex-1 min-w-0">
-                      <div className="flex items-center justify-center space-x-2 sm:space-x-4 w-full">
-                        <span className="font-extrabold text-xs sm:text-sm md:text-base text-zinc-900 dark:text-zinc-100 w-12 sm:w-16 text-right truncate">${match.teamA}</span>
-                        <div className="bg-zinc-900 dark:bg-[#030303] text-white border border-zinc-700/50 group-hover:border-purple-500/60 rounded-lg px-2.5 sm:px-3 py-0.5 sm:py-1 font-black text-xs sm:text-sm md:text-base shadow-xs shrink-0 transition-colors">
-                          ${match.scoreA} - ${match.scoreB}
-                        </div>
-                        <span className="font-extrabold text-xs sm:text-sm md:text-base text-zinc-900 dark:text-zinc-100 w-12 sm:w-16 text-left truncate">${match.teamB}</span>
+        </div>
+      </section>
+
+      <!-- Main Sofascore 2-Column Data Grid -->
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- LEFT COLUMN (7 cols): Recent Matches + Mini Standings -->
+        <div className="lg:col-span-7 space-y-5">
+          <!-- Recent Matches Scoreboard -->
+          <section className="broadcast-card overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-emerald-500"></span>
+                <${IconBall} className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                  ${t('recentMatches')}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick=${() => setActiveTab('matches')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 cursor-pointer pressable"
+              >
+                <span>${t('viewAllMatches')}</span>
+                <${IconChevronRight} className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
+              ${isLoading
+                ? Array.from({ length: 3 }).map(
+                    (_, i) => html`
+                      <div key=${i} className="px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div className="h-4 w-16 rounded skeleton-pulse"></div>
+                        <div className="h-5 w-40 rounded skeleton-pulse"></div>
+                        <div className="h-4 w-12 rounded skeleton-pulse"></div>
                       </div>
-                      ${(match.penaltyScoreA !== null && match.penaltyScoreA !== undefined && match.penaltyScoreA !== '') && html`
-                        <span className="text-[8px] sm:text-[9px] text-purple-600 dark:text-purple-400 font-extrabold mt-0.5">${t('penaltyShootout')} ${match.penaltyScoreA} - ${match.penaltyScoreB}</span>
-                      `}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs text-zinc-400 dark:text-zinc-500 hidden md:inline shrink-0">${match.date || t('dateNotSet')}</span>
-                      <span className="px-2 py-1 rounded-lg bg-purple-500/10 group-hover:bg-purple-600 group-hover:text-white text-purple-600 dark:text-purple-400 text-[10px] font-black border border-purple-500/20 transition-all flex items-center gap-1 shadow-2xs">
-                        <i className="fas fa-fire-alt text-[9px]"></i>
-                        <span className="hidden sm:inline">5v5</span> Analiz
-                      </span>
-                    </div>
+                    `
+                  )
+                : recentMatches.length === 0
+                  ? html`
+                      <div className="px-4 py-10 text-center">
+                        <${IconBall} className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto mb-2" />
+                        <p className="text-sm font-bold text-zinc-600 dark:text-zinc-300">${t('noMatchesYet')}</p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${t('noMatchesArchiveHint')}</p>
+                      </div>
+                    `
+                  : recentMatches.map((match) => {
+                      const sA = Number(match.scoreA);
+                      const sB = Number(match.scoreB);
+                      const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
+                      const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
+                      const hasVideo = Boolean(match.videoUrl || match.youtubeUrl);
+
+                      return html`
+                        <button
+                          key=${match.id}
+                          type="button"
+                          onClick=${() => setSelectedMatch(match)}
+                          className="stagger-item w-full text-left px-3.5 sm:px-4 py-3 hover:bg-zinc-50 dark:hover:bg-[#191C26]/80 flex items-center justify-between gap-2 sm:gap-3 cursor-pointer pressable group"
+                        >
+                          <div className="flex flex-col min-w-[64px] sm:min-w-[80px] shrink-0">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 truncate">
+                              ${match.stage || (lang === 'az' ? 'Qrup' : 'Group')}
+                            </span>
+                            <span className="text-[10px] text-zinc-500 dark:text-zinc-500 tabular-nums">
+                              ${match.date || activeYear}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-center flex-1 min-w-0 gap-2 sm:gap-3">
+                            <span
+                              className=${`flex-1 text-right text-xs sm:text-sm font-bold truncate ${
+                                aWon
+                                  ? 'text-zinc-950 dark:text-white'
+                                  : 'text-zinc-600 dark:text-zinc-400'
+                              }`}
+                            >
+                              ${match.teamA}
+                            </span>
+
+                            <div className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-[#0A0B0F] border border-zinc-200/80 dark:border-white/[0.08] font-display text-base sm:text-lg font-extrabold tabular-nums shrink-0">
+                              <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
+                                ${match.scoreA}
+                              </span>
+                              <span className="text-zinc-400 text-xs">-</span>
+                              <span className=${bWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
+                                ${match.scoreB}
+                              </span>
+                            </div>
+
+                            <span
+                              className=${`flex-1 text-left text-xs sm:text-sm font-bold truncate ${
+                                bWon
+                                  ? 'text-zinc-950 dark:text-white'
+                                  : 'text-zinc-600 dark:text-zinc-400'
+                              }`}
+                            >
+                              ${match.teamB}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            ${hasVideo && html`
+                              <span
+                                title=${lang === 'az' ? 'Video icmal' : 'Video highlight'}
+                                className="w-6 h-6 rounded bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"
+                              >
+                                <${IconPlay} className="w-3 h-3" />
+                              </span>
+                            `}
+                            <span className="w-6 h-6 rounded bg-zinc-100 dark:bg-white/[0.05] text-zinc-400 group-hover:text-purple-500 flex items-center justify-center transition-colors">
+                              <${IconChevronRight} className="w-3.5 h-3.5" />
+                            </span>
+                          </div>
+                        </button>
+                      `;
+                    })}
+            </div>
+          </section>
+
+          <!-- Mini Standings Table (Sofascore Top 5) -->
+          <section className="broadcast-card overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-purple-600"></span>
+                <${IconTable} className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                  ${lang === 'az' ? 'Turnir Cədvəli • Top 5' : 'Standings • Top 5'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick=${() => setActiveTab('standings')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 cursor-pointer pressable"
+              >
+                <span>${lang === 'az' ? 'Tam Cədvəl & Pley-off' : 'Full Table & Bracket'}</span>
+                <${IconChevronRight} className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            ${miniStandings.length === 0
+              ? html`
+                  <div className="px-4 py-8 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    ${lang === 'az' ? 'Bu diviziya üçün cədvəl məlumatı hələ yoxdur.' : 'No standings data yet for this division.'}
                   </div>
-                `)}
-          </div>
+                `
+              : html`
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-zinc-200/70 dark:border-white/[0.06] text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-[#0A0B0F]/60">
+                          <th className="py-2 pl-4 pr-2 w-8">#</th>
+                          <th className="py-2 px-2">${lang === 'az' ? 'Komanda' : 'Team'}</th>
+                          <th className="py-2 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
+                          <th className="py-2 px-2 text-center w-10 hidden sm:table-cell">${lang === 'az' ? 'Q' : 'W'}</th>
+                          <th className="py-2 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
+                          <th className="py-2 pl-2 pr-4 text-right w-12">${lang === 'az' ? 'X' : 'PTS'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.05] text-xs sm:text-sm">
+                        ${miniStandings.map((row, idx) => {
+                          const isTopTwo = idx < 2;
+                          return html`
+                            <tr
+                              key=${row.class}
+                              onClick=${() => setActiveTab('standings')}
+                              className="stagger-item hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 cursor-pointer transition-colors"
+                            >
+                              <td className="py-2.5 pl-4 pr-2 relative">
+                                ${isTopTwo && html`
+                                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-emerald-500"></span>
+                                `}
+                                <span
+                                  className=${`font-display font-bold tabular-nums text-sm ${
+                                    isTopTwo
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : 'text-zinc-500 dark:text-zinc-400'
+                                  }`}
+                                >
+                                  ${idx + 1}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
+                                ${row.class}
+                                ${row.group && html`
+                                  <span className="ml-1.5 text-[10px] font-semibold text-zinc-400 uppercase">
+                                    ${row.group}
+                                  </span>
+                                `}
+                              </td>
+                              <td className="py-2.5 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400">
+                                ${row.played}
+                              </td>
+                              <td className="py-2.5 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400 hidden sm:table-cell">
+                                ${row.won}
+                              </td>
+                              <td className="py-2.5 px-2 text-center tabular-nums font-semibold text-zinc-700 dark:text-zinc-300">
+                                ${row.gd > 0 ? `+${row.gd}` : row.gd}
+                              </td>
+                              <td className="py-2.5 pl-2 pr-4 text-right font-display text-base font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
+                                ${row.points}
+                              </td>
+                            </tr>
+                          `;
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+          </section>
         </div>
 
-        <!-- Right: Stat Leaders (Goals & Assists) -->
-        <div className="lg:col-span-5 grid grid-cols-1 gap-4">
-          <!-- Top Goalscorers -->
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl p-6 shadow-xs border border-zinc-200 dark:border-white/10 transition-colors duration-200">
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-3 flex items-center">
-              <i className="fas fa-futbol text-purple-600 dark:text-purple-400 mr-2"></i> ${t('topScorers')}
-            </h3>
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              ${topScorers.length === 0 
+        <!-- RIGHT COLUMN (5 cols): News Bulletin + Sofascore Leaders -->
+        <div className="lg:col-span-5 space-y-5">
+          <!-- School Football News Bulletin -->
+          <section className="broadcast-card overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07]">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-purple-600"></span>
+                <${IconNews} className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                  ${lang === 'az' ? 'Xəbər Bülleteni' : 'News Bulletin'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                TDV BTL
+              </span>
+            </div>
+
+            <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
+              ${bulletinItems.map(
+                (item) => html`
+                  <button
+                    key=${item.id}
+                    type="button"
+                    onClick=${item.onClick}
+                    className="stagger-item w-full text-left px-4 py-3.5 hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 cursor-pointer pressable group block"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        className=${`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                          item.tagTone === 'emerald'
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                            : 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
+                        }`}
+                      >
+                        ${item.tag}
+                      </span>
+                      <span className="text-[10px] font-semibold text-zinc-400 tabular-nums">${item.date}</span>
+                    </div>
+                    <h4 className="font-display text-base font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug">
+                      ${item.title}
+                    </h4>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                      ${item.summary}
+                    </p>
+                  </button>
+                `
+              )}
+            </div>
+          </section>
+
+          <!-- Season Leaders (Sofascore Rating / Goals / Assists Switcher) -->
+          <section className="broadcast-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-zinc-200/80 dark:border-white/[0.07] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-1 h-4 rounded-full bg-emerald-500"></span>
+                  <${IconChart} className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <h3 className="font-display text-base sm:text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                    ${lang === 'az' ? 'Mövsüm Liderləri' : 'Season Leaders'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick=${() => setActiveTab('players')}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 cursor-pointer pressable"
+                >
+                  <span>${lang === 'az' ? 'Hamısı' : 'All'}</span>
+                  <${IconChevronRight} className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <!-- Segmented Tab Control -->
+              <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-[#0A0B0F] p-1 rounded-lg border border-zinc-200/70 dark:border-white/[0.06]">
+                ${[
+                  { id: 'rating', label: lang === 'az' ? 'Reytinq' : 'Rating' },
+                  { id: 'goals', label: lang === 'az' ? 'Qollar' : 'Goals' },
+                  { id: 'assists', label: lang === 'az' ? 'Assist' : 'Assists' }
+                ].map(
+                  (tab) => html`
+                    <button
+                      key=${tab.id}
+                      type="button"
+                      onClick=${() => setLeaderTab(tab.id)}
+                      className=${`py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
+                        leaderTab === tab.id
+                          ? 'bg-white dark:bg-purple-600 text-purple-700 dark:text-white shadow-xs'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                      }`}
+                    >
+                      ${tab.label}
+                    </button>
+                  `
+                )}
+              </div>
+            </div>
+
+            <div className="divide-y divide-zinc-200/60 dark:divide-white/[0.05]">
+              ${activeLeaderList.length === 0
                 ? html`
-                    <div className="py-6 text-center text-zinc-400 dark:text-zinc-500">
-                      <p className="text-xs font-semibold">${t('noScorersYet')}</p>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">${t('noScorersArchiveHint')}</p>
+                    <div className="px-4 py-8 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                      ${t('noMatchesYet')}
                     </div>
                   `
-                : topScorers.map((player, index) => html`
-                    <div key=${player.id} className="py-2.5 flex justify-between items-center text-sm">
-                      <div className="flex items-center space-x-3">
-                        <span className="font-bold text-zinc-500 dark:text-zinc-400 w-4">${index + 1}</span>
-                        <div>
-                          <p
-                            onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                            className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:underline hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-                            title=${lang === 'az' ? 'Karyera profilinə bax' : 'View career profile'}
-                          >
-                            ${player.name}
-                          </p>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400">${player.class}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="goal-badge px-2.5 py-1 rounded-lg text-xs font-black tracking-wide flex items-center space-x-1.5 border shadow-xs">
-                          <span>⚽</span>
-                          <span className="font-extrabold">${player.goals} ${t('goals')}</span>
-                        </span>
-                        <span className=${`text-xs font-black px-2 py-0.5 rounded-md min-w-[2.4rem] text-center shadow-xs ${getRatingClass(player.overallRating)}`}>
-                          ${player.overallRating}
-                        </span>
-                      </div>
-                    </div>
-                  `)}
-            </div>
-          </div>
+                : activeLeaderList.map((player, idx) => {
+                    const metricValue =
+                      leaderTab === 'rating'
+                        ? player.overallRating
+                        : leaderTab === 'goals'
+                          ? player.goals
+                          : player.assists;
 
-          <!-- Top Assists -->
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl p-6 shadow-xs border border-zinc-200 dark:border-white/10 transition-colors duration-200">
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-3 flex items-center">
-              <i className="fas fa-hands-helping text-emerald-500 mr-2"></i> ${t('topAssists')}
-            </h3>
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              ${topAssists.length === 0 
-                ? html`<p className="text-xs text-zinc-400 dark:text-zinc-500 text-center py-4 font-semibold">${t('noAssistsYet')}</p>`
-                : topAssists.map((player, index) => html`
-                    <div key=${player.id} className="py-2.5 flex justify-between items-center text-sm">
-                      <div className="flex items-center space-x-3">
-                        <span className="font-bold text-zinc-500 dark:text-zinc-400 w-4">${index + 1}</span>
-                        <div>
-                          <p
-                            onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                            className="font-bold text-zinc-900 dark:text-white cursor-pointer hover:underline hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-                            title=${lang === 'az' ? 'Karyera profilinə bax' : 'View career profile'}
+                    return html`
+                      <button
+                        key=${player.id || player.name}
+                        type="button"
+                        onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
+                        className="stagger-item w-full text-left px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-[#191C26]/70 flex items-center justify-between gap-3 cursor-pointer pressable group"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className=${`font-display text-sm font-extrabold tabular-nums w-5 text-center shrink-0 ${
+                              idx === 0
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-zinc-400 dark:text-zinc-500'
+                            }`}
                           >
-                            ${player.name}
-                          </p>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400">${player.class}</p>
+                            ${idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate">
+                              ${player.name}
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                              <span className="font-semibold">${player.class}</span>
+                              <span className="inline-flex items-center gap-0.5 tabular-nums">
+                                <${IconTarget} className="w-3 h-3 text-emerald-500" />
+                                ${player.goals || 0}
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 tabular-nums">
+                                <${IconAssist} className="w-3 h-3 text-purple-400" />
+                                ${player.assists || 0}
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 tabular-nums">
+                                <${IconPitch} className="w-3 h-3 text-zinc-400" />
+                                ${player.matchesPlayed || 0}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="assist-badge px-2.5 py-1 rounded-lg text-xs font-black tracking-wide flex items-center space-x-1.5 border shadow-xs">
-                          <span>👟</span>
-                          <span className="font-extrabold">${player.assists} ${t('assists')}</span>
-                        </span>
-                        <span className=${`text-xs font-black px-2 py-0.5 rounded-md min-w-[2.4rem] text-center shadow-xs ${getRatingClass(player.overallRating)}`}>
-                          ${player.overallRating}
-                        </span>
-                      </div>
-                    </div>
-                  `)}
+
+                        ${leaderTab === 'rating'
+                          ? html`
+                              <span
+                                className=${`px-2 py-1 rounded-md font-display text-sm font-extrabold tabular-nums shrink-0 ${getRatingClass(
+                                  metricValue
+                                )}`}
+                              >
+                                ${metricValue}
+                              </span>
+                            `
+                          : html`
+                              <span className="px-2.5 py-1 rounded-md bg-purple-600/12 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/25 font-display text-base font-extrabold tabular-nums shrink-0">
+                                ${metricValue}
+                              </span>
+                            `}
+                      </button>
+                    `;
+                  })}
             </div>
-          </div>
+          </section>
         </div>
-
       </div>
 
-      <!-- Match Details & Sofascore Analytics Modal (Shotmap, Goal POV, 5v5 Heatmap & Lineup) -->
-      ${Boolean(selectedMatch) && html`
+      ${selectedMatch && html`
         <${MatchAnalyticsModal}
           match=${selectedMatch}
-          isOpen=${Boolean(selectedMatch)}
-          onClose=${() => setSelectedMatch(null)}
           allPlayers=${allPlayersList}
           lang=${lang}
+          onClose=${() => setSelectedMatch(null)}
+          onOpenPlayerProfile=${onOpenPlayerProfile}
         />
       `}
     </div>

@@ -225,7 +225,7 @@ export default function Matches({ activeDivision, activeYear, lang = 'en', t = (
               ? html`<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" className="inline-block mr-1 opacity-70"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 11V4a2 2 0 0 0-4 0v7M10 11V5a2 2 0 0 0-4 0v6M6 11V7a2 2 0 0 0-4 0v9a8 8 0 0 0 16 0v-4a2 2 0 0 0-4 0v-1"></path></svg> Qurtarış: ${player.saves || 0}</span>`
               : html`<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="inline-block mr-1 opacity-70"><circle cx="12" cy="12" r="10"></circle><path d="M12 12l3.5-2m-7 4l3.5-2m0 0v4m-3.5-2h7"></path></svg> Qol: ${player.goals || 0}</span>`
             }
-            <span>👟 Asist: ${player.assists || 0}</span>
+            <span>Asist: ${player.assists || 0}</span>
             ${(player.yellowCards || 0) > 0 ? html`<span className="text-yellow-500"><span className="inline-block w-2.5 h-3.5 rounded-[2px] bg-yellow-500 mr-1 shadow-sm"></span> ×${player.yellowCards}</span>` : null}
             ${(player.redCards    || 0) > 0 ? html`<span className="text-red-600"><span className="inline-block w-2.5 h-3.5 rounded-[2px] bg-red-600 mr-1 shadow-sm"></span> ×${player.redCards}</span>`    : null}
           </div>
@@ -240,28 +240,30 @@ export default function Matches({ activeDivision, activeYear, lang = 'en', t = (
   };
 
   return html`
-    <div className="space-y-6 animate-fadeIn opacity-100">
+    <div className="space-y-5">
       <!-- Title & Filters -->
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-4xl tabular-nums tracking-tight font-black text-zinc-900 dark:text-white font-sans tabular-nums tracking-tight">${t('matchesTitle')} — ${fallbackGetDivisionLabel(activeDivision, lang)}</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" className="inline-block mr-1 opacity-70"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> 5v5 Minifutbol
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
+              ${t('matchesTitle')} — <span className="text-purple-600 dark:text-purple-400">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
+            </h2>
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/12 border border-emerald-500/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              5v5 Minifutbol
             </span>
           </div>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Mərhələlər üzrə 5v5 oyunlar və Sofascore reytinqləri' : 'Stage fixtures, 5v5 lineups and Sofascore ratings'}</p>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">${lang === 'az' ? 'Mərhələlər üzrə 5v5 oyunlar və Sofascore reytinqləri' : 'Stage fixtures, 5v5 lineups and Sofascore ratings'}</p>
         </div>
         
         <!-- Stage Tabs -->
-        <div className="flex bg-zinc-100 dark:bg-[#050505] p-1.5 rounded-2xl border border-zinc-200 dark:border-white/20 overflow-x-auto max-w-full no-scrollbar shadow-xs">
+        <div className="flex bg-zinc-100 dark:bg-[#12141C] p-1 rounded-lg border border-zinc-200 dark:border-white/[0.08] overflow-x-auto max-w-full no-scrollbar">
           ${stages.map(st => html`
             <button
               key=${st.id}
               onClick=${() => setSelectedStage(st.id)}
-              className=${`px-4 py-2 rounded-[20px] p-2 text-xs font-extrabold tracking-wide uppercase transition-all whitespace-nowrap cursor-pointer ${
+              className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer pressable ${
                 selectedStage === st.id 
-                  ? 'bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-purple-600 dark:text-purple-400 font-black shadow-xs border border-purple-200/80 dark:border-purple-800/80' 
+                  ? 'bg-purple-600 text-white shadow-xs' 
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
@@ -272,15 +274,15 @@ export default function Matches({ activeDivision, activeYear, lang = 'en', t = (
       </div>
 
       <!-- Match Cards Grid -->
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div key=${selectedStage} className="view-transition-enter grid grid-cols-1 md:grid-cols-2 gap-4">
         ${isLoading ? html`
-          <div className="col-span-1 md:col-span-2 text-center py-16 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl border border-dashed border-zinc-200 dark:border-white/10">
-            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-purple-600 mx-auto mb-3"></div>
+          <div className="col-span-1 md:col-span-2 text-center py-16 broadcast-card border-dashed">
+            <div className="animate-spin rounded-full h-9 w-9 border-2 border-purple-500/30 border-t-purple-500 mx-auto mb-3"></div>
             <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Oyunlar yüklənir...' : 'Loading matches...'}</p>
           </div>
         ` : filteredMatches.length === 0 
           ? html`
-              <div className="col-span-1 md:col-span-2 text-center py-12 text-zinc-400 dark:text-zinc-500 bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl border border-dashed border-zinc-200 dark:border-white/10">
+              <div className="col-span-1 md:col-span-2 text-center py-12 text-zinc-500 dark:text-zinc-400 broadcast-card border-dashed text-sm font-semibold">
                 ${t('noMatchesFound')}
               </div>
             `
@@ -296,12 +298,9 @@ export default function Matches({ activeDivision, activeYear, lang = 'en', t = (
               <div 
                 key=${match.id}
                 onClick=${() => setSelectedMatch(match)}
-                className="hover-glow bg-white dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-3xl overflow-hidden shadow-xs hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between relative"
+                className="stagger-item group broadcast-card broadcast-card-interactive overflow-hidden cursor-pointer flex flex-col justify-between relative"
               >
-                <!-- Glow overlay -->
-<div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 via-purple-500/0 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0"></div>
-<!-- Match Card Top -->
-                <div className="p-4 sm:p-6 bg-zinc-50/50 dark:bg-[#080808] dark:backdrop-blur-xl/60 border-b border-zinc-100 dark:border-white/10/60">
+                <div className="p-4 sm:p-5 bg-zinc-50/40 dark:bg-[#12141C] border-b border-zinc-200/70 dark:border-white/[0.06]">
                   <div className="flex justify-between items-center mb-3 sm:mb-4 gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[11px] sm:text-xs font-black text-purple-700 dark:text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">
