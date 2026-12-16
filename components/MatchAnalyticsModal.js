@@ -78,7 +78,7 @@ const getDenseMomentum = (sparse, analytics, match) => {
 };
 
 
-export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers = [], lang = 'az' }) {
+export default function MatchAnalyticsModal({ match, isOpen = true, onClose, allPlayers = [], lang = 'az' }) {
   const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
@@ -122,8 +122,8 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
   const allShots = analytics?.shots || [];
   const goalCount = allShots.filter(s => s.outcome === 'goal').length;
   const saveCount = allShots.filter(s => s.outcome === 'saved').length;
-  const shotsACount = allShots.filter(s => s.team === match.teamA).length;
-  const shotsBCount = allShots.filter(s => s.team === match.teamB).length;
+  const shotsACount = match ? allShots.filter(s => s.team === match.teamA).length : 0;
+  const shotsBCount = match ? allShots.filter(s => s.team === match.teamB).length : 0;
   const filteredShots = useMemo(() => {
     if (!match) return [];
     if (shotFilter === 'goal') return allShots.filter(s => s.outcome === 'goal');

@@ -405,9 +405,9 @@ export default function Dashboard({
     leaderTab === 'rating' ? topPlayers : leaderTab === 'goals' ? topScorers : topAssists;
 
   return html`
-    <div className="space-y-6">
-      <!-- CHAMPIONS LEAGUE CONTINUOUS STADIUM NIGHT-SKY SHOWCASE (Matchday Strip + 65/35 Split Hero) -->
-      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-purple-400/30 bg-gradient-to-br from-[#1B0B47] via-[#100D30] to-[#081A24] p-3 sm:p-5 shadow-2xl shadow-purple-950/50 space-y-3.5 sm:space-y-4">
+    <div className="space-y-8">
+      <!-- TDV × PL 2026 BROADCAST STUDIO SHOWCASE (Matchday Strip + Compact Split Hero) -->
+      <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-[#2B0030] via-[#18001B] to-[#100014] p-3.5 sm:p-5 shadow-2xl shadow-black/50 space-y-4">
         <!-- Champions League Style Luminous Geometric Stadium Arcs (SVG Vector Backdrop) -->
         <svg
           aria-hidden="true"
@@ -518,8 +518,8 @@ export default function Dashboard({
 
         <!-- 2. TDV × PREMIER LEAGUE BROADCAST SPLIT STADIUM HERO -->
         <section className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <!-- LEFT 8 COLS (65%): PL Broadcast Feature Stage (sunpietro_pl angled slabs + PL Scorebug) -->
-        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[255px] sm:min-h-[345px] flex flex-col justify-between group">
+        <!-- LEFT 8 COLS (65%): PL Broadcast Feature Stage (sunpietro_pl angled slabs + SmartScorebar) -->
+        <div className="lg:col-span-8 tdv-hero-surface relative overflow-hidden min-h-[215px] sm:min-h-[275px] flex flex-col justify-between group">
           <!-- Real YouTube Match Atmosphere Background -->
           <img
             src=${FEATURED_MATCH_ARTICLE.thumbnail}
@@ -556,15 +556,15 @@ export default function Dashboard({
           </div>
 
           <!-- Bottom Editorial Copy + Broadcast Actions -->
-          <div className="relative z-10 p-4 sm:p-7 space-y-3">
+          <div className="relative z-10 p-4 sm:p-5 space-y-2.5">
             <div>
               <div className="text-[11px] sm:text-xs font-broadcast uppercase tracking-widest text-[#00FFFF] mb-1">
                 ${TDV_YOUTUBE_CHANNEL.name} • ${YOUTUBE_RECAPS[0]?.duration || '31:40'}
               </div>
-              <h2 className="font-broadcast text-2xl sm:text-4xl md:text-5xl uppercase tracking-wide text-white leading-[1.02] drop-shadow">
+              <h2 className="font-broadcast text-xl sm:text-3xl md:text-4xl uppercase tracking-wide text-white leading-[1.04] drop-shadow">
                 ${FEATURED_MATCH_ARTICLE.headline}
               </h2>
-              <p className="text-xs sm:text-sm text-white/80 mt-1.5 max-w-xl leading-relaxed line-clamp-2">
+              <p className="text-xs text-white/75 mt-1 max-w-xl leading-relaxed line-clamp-2">
                 ${FEATURED_MATCH_ARTICLE.excerpt}
               </p>
             </div>

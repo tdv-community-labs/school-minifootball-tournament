@@ -1,10 +1,10 @@
 /**
  * ============================================================================
  * FAYL ADI: components/SmartScorebar.js
- * MƏQSƏDİ: Smart-Mogrt-Free-Scoreboard 3D Broadcast Scorebar (Exact Port)
+ * MƏQSƏDİ: Smart-Mogrt-Free-Scoreboard 3D Broadcast Scorebar (Pixel-Matched)
  *   - Home & Away colored halves with zigzag ScoreContrast SVG seam
- *   - Giant 3D-extruded white score digits popping above & below the bar
- *   - Centered TDV circular crest + hanging #38003C PL Purple clock/FT pill
+ *   - Giant 3D-extruded white score digits hugging the centered TDV crest
+ *   - Hanging #38003C PL Purple clock/FT pill cleanly below the crest
  * ============================================================================
  */
 import React, { useId } from 'react';
@@ -31,12 +31,12 @@ export default function SmartScorebar({
   const sB = awayScore ?? 0;
 
   const baseW = 360;
-  const baseH = 74;
+  const baseH = 78;
 
   const digit3DShadow =
-    '0 -1px 0 rgba(255,255,255,0.85), 0 1px 0 #18191f, 0 2px 0 #121318, 0 3px 0 #0a0a0e, 0 4px 1px rgba(0,0,0,0.92), 0 7px 12px rgba(0,0,0,0.7)';
+    '0 -1.5px 0 rgba(255,255,255,0.85), 0 1px 0 #18191f, 0 2px 0 #121318, 0 3px 0 #0b0b0f, 0 4px 0 #050508, 0 5px 1px rgba(0,0,0,0.95), 0 8px 14px rgba(0,0,0,0.75)';
   const code3DShadow =
-    '0 -0.5px 0 rgba(255,255,255,0.55), 0 1px 0 #101014, 0 2px 0 #07070a, 0 4px 8px rgba(0,0,0,0.65)';
+    '0 -0.5px 0 rgba(255,255,255,0.55), 0 1px 0 #101014, 0 2px 0 #07070a, 0 4px 8px rgba(0,0,0,0.7)';
 
   return html`
     <div
@@ -60,17 +60,17 @@ export default function SmartScorebar({
           style=${{
             position: 'absolute',
             left: 0,
-            top: 14,
+            top: 15,
             width: 360,
-            height: 36,
-            borderRadius: '8px 8px 6px 6px',
+            height: 38,
+            borderRadius: '9px 9px 7px 7px',
             overflow: 'hidden',
             display: 'flex',
-            boxShadow: '0 8px 22px rgba(0,0,0,0.65)'
+            boxShadow: '0 8px 24px rgba(0,0,0,0.7)'
           }}
         >
-          <div style=${{ width: 180, height: 36, background: homeColor }}></div>
-          <div style=${{ width: 180, height: 36, background: awayColor }}></div>
+          <div style=${{ width: 180, height: 38, background: homeColor }}></div>
+          <div style=${{ width: 180, height: 38, background: awayColor }}></div>
 
           <!-- Exact Zigzag ScoreContrast SVG from Smart-Mogrt -->
           <svg
@@ -81,20 +81,20 @@ export default function SmartScorebar({
               left: 102,
               top: 0,
               width: 156,
-              height: 36,
+              height: 38,
               pointerEvents: 'none'
             }}
           >
             <defs>
               <linearGradient id=${`${uid}-home`}>
-                <stop stopColor="#171218" stopOpacity="0.55" />
-                <stop offset="0.65" stopColor="#171218" stopOpacity="0.55" />
+                <stop stopColor="#171218" stopOpacity="0.52" />
+                <stop offset="0.65" stopColor="#171218" stopOpacity="0.52" />
                 <stop offset="1" stopColor="#171218" stopOpacity="0" />
               </linearGradient>
               <linearGradient id=${`${uid}-away`}>
                 <stop stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="0.35" stopColor="#ffffff" stopOpacity="0.35" />
-                <stop offset="1" stopColor="#ffffff" stopOpacity="0.35" />
+                <stop offset="0.35" stopColor="#ffffff" stopOpacity="0.42" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0.42" />
               </linearGradient>
             </defs>
             <path d="M0 0H120V56H30L0 28H26Z" fill=${`url(#${uid}-home)`} />
@@ -102,14 +102,40 @@ export default function SmartScorebar({
           </svg>
         </div>
 
+        <!-- Hanging PL Purple Clock / Status Pill (Cleanly below crest) -->
+        <div
+          className="font-broadcast"
+          style=${{
+            position: 'absolute',
+            left: 140,
+            top: 52,
+            width: 80,
+            height: 24,
+            paddingTop: 2,
+            background: '#38003C',
+            borderRadius: '0 0 8px 8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#ffffff',
+            fontSize: 12,
+            letterSpacing: '0.8px',
+            boxShadow: '0 6px 14px rgba(0,0,0,0.7)',
+            border: '1px solid rgba(255,255,255,0.14)',
+            borderTop: 'none'
+          }}
+        >
+          ${clockText}
+        </div>
+
         <!-- Home Team Code + Mini Crest -->
         <div
           style=${{
             position: 'absolute',
-            left: 6,
-            top: 14,
-            width: 104,
-            height: 36,
+            left: 8,
+            top: 15,
+            width: 102,
+            height: 38,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -122,8 +148,8 @@ export default function SmartScorebar({
               src="assets/tdv-logo.png"
               alt="TDV"
               style=${{
-                width: 20,
-                height: 20,
+                width: 21,
+                height: 21,
                 borderRadius: '50%',
                 background: '#fff',
                 objectFit: 'contain',
@@ -136,10 +162,10 @@ export default function SmartScorebar({
           <span
             className="font-broadcast"
             style=${{
-              fontSize: codeA.length > 4 ? 17 : 21,
+              fontSize: codeA.length > 4 ? 17 : 22,
               lineHeight: 1,
               fontWeight: 900,
-              letterSpacing: '-0.5px',
+              letterSpacing: '-0.8px',
               textShadow: code3DShadow
             }}
           >
@@ -152,9 +178,9 @@ export default function SmartScorebar({
           style=${{
             position: 'absolute',
             left: 250,
-            top: 14,
-            width: 104,
-            height: 36,
+            top: 15,
+            width: 102,
+            height: 38,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -164,10 +190,10 @@ export default function SmartScorebar({
           <span
             className="font-broadcast"
             style=${{
-              fontSize: codeB.length > 4 ? 17 : 21,
+              fontSize: codeB.length > 4 ? 17 : 22,
               lineHeight: 1,
               fontWeight: 900,
-              letterSpacing: '-0.5px',
+              letterSpacing: '-0.8px',
               textShadow: code3DShadow
             }}
           >
@@ -175,47 +201,22 @@ export default function SmartScorebar({
           </span>
         </div>
 
-        <!-- Hanging PL Purple Clock / Status Pill -->
-        <div
-          className="font-broadcast"
-          style=${{
-            position: 'absolute',
-            left: 142,
-            top: 49,
-            width: 76,
-            height: 22,
-            background: '#38003C',
-            borderRadius: '0 0 7px 7px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            fontSize: 12,
-            letterSpacing: '0.8px',
-            boxShadow: '0 6px 14px rgba(0,0,0,0.65)',
-            border: '1px solid rgba(255,255,255,0.14)',
-            borderTop: 'none'
-          }}
-        >
-          ${clockText}
-        </div>
-
-        <!-- Giant 3D Extruded Home Score -->
+        <!-- Giant 3D Extruded Home Score (Hugging Center Crest) -->
         <div
           className="font-broadcast tabular-nums"
           style=${{
             position: 'absolute',
-            left: 106,
-            top: 0,
-            width: 50,
-            height: 56,
+            left: 112,
+            top: 1,
+            width: 48,
+            height: 58,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: Number(sA) > 9 ? 36 : 48,
+            fontSize: Number(sA) > 9 ? 36 : 50,
             fontWeight: 900,
             lineHeight: 1,
-            letterSpacing: '-2px',
+            letterSpacing: '-2.5px',
             color: '#ffffff',
             textShadow: digit3DShadow
           }}
@@ -223,22 +224,22 @@ export default function SmartScorebar({
           ${sA}
         </div>
 
-        <!-- Giant 3D Extruded Away Score -->
+        <!-- Giant 3D Extruded Away Score (Hugging Center Crest) -->
         <div
           className="font-broadcast tabular-nums"
           style=${{
             position: 'absolute',
-            left: 204,
-            top: 0,
-            width: 50,
-            height: 56,
+            left: 200,
+            top: 1,
+            width: 48,
+            height: 58,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: Number(sB) > 9 ? 36 : 48,
+            fontSize: Number(sB) > 9 ? 36 : 50,
             fontWeight: 900,
             lineHeight: 1,
-            letterSpacing: '-2px',
+            letterSpacing: '-2.5px',
             color: '#ffffff',
             textShadow: digit3DShadow
           }}
@@ -250,17 +251,17 @@ export default function SmartScorebar({
         <div
           style=${{
             position: 'absolute',
-            left: 158,
+            left: 159,
             top: 8,
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             borderRadius: '50%',
             background: '#ffffff',
             padding: 2,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.75)'
+            boxShadow: '0 4px 14px rgba(0,0,0,0.78)'
           }}
         >
           <img
