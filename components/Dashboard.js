@@ -461,31 +461,35 @@ export default function Dashboard({
                 const sB = Number(m.scoreB);
                 const aWon = Number.isFinite(sA) && Number.isFinite(sB) && sA > sB;
                 const bWon = Number.isFinite(sA) && Number.isFinite(sB) && sB > sA;
+                const colA = getClassPalette(m.teamA)?.accent || '#5C0632';
+                const colB = getClassPalette(m.teamB)?.accent || '#0057B8';
 
                 return html`
                   <button
                     key=${m.id}
                     type="button"
                     onClick=${() => setSelectedMatch(m)}
-                    className="snap-start shrink-0 w-[148px] sm:w-[184px] rounded-2xl bg-[#0D1029]/80 hover:bg-[#171B42]/90 backdrop-blur-md border border-white/15 hover:border-cyan-300/55 p-2.5 sm:p-3 text-left cursor-pointer pressable shadow-md shadow-black/30 flex flex-col justify-between gap-2"
+                    className="pl-ticker-bug snap-start shrink-0 w-[166px] sm:w-[196px] text-left cursor-pointer pressable flex flex-col justify-between"
                   >
-                    <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
-                      <span className="text-cyan-300 uppercase truncate">
+                    <div className="flex items-center justify-between gap-1 px-2.5 py-1.5 bg-[#38003C] border-b border-white/10 text-[10px] font-broadcast uppercase tracking-wider">
+                      <span className="text-white/90 truncate">
                         ${m.stage || 'Qrup'}
                       </span>
-                      <span className="text-purple-200/60 tabular-nums shrink-0">FT</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#00FF85] text-[#19001B] text-[9px] font-black leading-none shrink-0">FT</span>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-1.5">
+                    <div className="p-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 relative pl-2.5">
+                        <span className="absolute left-0 top-0.5 bottom-0.5 w-1 rounded-full" style=${{ background: colA }}></span>
                         <${MiniCrest} name=${m.teamA} />
-                        <span className=${`font-display text-base font-extrabold tabular-nums ${aWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
+                        <span className=${`font-broadcast text-base tabular-nums px-1.5 py-0.5 rounded bg-black/80 min-w-[26px] text-center ${aWon ? 'text-[#00FF85]' : 'text-white/70'}`}>
                           ${m.scoreA}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center justify-between gap-2 relative pl-2.5">
+                        <span className="absolute left-0 top-0.5 bottom-0.5 w-1 rounded-full" style=${{ background: colB }}></span>
                         <${MiniCrest} name=${m.teamB} />
-                        <span className=${`font-display text-base font-extrabold tabular-nums ${bWon ? 'text-emerald-300' : 'text-purple-200/60'}`}>
+                        <span className=${`font-broadcast text-base tabular-nums px-1.5 py-0.5 rounded bg-black/80 min-w-[26px] text-center ${bWon ? 'text-[#00FF85]' : 'text-white/70'}`}>
                           ${m.scoreB}
                         </span>
                       </div>

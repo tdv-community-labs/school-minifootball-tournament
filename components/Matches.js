@@ -332,12 +332,12 @@ export default function Matches({
                               </div>
 
                               <div className="flex flex-col items-center shrink-0">
-                                <div className="px-3.5 py-1 rounded-xl bg-zinc-100 dark:bg-[#0B0E17] border border-zinc-200/80 dark:border-white/[0.12] font-display text-lg font-extrabold tabular-nums flex items-center gap-1.5">
-                                  <span className=${aWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
+                                <div className="px-3.5 py-1 rounded-md bg-[#19001B] border border-white/15 font-broadcast text-lg tabular-nums flex items-center gap-2 shadow-sm">
+                                  <span className=${aWon ? 'text-[#00FF85]' : 'text-white/80'}>
                                     ${match.scoreA}
                                   </span>
-                                  <span className="text-zinc-400 text-xs">-</span>
-                                  <span className=${bWon ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-zinc-100'}>
+                                  <span className="text-white/30 text-xs">-</span>
+                                  <span className=${bWon ? 'text-[#00FF85]' : 'text-white/80'}>
                                     ${match.scoreB}
                                   </span>
                                 </div>

@@ -4,6 +4,7 @@ import { getMatchAnalytics, loadAnalyticsData, YOUTUBE_CONFIG } from '../service
 import { getSofascoreBadgeStyle } from '../services/database.js';
 import MatchPlayerProfileModal from './MatchPlayerProfileModal.js';
 import { TeamBadge } from './ui.js';
+import { getClassPalette, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -89,6 +90,9 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
   const [activeTab, setActiveTabState] = useState('lineup');
   
   const handleTabChange = (tabId) => {
+    if (tabId === 'video' && activeTab !== 'video') {
+      triggerStinger();
+    }
     if (!document.startViewTransition) {
       setActiveTabState(tabId);
       return;
@@ -104,6 +108,15 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
   const [showSubstitutions, setShowSubstitutions] = useState(true);
   const [showAvgPositions, setShowAvgPositions] = useState(true);
   const [commentaryFilter, setCommentaryFilter] = useState('all');
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [stingerActive, setStingerActive] = useState(false);
+  const [showBroadcastIntro, setShowBroadcastIntro] = useState(false);
+
+  const triggerStinger = () => {
+    setStingerActive(false);
+    setTimeout(() => setStingerActive(true), 20);
+    setTimeout(() => setStingerActive(false), 1150);
+  };
 
   const allShots = analytics?.shots || [];
   const goalCount = allShots.filter(s => s.outcome === 'goal').length;
@@ -167,42 +180,92 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
   };
 
   const mvpPlayer = analytics?.lineupA?.find(p => p.isMvp) || analytics?.lineupB?.find(p => p.isMvp) || analytics?.lineupA?.[4] || analytics?.lineupA?.[0];
+  const paletteA = getClassPalette(match.teamA);
+  const paletteB = getClassPalette(match.teamB);
+  const colorA = paletteA?.accent || '#5C0632';
+  const colorB = paletteB?.accent || '#0057B8';
+  const scorersA = (analytics?.lineupA || []).filter(p => p.goals > 0);
+  const scorersB = (analytics?.lineupB || []).filter(p => p.goals > 0);
+  const hasScorers = scorersA.length > 0 || scorersB.length > 0;
+  const matchHashtag = `#${String(match.teamA || 'HOME').replace(/\s+/g, '')}v${String(match.teamB || 'AWAY').replace(/\s+/g, '')}`;
 
   return html`
     <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden animate-fadeIn">
       
-      <!--  MAIN CONTAINER (SOFASCORE MATCH CENTER)  -->
-      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[92vh] bg-[#090A0F]/90 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-3xl border-0 sm:border sm:border-white/10 shadow-[0_0_50px_rgba(168,85,247,0.15)] flex flex-col overflow-hidden">
+      <!--  MAIN CONTAINER (TDV PREMIER LEAGUE BROADCAST MATCH CENTER)  -->
+      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[92vh] bg-[#12041a]/95 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-[0_0_60px_rgba(56,0,60,0.65)] flex flex-col overflow-hidden relative">
+
+        <!--  FULL-SCREEN REPLAY STINGER WIPE (PL BROADCAST)  -->
+        ${stingerActive ? html`
+          <div className="pl-stinger-fullscreen">
+            <div className="pl-stinger-blade pl-blade-volt"></div>
+            <div className="pl-stinger-blade pl-blade-cyan"></div>
+            <div className="pl-stinger-blade pl-blade-plate"></div>
+            <div className="pl-stinger-center-asset">
+              <img
+                src="assets/tdv-logo.png"
+                alt="TDV BTL"
+                className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white p-1.5 object-contain shadow-[0_0_50px_rgba(0,255,255,0.75)]"
+              />
+              <div className="mt-3 font-broadcast text-xl sm:text-3xl tracking-[0.22em] text-white uppercase text-center" style=${{ textShadow: '0 0 24px #00FF85' }}>
+                TDV BTL BROADCAST
+              </div>
+            </div>
+          </div>
+        ` : null}
         
-        <!--  SOFASCORE TOP MATCH HEADER  -->
-        <header className="bg-[#121722] border-b border-slate-800 p-4 sm:p-5 relative shrink-0">
+        <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER  -->
+        <header className="bg-gradient-to-b from-[#24002b] via-[#19001b] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-3 pb-3.5 relative shrink-0">
           
-          <div className="flex items-center justify-between gap-4 mb-4 text-xs font-bold text-slate-400">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 mb-3 text-xs font-bold text-slate-300">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick=${handleBack}
-                className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition flex items-center gap-[1px].5 cursor-pointer"
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <i className="fas fa-arrow-left text-xs"></i>
                 <span className="hidden sm:inline">Geri</span>
               </button>
-              <div className="flex items-center gap-2 text-slate-400 text-[11px]">
-                <span className="text-emerald-400 font-extrabold flex items-center gap-[1px]">
-                  <i className="fas fa-trophy text-amber-400"></i> TDV BTL Liqa
+              <div className="flex items-center gap-2 text-slate-300 text-[11px] truncate">
+                <span className="text-[#00FF85] font-broadcast uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+                  <img src="assets/tdv-logo.png" alt="TDV" className="w-4 h-4 rounded-full bg-white object-contain" />
+                  TDV BTL LIQA
                 </span>
-                <span>•</span>
-                <span>${match.divisionLabel || '5v5 Minifutbol'}</span>
-                <span>•</span>
-                <span className="hidden md:inline">${analytics?.stadium || 'TDV Arena'}</span>
+                <span className="text-white/30">•</span>
+                <span className="truncate">${match.divisionLabel || '5v5 Minifutbol'}</span>
+                <span className="hidden md:inline text-white/30">•</span>
+                <span className="hidden md:inline text-cyan-300 font-semibold">${analytics?.stadium || 'TDV Arena'}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick=${() => setShowBroadcastIntro(!showBroadcastIntro)}
+                title="Matchday Broadcast Intro"
+                className=${`px-2.5 py-1.5 rounded-lg font-broadcast text-[11px] uppercase tracking-wider transition flex items-center gap-1.5 border cursor-pointer ${
+                  showBroadcastIntro
+                    ? 'bg-[#00FFFF]/20 border-[#00FFFF] text-[#00FFFF]'
+                    : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <i className="fas fa-tv text-[11px]"></i>
+                <span className="hidden md:inline">Intro</span>
+              </button>
+
+              <button
+                onClick=${triggerStinger}
+                title="Replay Stinger Keçidi"
+                className="px-2.5 py-1.5 rounded-lg bg-[#5C0632] hover:bg-[#750a41] border border-[#00FF85]/60 text-[#00FF85] font-broadcast text-[11px] uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i className="fas fa-bolt text-[11px]"></i>
+                <span className="hidden sm:inline">Replay</span>
+              </button>
+
               <a
                 href=${YOUTUBE_CONFIG.channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-400 font-black text-xs transition flex items-center gap-[1px].5 shadow-sm"
+                className="px-2.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-400 font-bold text-xs transition flex items-center gap-1.5"
               >
                 <i className="fab fa-youtube text-red-500 text-sm"></i>
                 <span className="hidden sm:inline">TDV TV</span>
@@ -210,100 +273,153 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
 
               <button
                 onClick=${() => setIsFavorite(!isFavorite)}
-                className=${`px-3 py-1.5 rounded-xl font-bold text-xs transition flex items-center gap-[1px].5 border cursor-pointer ${
+                className=${`p-2 sm:px-2.5 sm:py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 border cursor-pointer ${
                   isFavorite 
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-300' 
-                    : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white'
+                    : 'bg-white/5 border-white/15 text-slate-300 hover:text-white'
                 }`}
               >
                 <i className=${`fa-star ${isFavorite ? 'fa-solid text-amber-400' : 'fa-regular'}`}></i>
-                <span className="hidden sm:inline">${isFavorite ? 'Sevimli' : 'Sevimlilərə Əlavə Et'}</span>
               </button>
 
               <button
                 onClick=${onClose}
-                className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer"
               >
-                <i className="fas fa-times text-base"></i>
+                <i className="fas fa-times text-sm"></i>
               </button>
             </div>
           </div>
 
-          <!--  Main Scoreboard Display  -->
-          <div className="flex items-center justify-between max-w-3xl mx-auto py-2 px-2">
-            <div className="flex items-center gap-3 sm:gap-4 flex-1 justify-end">
-              <span className="text-base sm:text-2xl font-black text-white text-right tracking-tight">${match.teamA}</span>
-              <${TeamBadge} teamName=${match.teamA} className="w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl" />
-            </div>
-
-            <div className="flex flex-col items-center justify-center px-4 sm:px-8">
-              <div className="text-3xl sm:text-5xl font-black tracking-tight text-white font-mono flex items-center gap-3">
-                <span>${match.scoreA}</span>
-                <span className="text-slate-600 text-2xl sm:text-4xl">-</span>
-                <span>${match.scoreB}</span>
-              </div>
-              <div className="mt-1 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-extrabold text-[10px] sm:text-xs uppercase tracking-widest flex items-center gap-[1px].5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>BİTDİ (FT 32')</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-4 flex-1">
-              <${TeamBadge} teamName=${match.teamB} className="w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl" />
-              <span className="text-base sm:text-2xl font-black text-white text-left tracking-tight">${match.teamB}</span>
-            </div>
-          </div>
-
-          <!--  Goal Scorers Bar  -->
-          <div className="mt-3 pt-3 border-t border-slate-800/60 max-w-3xl mx-auto flex justify-between gap-4 text-[11px] text-slate-300 font-medium">
-            <div className="flex-1 text-right space-y-0.5">
-              ${analytics?.lineupA?.filter(p => p.goals).map(p => html`
-                <div key=${p.id} className="flex items-center justify-end gap-[1px].5">
-                  <span className="text-slate-400 text-[10px] font-mono">
-                    ${p.goals > 1 ? p.goals + "x" : ""} Qol ${generateGoalMinutes(p.goals, match.teamA, p.name)}
-                  </span>
-                  <span className="font-bold text-white">${p.name}</span>
+          <!--  SUNPIETRO PL MATCHDAY INTRO SPLASH (TOGGLEABLE)  -->
+          ${showBroadcastIntro ? html`
+            <div className="pl-intro-stage mb-3">
+              <div className="pl-intro-cyan-slab left"></div>
+              <div className="pl-intro-cyan-slab right"></div>
+              <div className="relative z-10 flex flex-col gap-1.5">
+                <div className="inline-flex items-center gap-2 bg-[#38003C]/90 text-[#00FFFF] text-[10px] font-broadcast uppercase tracking-widest px-3 py-1 self-start border-l-2 border-[#00FF85]">
+                  <span>LIVE FROM ${analytics?.stadium || 'TDV BTL ARENA'}</span>
+                  <span>•</span>
+                  <span>${match.date || 'TDV BTL CUP'}</span>
                 </div>
-              `)}
-            </div>
-
-            <div className="w-px bg-slate-800"></div>
-
-            <div className="flex-1 text-left space-y-0.5">
-              ${analytics?.lineupB?.filter(p => p.goals).map(p => html`
-                <div key=${p.id} className="flex items-center justify-start gap-[1px].5">
-                  <span className="font-bold text-white">${p.name}</span>
-                  <span className="text-slate-400 text-[10px] font-mono">
-                    Qol ${generateGoalMinutes(p.goals, match.teamB, p.name)}
-                  </span>
+                <div className="pl-intro-team-plate">
+                  <div className="pl-intro-team-name" style=${{ borderLeft: `6px solid ${colorA}` }}>${match.teamA}</div>
+                  <div className="bg-white px-2.5 flex items-center justify-center">
+                    <${ClassCrest} name=${match.teamA} size="md" />
+                  </div>
                 </div>
-              `)}
+                <div className="pl-intro-team-plate away">
+                  <div className="pl-intro-team-name" style=${{ borderLeft: `6px solid ${colorB}` }}>${match.teamB}</div>
+                  <div className="bg-white px-2.5 flex items-center justify-center">
+                    <${ClassCrest} name=${match.teamB} size="md" />
+                  </div>
+                </div>
+                <div className="pl-intro-hashtag">${matchHashtag}</div>
+              </div>
+              <div className="relative z-10 hidden sm:flex flex-col items-center gap-2 pr-4">
+                <img src="assets/tdv-logo.png" alt="TDV BTL" className="w-20 h-20 rounded-full bg-white p-1.5 shadow-[0_0_30px_rgba(0,255,133,0.4)] object-contain" />
+                <span className="font-broadcast text-xs tracking-[0.2em] text-[#00FF85] uppercase">TDV BTL LEAGUE</span>
+              </div>
             </div>
+          ` : null}
+
+          <!--  OFFICIAL PL LOWER-THIRD SCOREBOARD PLATE  -->
+          <div className="pl-lower-third">
+            <div className="pl-lt-status-pill">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#19001B]"></span>
+              <span>BİTDİ • FT ${match.stage ? `• ${match.stage}` : ''}</span>
+            </div>
+
+            <div className="pl-lt-main-plate">
+              <div className="pl-lt-edge-bar left" style=${{ background: colorA }}></div>
+              <div className="pl-lt-edge-bar right" style=${{ background: colorB }}></div>
+
+              <!-- Home Team -->
+              <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 justify-end min-w-0">
+                <span className="font-broadcast text-base sm:text-2xl text-white text-right uppercase truncate">${match.teamA}</span>
+                <${TeamBadge} teamName=${match.teamA} className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg shrink-0" />
+              </div>
+
+              <!-- Center Black Score Hub with TDV Crest -->
+              <div className="pl-lt-center-hub">
+                <span className="pl-lt-score-num">${match.scoreA}</span>
+                <img
+                  src="assets/tdv-logo.png"
+                  alt="TDV"
+                  className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white/95 p-0.5 object-contain shrink-0"
+                />
+                <span className="pl-lt-score-num">${match.scoreB}</span>
+              </div>
+
+              <!-- Away Team -->
+              <div className="flex items-center gap-2.5 sm:gap-3.5 flex-1 justify-start min-w-0">
+                <${TeamBadge} teamName=${match.teamB} className="w-10 h-10 sm:w-12 sm:h-12 text-base sm:text-lg shrink-0" />
+                <span className="font-broadcast text-base sm:text-2xl text-white text-left uppercase truncate">${match.teamB}</span>
+              </div>
+            </div>
+
+            <!--  SLIDING GOALSCORERS DRAWER  -->
+            ${hasScorers ? html`
+              <div className=${`pl-lt-goal-drawer ${drawerOpen ? 'open' : ''}`}>
+                <div className="flex justify-between gap-4 text-[11px] sm:text-xs font-broadcast-reg">
+                  <div className="flex-1 text-right space-y-1">
+                    ${scorersA.map(p => html`
+                      <div key=${p.id} className="flex items-center justify-end gap-1.5">
+                        <span className="text-slate-400 text-[10px] font-mono">
+                          ${p.goals > 1 ? `${p.goals}× ` : ''}${generateGoalMinutes(p.goals, match.teamA, p.name)}
+                        </span>
+                        <span className="font-bold text-white">${p.name}</span>
+                        <i className="fas fa-futbol text-[#00FF85] text-[10px]"></i>
+                      </div>
+                    `)}
+                  </div>
+                  <div className="w-px bg-white/15 shrink-0"></div>
+                  <div className="flex-1 text-left space-y-1">
+                    ${scorersB.map(p => html`
+                      <div key=${p.id} className="flex items-center justify-start gap-1.5">
+                        <i className="fas fa-futbol text-[#00FF85] text-[10px]"></i>
+                        <span className="font-bold text-white">${p.name}</span>
+                        <span className="text-slate-400 text-[10px] font-mono">
+                          ${p.goals > 1 ? `${p.goals}× ` : ''}${generateGoalMinutes(p.goals, match.teamB, p.name)}
+                        </span>
+                      </div>
+                    `)}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick=${() => setDrawerOpen(!drawerOpen)}
+                className="mt-1 px-3 py-0.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-broadcast uppercase tracking-widest text-slate-300 hover:text-[#00FF85] transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>${drawerOpen ? 'Qolçuları Gizlət' : 'Qolçular Siyahısı'}</span>
+                <i className=${`fas fa-chevron-${drawerOpen ? 'up' : 'down'} text-[9px]`}></i>
+              </button>
+            ` : null}
           </div>
         </header>
 
-        <!--  SOFASCORE SUB-NAVIGATION TABS  -->
-        <nav className="bg-[#121722] border-b border-slate-800 px-4 flex items-center gap-[1px] overflow-x-auto no-scrollbar shrink-0">
+        <!--  BROADCAST SUB-NAVIGATION TABS  -->
+        <nav className="bg-[#19001b] border-b border-white/12 px-4 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
           ${[
             { id: 'lineup', label: 'Tərkiblər', icon: 'fa-users' },
             { id: 'momentum', label: 'Momentum', icon: 'fa-chart-line' },
             { id: 'commentary', label: 'Canlı Şərh', icon: 'fa-list-ul', badge: commentaryList.length },
             { id: 'stats', label: 'Statistika', icon: 'fa-chart-bar' },
-              { id: 'shotmap', label: 'Zərbələr (2D & 3D)', icon: 'fa-crosshairs' },
-              { id: 'heatmap', label: 'İstilik Xəritəsi', icon: 'fa-fire-flame-curved' },
+            { id: 'shotmap', label: 'Zərbələr (2D & 3D)', icon: 'fa-crosshairs' },
+            { id: 'heatmap', label: 'İstilik Xəritəsi', icon: 'fa-fire-flame-curved' },
             { id: 'video', label: 'Video & YouTube', icon: 'fa-play' },
             { id: 'info', label: 'Matç Haqqında', icon: 'fa-info-circle' }
           ].map(tab => html`
             <button
               key=${tab.id}
               onClick=${() => handleTabChange(tab.id)}
-              className=${`px-4 py-3 text-xs font-extrabold whitespace-nowrap transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
-                activeTab === tab.id ? 'border-purple-500 text-purple-400 bg-purple-500/10 shadow-[inset_0_-2px_10px_rgba(168,85,247,0.2)]' : 'border-transparent text-slate-400 hover:text-white hover:bg-white/5'
+              className=${`px-3.5 py-2.5 text-xs font-broadcast uppercase tracking-wider whitespace-nowrap transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
+                activeTab === tab.id ? 'border-[#00FF85] text-[#00FF85] bg-white/5' : 'border-transparent text-slate-400 hover:text-white hover:bg-white/5'
               }`}
             >
-              <i className=${`fas ${tab.icon}`}></i>
+              <i className=${`fas ${tab.icon} text-[11px]`}></i>
               <span>${tab.label}</span>
-              ${tab.badge ? html`<span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-[9px] font-black text-slate-300">${tab.badge}</span>` : null}
+              ${tab.badge ? html`<span className="px-1.5 py-0.5 rounded bg-white/10 text-[9px] font-bold text-slate-200">${tab.badge}</span>` : null}
             </button>
           `)}
         </nav>
@@ -311,21 +427,25 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
         <!--  MAIN CONTENT BODY  -->
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 no-scrollbar">
 
-          <!--  TAB 1: LINEUPS & TACTICAL PITCH VIEW  -->
+          <!--  TAB 1: PL BROADCAST LINEUPS & TACTICAL PITCH VIEW  -->
           ${activeTab === 'lineup' && html`
-            <div className="space-y-6">
+            <div className="space-y-5">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent/90 border border-slate-800 p-4 rounded-2xl">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-black">
-                      1-2-1 Romb (5v5 Standard)
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#19001b]/90 border border-white/12 p-3.5 rounded-xl">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="px-2.5 py-1 rounded bg-[#38003C] border border-[#00FF85]/40 text-[#00FF85] text-[11px] font-broadcast uppercase tracking-wider">
+                    1-2-1 Romb • 5v5
+                  </span>
+                  <div className="flex items-center gap-2 text-xs font-broadcast">
+                    <span className="inline-flex items-center gap-1.5 text-white">
+                      <span className="w-2.5 h-2.5 rounded-sm inline-block" style=${{ background: colorA }}></span>
+                      ${match.teamA} <span className="text-[#00FF85]">(${teamRatings.teamA})</span>
                     </span>
-                    <div className="flex items-center gap-2 text-xs font-bold">
-                      <span className="text-red-400 font-black">${match.teamA} (Reytinq: ${teamRatings.teamA})</span>
-                      <span className="text-slate-500">vs</span>
-                      <span className="text-sky-400 font-black">${match.teamB} (Reytinq: ${teamRatings.teamB})</span>
-                    </div>
+                    <span className="text-white/30">vs</span>
+                    <span className="inline-flex items-center gap-1.5 text-white">
+                      <span className="w-2.5 h-2.5 rounded-sm inline-block" style=${{ background: colorB }}></span>
+                      ${match.teamB} <span className="text-cyan-300">(${teamRatings.teamB})</span>
+                    </span>
                   </div>
                 </div>
 
@@ -335,34 +455,57 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
                       type="checkbox"
                       checked=${showAvgPositions}
                       onChange=${(e) => setShowAvgPositions(e.target.checked)}
-                      className="rounded bg-slate-800 border-slate-700 text-indigo-500 focus:ring-0"
+                      className="rounded bg-slate-800 border-slate-700 accent-[#00FF85] focus:ring-0"
                     />
-                    <span>Orta Mövqelər (Average Positions)</span>
+                    <span>Orta Mövqelər</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked=${showSubstitutions}
                       onChange=${(e) => setShowSubstitutions(e.target.checked)}
-                      className="rounded bg-slate-800 border-slate-700 text-indigo-500 focus:ring-0"
+                      className="rounded bg-slate-800 border-slate-700 accent-[#00FF85] focus:ring-0"
                     />
-                    <span>Əvəzetmələri Göstər</span>
+                    <span>Heyət Siyahısı</span>
                   </label>
                 </div>
               </div>
 
-              <!--  Tactical Pitch  -->
-              <div className="w-full h-[420px] sm:h-[480px] bg-gradient-to-r from-[#0a2316] via-[#123823] to-[#0a2316] rounded-3xl border-2 border-emerald-500/60 relative overflow-hidden shadow-2xl p-4">
+              <!--  BROADCAST TACTICAL PITCH WITH PINNED PL SCOREBUG  -->
+              <div className="w-full h-[400px] sm:h-[470px] bg-gradient-to-r from-[#081f13] via-[#103420] to-[#081f13] rounded-2xl border-2 border-[#00FF85]/45 relative overflow-hidden shadow-2xl p-4">
+
+                <!-- Pinned Top-Left Official PL Broadcast Scorebug -->
+                <div className="absolute top-3 left-3 z-30 hidden sm:block">
+                  <div className="pl-scorebug-chassis">
+                    <div className="pl-lion-tab">
+                      <img src="assets/tdv-logo.png" alt="TDV" />
+                    </div>
+                    <div className="pl-sb-team">
+                      <span>${match.teamA}</span>
+                      <span className="pl-team-strip home" style=${{ background: colorA }}></span>
+                    </div>
+                    <div className="pl-sb-scores">
+                      <span>${match.scoreA}</span>
+                      <span className="opacity-35 text-xs">-</span>
+                      <span>${match.scoreB}</span>
+                    </div>
+                    <div className="pl-sb-team">
+                      <span className="pl-team-strip away" style=${{ background: colorB }}></span>
+                      <span>${match.teamB}</span>
+                    </div>
+                    <div className="pl-sb-clock">FT</div>
+                  </div>
+                </div>
                 
                 <div className="absolute inset-0 opacity-15 pointer-events-none" style=${{
                   backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 40px, transparent 40px, transparent 80px)'
                 }}></div>
 
-                <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0 border-r-2 border-white/50"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border-2 border-white/50"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-xs"></div>
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-28 sm:w-36 h-48 sm:h-56 border-r-2 border-y-2 border-white/50 rounded-r-full bg-white/5 pointer-events-none"></div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-28 sm:w-36 h-48 sm:h-56 border-l-2 border-y-2 border-white/50 rounded-l-full bg-white/5 pointer-events-none"></div>
+                <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0 border-r-2 border-white/45"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border-2 border-white/45"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white"></div>
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-24 sm:w-36 h-44 sm:h-56 border-r-2 border-y-2 border-white/45 rounded-r-full bg-white/5 pointer-events-none"></div>
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-24 sm:w-36 h-44 sm:h-56 border-l-2 border-y-2 border-white/45 rounded-l-full bg-white/5 pointer-events-none"></div>
 
                 <!--  Team A Lineup  -->
                 ${analytics?.lineupA?.map(p => html`
@@ -373,21 +516,29 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
                     className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-20"
                   >
                     <div className="relative">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-xl group-hover:scale-110 transition-transform">
+                      <div
+                        style=${{ background: colorA }}
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white font-broadcast text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-[0_6px_18px_rgba(0,0,0,0.6)] group-hover:scale-110 transition-transform"
+                      >
                         ${p.number}
                       </div>
-                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.3 rounded-md shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
+                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
                         ${p.rating}
                       </span>
+                      ${p.goals > 0 ? html`
+                        <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#00FF85] text-[#19001B] text-[9px] font-black flex items-center justify-center shadow">
+                          ${p.goals}
+                        </span>
+                      ` : null}
                     </div>
 
                     ${showAvgPositions && p.avgVector ? html`
-                      <div className="absolute top-full mt-1 w-6 h-0.5 bg-red-400 opacity-70 flex items-center justify-end">
-                        <span className="w-1 h-1 border-t-2 border-r-2 border-red-400 rotate-45"></span>
+                      <div className="absolute top-full mt-1 w-6 h-0.5 opacity-80 flex items-center justify-end" style=${{ background: colorA }}>
+                        <span className="w-1 h-1 border-t-2 border-r-2 rotate-45" style=${{ borderColor: colorA }}></span>
                       </div>
                     ` : null}
 
-                    <span className="text-[10px] sm:text-xs font-extrabold text-white mt-1 drop-shadow-md text-center max-w-[90px] truncate">
+                    <span className="text-[10px] sm:text-xs font-bold text-white bg-[#19001b]/80 px-1.5 py-0.5 rounded mt-1 shadow text-center max-w-[95px] truncate">
                       ${p.name}
                     </span>
                   </div>
@@ -402,69 +553,123 @@ export default function MatchAnalyticsModal({ match, isOpen, onClose, allPlayers
                     className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-20"
                   >
                     <div className="relative">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-sky-600 text-white font-black text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-xl group-hover:scale-110 transition-transform">
+                      <div
+                        style=${{ background: colorB }}
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white font-broadcast text-xs sm:text-sm flex items-center justify-center border-2 border-white shadow-[0_6px_18px_rgba(0,0,0,0.6)] group-hover:scale-110 transition-transform"
+                      >
                         ${p.number}
                       </div>
-                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.3 rounded-md shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
+                      <span className=${`absolute -bottom-1 -right-1 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>
                         ${p.rating}
                       </span>
+                      ${p.goals > 0 ? html`
+                        <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#00FF85] text-[#19001B] text-[9px] font-black flex items-center justify-center shadow">
+                          ${p.goals}
+                        </span>
+                      ` : null}
                     </div>
 
                     ${showAvgPositions && p.avgVector ? html`
-                      <div className="absolute top-full mt-1 w-6 h-0.5 bg-sky-400 opacity-70 flex items-center justify-end">
-                        <span className="w-1 h-1 border-t-2 border-r-2 border-sky-400 rotate-45"></span>
+                      <div className="absolute top-full mt-1 w-6 h-0.5 opacity-80 flex items-center justify-end" style=${{ background: colorB }}>
+                        <span className="w-1 h-1 border-t-2 border-r-2 rotate-45" style=${{ borderColor: colorB }}></span>
                       </div>
                     ` : null}
 
-                    <span className="text-[10px] sm:text-xs font-extrabold text-white mt-1 drop-shadow-md text-center max-w-[90px] truncate">
+                    <span className="text-[10px] sm:text-xs font-bold text-white bg-[#19001b]/80 px-1.5 py-0.5 rounded mt-1 shadow text-center max-w-[95px] truncate">
                       ${p.name}
                     </span>
                   </div>
                 `)}
               </div>
 
-              <!--  Substitutions & Managers  -->
+              <!--  BROADCAST STARTING LINEUP ROSTER PLATES  -->
               ${showSubstitutions ? html`
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-transparent/90 border border-slate-800 rounded-2xl p-4">
-                    <h4 className="text-xs font-black uppercase text-indigo-400 tracking-wider mb-3 flex items-center gap-2">
-                      <i className="fas fa-user-tie"></i> Məşqçilər (Coaches)
-                    </h4>
-                    <div className="grid grid-cols-2 gap-4 text-xs">
-                      <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-                        <span className="text-[10px] font-bold text-slate-400 block">${match.teamA} Baş Məşqçisi</span>
-                        <span className="font-black text-white text-sm mt-0.5 block">${analytics?.coaches?.teamA || 'Akis Mantzios'}</span>
+                  <!-- Home Starting 5 -->
+                  <div className="bg-[#19001b]/95 border border-white/12 rounded-xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-gradient-to-r from-[#38003C] to-[#19001b] border-b border-white/10 flex items-center justify-between" style=${{ borderLeft: `5px solid ${colorA}` }}>
+                      <div className="flex items-center gap-2">
+                        <${ClassCrest} name=${match.teamA} size="sm" />
+                        <span className="font-broadcast text-sm uppercase tracking-wider text-white">${match.teamA} • Əsas Heyət</span>
                       </div>
-                      <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-                        <span className="text-[10px] font-bold text-slate-400 block">${match.teamB} Baş Məşqçisi</span>
-                        <span className="font-black text-white text-sm mt-0.5 block">${analytics?.coaches?.teamB || 'Yeqhishe Melikyan'}</span>
-                      </div>
+                      <span className="text-[11px] font-broadcast text-[#00FF85]">AVG ${teamRatings.teamA}</span>
+                    </div>
+                    <div className="divide-y divide-white/5">
+                      ${(analytics?.lineupA || []).map(p => html`
+                        <button
+                          key=${p.id}
+                          onClick=${() => setSelectedPlayer(p)}
+                          className="w-full px-4 py-2 flex items-center justify-between hover:bg-white/5 transition text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-6 h-6 rounded font-broadcast text-xs text-white flex items-center justify-center shrink-0" style=${{ background: colorA }}>
+                              ${p.number}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-white truncate">${p.name}</div>
+                              <div className="text-[10px] text-slate-400 uppercase tracking-wider">${p.pos || 'Oyunçu'}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            ${p.goals > 0 ? html`<span className="text-[11px] font-bold text-[#00FF85] flex items-center gap-1"><i className="fas fa-futbol text-[10px]"></i>${p.goals}</span>` : null}
+                            ${p.assists > 0 ? html`<span className="text-[11px] font-bold text-cyan-300 flex items-center gap-1"><i className="fas fa-shoe-prints text-[10px]"></i>${p.assists}</span>` : null}
+                            <span className=${`text-[11px] font-black px-2 py-0.5 rounded ${getSofascoreBadgeStyle(p.rating)}`}>${p.rating}</span>
+                          </div>
+                        </button>
+                      `)}
+                      ${(analytics?.benchA || []).map(b => html`
+                        <div key=${b.id} className="px-4 py-2 flex items-center justify-between bg-white/[0.02] text-xs">
+                          <div className="flex items-center gap-2">
+                            <i className="fas fa-arrow-right-arrow-left text-[#00FF85] text-[10px]"></i>
+                            <span className="text-slate-400 font-mono text-[10px]">${b.subMin}</span>
+                            <span className="text-slate-200 font-semibold">${b.name}</span>
+                          </div>
+                          <span className=${`text-[10px] font-black px-1.5 py-0.5 rounded ${getSofascoreBadgeStyle(b.rating)}`}>${b.rating}</span>
+                        </div>
+                      `)}
                     </div>
                   </div>
 
-                  <div className="bg-transparent/90 border border-slate-800 rounded-2xl p-4">
-                    <h4 className="text-xs font-black uppercase text-emerald-400 tracking-wider mb-3 flex items-center gap-2">
-                      <i className="fas fa-exchange-alt"></i> Əvəzetmələr (Substitutions)
-                    </h4>
-                    <div className="space-y-2 text-xs">
-                      ${analytics?.benchA?.map(b => html`
-                        <div key=${b.id} className="flex items-center justify-between bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/40">
-                          <div className="flex items-center gap-2">
-                            <span className="text-red-400 font-bold">${match.teamA}</span>
-                            <span className="text-slate-300">${b.subMin}</span>
-                            <span className="text-emerald-400 font-bold">🟢 In: ${b.name}</span>
+                  <!-- Away Starting 5 -->
+                  <div className="bg-[#19001b]/95 border border-white/12 rounded-xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-gradient-to-r from-[#38003C] to-[#19001b] border-b border-white/10 flex items-center justify-between" style=${{ borderLeft: `5px solid ${colorB}` }}>
+                      <div className="flex items-center gap-2">
+                        <${ClassCrest} name=${match.teamB} size="sm" />
+                        <span className="font-broadcast text-sm uppercase tracking-wider text-white">${match.teamB} • Əsas Heyət</span>
+                      </div>
+                      <span className="text-[11px] font-broadcast text-cyan-300">AVG ${teamRatings.teamB}</span>
+                    </div>
+                    <div className="divide-y divide-white/5">
+                      ${(analytics?.lineupB || []).map(p => html`
+                        <button
+                          key=${p.id}
+                          onClick=${() => setSelectedPlayer(p)}
+                          className="w-full px-4 py-2 flex items-center justify-between hover:bg-white/5 transition text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-6 h-6 rounded font-broadcast text-xs text-white flex items-center justify-center shrink-0" style=${{ background: colorB }}>
+                              ${p.number}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-white truncate">${p.name}</div>
+                              <div className="text-[10px] text-slate-400 uppercase tracking-wider">${p.pos || 'Oyunçu'}</div>
+                            </div>
                           </div>
-                          <span className=${`text-xs font-black px-2 py-0.5 rounded ${getSofascoreBadgeStyle(b.rating)}`}>${b.rating}</span>
-                        </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            ${p.goals > 0 ? html`<span className="text-[11px] font-bold text-[#00FF85] flex items-center gap-1"><i className="fas fa-futbol text-[10px]"></i>${p.goals}</span>` : null}
+                            ${p.assists > 0 ? html`<span className="text-[11px] font-bold text-cyan-300 flex items-center gap-1"><i className="fas fa-shoe-prints text-[10px]"></i>${p.assists}</span>` : null}
+                            <span className=${`text-[11px] font-black px-2 py-0.5 rounded ${getSofascoreBadgeStyle(p.rating)}`}>${p.rating}</span>
+                          </div>
+                        </button>
                       `)}
-                      ${analytics?.benchB?.map(b => html`
-                        <div key=${b.id} className="flex items-center justify-between bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/40">
+                      ${(analytics?.benchB || []).map(b => html`
+                        <div key=${b.id} className="px-4 py-2 flex items-center justify-between bg-white/[0.02] text-xs">
                           <div className="flex items-center gap-2">
-                            <span className="text-sky-400 font-bold">${match.teamB}</span>
-                            <span className="text-slate-300">${b.subMin}</span>
-                            <span className="text-emerald-400 font-bold">🟢 In: ${b.name}</span>
+                            <i className="fas fa-arrow-right-arrow-left text-cyan-400 text-[10px]"></i>
+                            <span className="text-slate-400 font-mono text-[10px]">${b.subMin}</span>
+                            <span className="text-slate-200 font-semibold">${b.name}</span>
                           </div>
-                          <span className=${`text-xs font-black px-2 py-0.5 rounded ${getSofascoreBadgeStyle(b.rating)}`}>${b.rating}</span>
+                          <span className=${`text-[10px] font-black px-1.5 py-0.5 rounded ${getSofascoreBadgeStyle(b.rating)}`}>${b.rating}</span>
                         </div>
                       `)}
                     </div>

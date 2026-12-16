@@ -162,9 +162,27 @@ export function cleanPlayerName(name) {
     .trim();
 }
 
-// Rank-based (rütbə) tier styling: #1 Gold, #2 Emerald/Silver, #3 Bronze/Purple, 4+ Clean Metallic
-export function getClassPalette() {
+// Rank-based (rütbə) tier styling + deterministic broadcast team strip color
+const BROADCAST_TEAM_COLORS = [
+  '#8A0C4A', // TDV Burgundy
+  '#0057B8', // Royal Broadcast Blue
+  '#059669', // Pitch Emerald
+  '#D97706', // Championship Gold
+  '#DC2626', // Crimson
+  '#0891B2', // Broadcast Cyan
+  '#7C3AED', // Royal Purple
+  '#2563EB'  // Electric Blue
+];
+
+export function getClassPalette(name = '') {
+  const str = String(name || '');
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  const accent = BROADCAST_TEAM_COLORS[hash % BROADCAST_TEAM_COLORS.length];
   return {
+    accent,
     dot: 'bg-purple-400',
     pill: 'bg-zinc-100 dark:bg-[#1A2033] text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-white/[0.1]'
   };
