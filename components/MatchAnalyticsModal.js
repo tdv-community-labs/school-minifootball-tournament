@@ -194,7 +194,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
     <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden animate-fadeIn">
       
       <!--  MAIN CONTAINER (TDV PREMIER LEAGUE BROADCAST MATCH CENTER)  -->
-      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[94vh] bg-[#12041a]/95 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-[0_0_60px_rgba(56,0,60,0.65)] flex flex-col overflow-hidden relative">
+      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[94vh] bg-[#12041a]/95 backdrop-blur-2xl text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-[0_0_60px_rgba(56,0,60,0.65)] overflow-y-auto no-scrollbar relative">
 
         <!--  FULL-SCREEN REPLAY STINGER WIPE (PL BROADCAST)  -->
         ${stingerActive ? html`
@@ -215,8 +215,8 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
           </div>
         ` : null}
         
-        <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER (COMPACT)  -->
-        <header className="bg-gradient-to-b from-[#24002b] via-[#19001b] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-2.5 pb-2 relative shrink-0">
+        <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER (COMPACT, SCROLLS AWAY CLEANLY)  -->
+        <header className="bg-gradient-to-b from-[#24002b] via-[#19001b] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-2.5 pb-2 relative">
           
           <div className="flex items-center justify-between gap-2 mb-2 text-xs font-bold text-slate-300">
             <div className="flex items-center gap-2 min-w-0">
@@ -397,8 +397,8 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
           </div>
         </header>
 
-        <!--  BROADCAST SUB-NAVIGATION TABS  -->
-        <nav className="bg-[#19001b] border-b border-white/12 px-4 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
+        <!--  BROADCAST SUB-NAVIGATION TABS (STICKY ON SCROLL)  -->
+        <nav className="sticky top-0 z-30 bg-[#19001b]/95 backdrop-blur-md border-b border-white/12 px-4 flex items-center gap-1 overflow-x-auto no-scrollbar">
           ${[
             { id: 'lineup', label: 'Tərkiblər', icon: 'fa-users' },
             { id: 'momentum', label: 'Momentum', icon: 'fa-chart-line' },
@@ -424,7 +424,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
         </nav>
 
         <!--  MAIN CONTENT BODY  -->
-        <main className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 no-scrollbar">
+        <main className="p-3 sm:p-5 space-y-4">
 
           <!--  TAB 1: PL BROADCAST LINEUPS & TACTICAL PITCH VIEW  -->
           ${activeTab === 'lineup' && html`
