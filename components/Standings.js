@@ -642,9 +642,9 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                   `}
 
                   <div className="overflow-x-auto no-scrollbar">
-                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#080808] dark:backdrop-blur-xl text-zinc-800 dark:text-zinc-200">
+                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#121624] text-zinc-800 dark:text-zinc-200">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#030303] text-zinc-600 dark:text-zinc-400 text-[11px] sm:text-xs font-black tracking-wider uppercase border-b border-zinc-200 dark:border-white/10">
+                        <tr className="bg-zinc-50 dark:bg-[#1A2033]/70 text-zinc-600 dark:text-zinc-400 text-[11px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-white/[0.08]">
                           <th className="py-3 px-2 sm:py-4 sm:px-6 text-center w-8 sm:w-14 tabular-nums">#</th>
                           <th className="py-3 px-2 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
@@ -706,8 +706,14 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
                                       : html`<span className="text-zinc-500 dark:text-zinc-400 font-bold text-[11px] sm:text-xs tabular-nums">${index + 1}</span>`
                                     }
                                   </td>
-                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 font-black flex items-center gap-1.5 sm:gap-2">
-                                    <span className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white whitespace-nowrap">${row.class} Sinfi</span>
+                                  <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 font-bold flex items-center gap-1.5 sm:gap-2">
+                                    <button
+                                      type="button"
+                                      onClick=${() => onOpenTeamProfile && onOpenTeamProfile(row.class)}
+                                      className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white hover:text-purple-500 dark:hover:text-purple-400 transition-colors whitespace-nowrap cursor-pointer text-left"
+                                    >
+                                      ${row.class} Sinfi
+                                    </button>
                                     ${isQualified && html`
                                       <span className=${`inline-flex items-center text-[8px] sm:text-[9px] font-black uppercase px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full shadow-2xs ${
                                         isFirst 
@@ -788,27 +794,27 @@ export default function Standings({ activeDivision, activeYear, lang = 'en', t =
           <!-- PODIUM & INDIVIDUAL AWARDS BANNER -->
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             
-            <!-- Champion & Runner-Up Showcase (Lg: 5 cols) -->
-            <div className="lg:col-span-5 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-purple-950 p-6 rounded-3xl shadow-sm border border-amber-300 relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute -right-6 -bottom-6 text-amber-200/25 text-9xl font-black select-none pointer-events-none">
+            <!-- Champion & Runner-Up Showcase (Refined Royal Purple + Gold Rim) -->
+            <div className="lg:col-span-5 tdv-hero-surface text-white p-6 relative overflow-hidden flex flex-col justify-between border border-amber-400/35">
+              <div className="absolute -right-6 -bottom-6 text-amber-400/10 text-9xl font-black select-none pointer-events-none">
                 <i className="fas fa-trophy"></i>
               </div>
 
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-black uppercase tracking-widest bg-purple-950 text-amber-300 px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35 px-3 py-1 rounded-full flex items-center gap-1.5">
                     <i className="fas fa-crown text-amber-400 text-xs"></i> TURNİR ÇEMPİONU
                   </span>
-                  <span className="text-[10px] font-black uppercase text-purple-950 bg-amber-300/60 px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] font-bold uppercase text-purple-200 bg-white/10 px-2.5 py-0.5 rounded-md">
                     ${activeYear}
                   </span>
                 </div>
 
-                <h3 className="text-3xl font-black tracking-tight text-purple-950 uppercase leading-none mt-1">
+                <h3 className="text-3xl font-extrabold tracking-tight text-white uppercase leading-none mt-1">
                   ${championTeam ? `${championTeam} Sinfi` : 'Müəyyənləşdirilir'}
                 </h3>
                 
-                <p className="text-xs font-bold text-purple-950/80 mt-1.5 tabular-nums">
+                <p className="text-xs font-medium text-purple-200/80 mt-1.5 tabular-nums">
                   ${championTeam 
                     ? `${getDivisionLabel(activeDivision)} Çempionu və Qızıl Medal Sahibi` 
                     : 'Pley-off final oyunu tamamlandıqdan sonra çempion burada elan ediləcək'}

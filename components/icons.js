@@ -154,23 +154,34 @@ export const IconSearch = (props) => html`
   <//>
 `;
 
-// Restrained, Apple/UEFA-grade translucent class emblems (subtle accent tint + crisp ring, never loud neon fills)
-const CLASS_PALETTES = {
-  A: { bg: 'bg-rose-500/12', border: 'border-rose-400/35', dot: 'bg-rose-400', text: 'text-rose-100', pill: 'bg-rose-500/10 text-rose-300 border-rose-400/25' },
-  B: { bg: 'bg-blue-500/12', border: 'border-blue-400/35', dot: 'bg-blue-400', text: 'text-blue-100', pill: 'bg-blue-500/10 text-blue-300 border-blue-400/25' },
-  C: { bg: 'bg-emerald-500/12', border: 'border-emerald-400/35', dot: 'bg-emerald-400', text: 'text-emerald-100', pill: 'bg-emerald-500/10 text-emerald-300 border-emerald-400/25' },
-  D: { bg: 'bg-amber-500/12', border: 'border-amber-300/35', dot: 'bg-amber-300', text: 'text-amber-100', pill: 'bg-amber-500/10 text-amber-200 border-amber-300/25' },
-  E: { bg: 'bg-purple-500/12', border: 'border-purple-400/35', dot: 'bg-purple-400', text: 'text-purple-100', pill: 'bg-purple-500/10 text-purple-200 border-purple-400/25' },
-  F: { bg: 'bg-sky-500/12', border: 'border-sky-400/35', dot: 'bg-sky-400', text: 'text-sky-100', pill: 'bg-sky-500/10 text-sky-200 border-sky-400/25' },
-  G: { bg: 'bg-teal-500/12', border: 'border-teal-400/35', dot: 'bg-teal-400', text: 'text-teal-100', pill: 'bg-teal-500/10 text-teal-200 border-teal-400/25' },
-  H: { bg: 'bg-indigo-500/12', border: 'border-indigo-400/35', dot: 'bg-indigo-400', text: 'text-indigo-100', pill: 'bg-indigo-500/10 text-indigo-200 border-indigo-400/25' }
+// Clean helper to strip raw card emojis (e.g. "Hüseyn Mirzəcanov 🟧🟧") from player names
+export function cleanPlayerName(name) {
+  return String(name || '')
+    .replace(/[🟧🟨🟥⚽🏆🔥👑]+/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// Restrained, architectural dark-metallic class emblem (consistent 60-30-10 discipline)
+const CLASS_DOTS = {
+  A: 'bg-rose-400',
+  B: 'bg-sky-400',
+  C: 'bg-emerald-400',
+  D: 'bg-amber-400',
+  E: 'bg-purple-400',
+  F: 'bg-teal-400',
+  G: 'bg-indigo-400',
+  H: 'bg-fuchsia-400'
 };
 
 export function getClassPalette(teamName) {
   const str = String(teamName || '').toUpperCase();
   const letterMatch = str.match(/[A-H]/);
   const key = letterMatch ? letterMatch[0] : 'E';
-  return CLASS_PALETTES[key] || CLASS_PALETTES.E;
+  return {
+    dot: CLASS_DOTS[key] || CLASS_DOTS.E,
+    pill: 'bg-zinc-100 dark:bg-[#1A2033] text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-white/[0.1]'
+  };
 }
 
 export const ClassCrest = ({ name, size = 'sm' }) => {
@@ -186,9 +197,10 @@ export const ClassCrest = ({ name, size = 'sm' }) => {
 
   return html`
     <span
-      className=${`inline-flex items-center justify-center shrink-0 rounded-full ${palette.bg} ${palette.border} ${palette.text} border font-display font-extrabold tracking-tight ${sizeClass}`}
+      className=${`relative inline-flex items-center justify-center shrink-0 rounded-lg bg-zinc-100 dark:bg-[#1A2033] border border-zinc-200/90 dark:border-white/[0.11] text-zinc-800 dark:text-zinc-100 font-bold tracking-tight ${sizeClass}`}
     >
       ${letter}
+      <span className=${`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-[#121624] ${palette.dot}`}></span>
     </span>
   `;
 };

@@ -28,7 +28,8 @@ import {
   IconChart,
   IconCalendar,
   ClassCrest,
-  getClassPalette
+  getClassPalette,
+  cleanPlayerName
 } from './icons.js';
 
 const html = htm.bind(React.createElement);
@@ -42,7 +43,8 @@ export default function Dashboard({
   activeYear,
   lang = 'en',
   t = (k) => fallbackT(k, lang),
-  onOpenPlayerProfile
+  onOpenPlayerProfile,
+  onOpenTeamProfile
 }) {
   const [stats, setStats] = useState({ totalPlayers: 0, totalMatches: 0, totalGoals: 0, leader: '-' });
   const [allStandings, setAllStandings] = useState([]);
@@ -223,7 +225,7 @@ export default function Dashboard({
         id: 'headline-mvp',
         tag: lang === 'az' ? 'MÖVSÜMÜN MVP-Sİ' : 'SEASON MVP',
         tone: 'amber',
-        title: `${seasonRecap.mvp.name} (${seasonRecap.mvp.class})`,
+        title: `${cleanPlayerName(seasonRecap.mvp.name)} (${seasonRecap.mvp.class})`,
         meta: `${seasonRecap.mvp.overallRating} ${t('rating')} • ${seasonRecap.mvp.goals || 0}G / ${seasonRecap.mvp.assists || 0}A`,
         badge: String(seasonRecap.mvp.overallRating),
         onClick: () => onOpenPlayerProfile && onOpenPlayerProfile(seasonRecap.mvp.name)
@@ -566,7 +568,7 @@ export default function Dashboard({
                           return html`
                             <tr
                               key=${row.class}
-                              onClick=${() => setActiveTab('standings')}
+                              onClick=${() => (onOpenTeamProfile ? onOpenTeamProfile(row.class) : setActiveTab('standings'))}
                               className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors"
                             >
                               <td className="py-2.5 pl-4 pr-2 relative">
@@ -764,7 +766,7 @@ export default function Dashboard({
                         </span>
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-purple-500 truncate">
-                            ${player.name}
+                            ${cleanPlayerName(player.name)}
                           </div>
                           <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                             <span className=${`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${getClassPalette(player.class).pill}`}>

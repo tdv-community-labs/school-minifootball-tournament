@@ -14,6 +14,7 @@ import React, { useState, useEffect } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT } from '../services/i18n.js';
+import { IconUsers, IconShield, cleanPlayerName } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -63,22 +64,20 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
       }}
       onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/10 relative flex flex-col transition-colors duration-200">
+      <div className="view-transition-enter bg-white dark:bg-[#121624] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/[0.1] relative flex flex-col">
         
         <!-- Modal Top Header Banner -->
-        <div className="relative bg-zinc-900 dark:bg-[#030303] text-white p-4 sm:p-6 rounded-t-3xl border-b border-zinc-800 overflow-hidden">
-          <div className="absolute right-0 top-0 -mr-10 -mt-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
-          
+        <div className="relative bg-gradient-to-r from-[#1E1145] via-[#15192B] to-[#0E1E24] text-white p-4 sm:p-6 rounded-t-2xl border-b border-white/[0.08] overflow-hidden">
           <div className="flex items-start justify-between relative z-10 gap-2">
             <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
-              <!-- Jersey / Avatar Badge -->
-              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-[20px] p-2 bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xl sm:text-2xl shadow-xs text-emerald-400 font-black shrink-0">
-                ${profile?.isKeeper ? '🧤' : '🏃'}
+              <!-- Jersey / Avatar Badge (SVG, Zero Emoji) -->
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-emerald-400 shrink-0">
+                ${profile?.isKeeper ? html`<${IconShield} className="w-6 h-6" />` : html`<${IconUsers} className="w-6 h-6" />`}
               </div>
               
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[9px] sm:text-[10px] font-black px-2 sm:px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     ${profile ? profile.primaryClass : '—'} ${lang === 'az' ? 'Sinfi' : ''}
                   </span>
                   <span className="text-[11px] sm:text-xs text-zinc-300 font-semibold truncate">
@@ -86,8 +85,8 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                   </span>
                 </div>
 
-                <h2 className="text-xl sm:text-3xl font-black tabular-nums tracking-tight mt-1 text-white tracking-tight truncate">
-                  ${profile ? profile.name : playerName}
+                <h2 className="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight mt-1 text-white truncate">
+                  ${cleanPlayerName(profile ? profile.name : playerName)}
                 </h2>
                 <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5 font-medium truncate">
                   ${lang === 'az' ? 'Məktəb Mini-Futbol Karyera Profili' : 'School Mini-Football Career Profile'}

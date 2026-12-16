@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
-import { TeamBadge } from './ui.js';
+import { ClassCrest, cleanPlayerName } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -61,36 +61,34 @@ export default function TeamProfileModal({ teamName, activeYear, onClose, onOpen
   if (!teamName) return null;
 
   return html`
-    <div className="fixed inset-0 z-[100] flex justify-center items-end sm:items-center bg-black/70 backdrop-blur-md sm:p-4 transition-all animate-fadeIn">
-      <div className="bg-[#11131a] w-full max-w-4xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] border border-white/10 relative overflow-hidden animate-slideUp">
+    <div className="fixed inset-0 z-[100] flex justify-center items-end sm:items-center bg-black/75 backdrop-blur-md sm:p-4" onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="view-transition-enter bg-[#121624] w-full max-w-4xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] border border-white/[0.1] relative overflow-hidden">
         
-        <!-- Header / Banner -->
-        <div className="relative h-40 sm:h-56 bg-gradient-to-r from-emerald-900 to-[#11131a] flex items-end p-6 border-b border-white/10">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-          <div className="absolute top-4 right-4 flex gap-2">
-            ${teamStats?.form.map((f, i) => html`
-              <span key=${i} className=${`w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center rounded text-[10px] sm:text-xs font-black text-white ${f === 'W' ? 'bg-emerald-500' : f === 'D' ? 'bg-amber-500' : 'bg-rose-500'}`}>
-                ${f}
-              </span>
-            `)}
+        <!-- Unified Midnight Royal Header -->
+        <div className="relative p-5 sm:p-6 bg-gradient-to-r from-[#1E1145] via-[#15192B] to-[#0E1E24] border-b border-white/[0.08] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <${ClassCrest} name=${teamName} size="lg" />
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Turnir Komandası • ${activeYear}</span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">${teamName} Sinfi</h2>
+            </div>
           </div>
-          
-          <button onClick=${onClose} className="absolute top-4 left-4 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-rose-500 transition-colors z-20">
-            <i className="fas fa-times"></i>
-          </button>
 
-          <div className="relative z-10 flex items-end gap-4 sm:gap-6 w-full">
-            <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-[#090A0F] border-[3px] border-[#090A0F] shadow-2xl shrink-0 -mb-10 sm:-mb-12 overflow-hidden flex items-center justify-center">
-              <${TeamBadge} teamName=${teamName} className="w-16 h-16 sm:w-24 sm:h-24" />
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex gap-1">
+              ${teamStats?.form.map((f, i) => html`
+                <span key=${i} className=${`w-6 h-6 flex items-center justify-center rounded-md text-[10px] font-extrabold ${f === 'W' ? 'bg-emerald-500/20 text-emerald-300' : f === 'D' ? 'bg-white/10 text-zinc-300' : 'bg-rose-500/20 text-rose-300'}`}>
+                  ${f}
+                </span>
+              `)}
             </div>
-            <div className="flex-1 pb-1">
-              <span className="text-[10px] sm:text-xs font-black text-emerald-400 uppercase tracking-widest bg-emerald-900/40 px-2 py-0.5 rounded border border-emerald-500/20">Turnir Komandası</span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white mt-1 uppercase tracking-tight">${teamName}</h2>
-            </div>
+            <button type="button" onClick=${onClose} className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer pressable">
+              <i className="fas fa-times text-xs"></i>
+            </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-16 sm:pt-20">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           ${loading ? html`
             <div className="flex justify-center py-12"><i className="fas fa-circle-notch fa-spin text-3xl text-emerald-500"></i></div>
           ` : html`
@@ -134,8 +132,8 @@ export default function TeamProfileModal({ teamName, activeYear, onClose, onOpen
                      <span className="block text-xs font-black text-slate-400 uppercase tracking-widest">Orta Reytinq</span>
                      <span className="block text-[10px] text-slate-500 mt-0.5">Oyunçuların ortalaması</span>
                    </div>
-                   <div className="text-3xl font-black text-white">
-                     ${players.length > 0 ? (players.reduce((a,b)=>a+(b.rating||6.5),0) / players.length).toFixed(2) : '0.00'}
+                   <div className="text-3xl font-extrabold text-white tabular-nums">
+                     ${players.length > 0 ? (players.reduce((a,b)=>a+Number(b.overallRating || b.rating || 6.5),0) / players.length).toFixed(2) : '0.00'}
                    </div>
                  </div>
               </div>
@@ -163,17 +161,17 @@ export default function TeamProfileModal({ teamName, activeYear, onClose, onOpen
                              <i className=${`fas ${p.isKeeper ? 'fa-hand-paper' : 'fa-user'}`}></i>
                            </div>
                            <div>
-                             <h4 className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">${p.name}</h4>
+                             <h4 className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">${cleanPlayerName(p.name)}</h4>
                              <p className="text-[10px] text-slate-400 uppercase tracking-wider">${p.isKeeper ? 'Qapıçı (GK)' : 'Meydan Oyunçusu'}</p>
                            </div>
                          </div>
                          <div className="flex items-center gap-4">
                            <div className="text-right hidden sm:block">
                              <span className="block text-[10px] text-slate-500 font-bold uppercase">Qol</span>
-                             <span className="block text-xs font-black text-white">${p.goals || 0}</span>
+                             <span className="block text-xs font-extrabold text-white tabular-nums">${p.goals || 0}</span>
                            </div>
-                           ${p.rating && html`
-                             <span className=${`text-xs font-black px-2 py-1 rounded shadow-md ${getSofascoreBadgeStyle(p.rating)}`}>${p.rating.toFixed(1)}</span>
+                           ${(p.overallRating || p.rating) && html`
+                             <span className=${`text-xs font-extrabold px-2.5 py-1 rounded-lg tabular-nums ${getSofascoreBadgeStyle(p.overallRating || p.rating)}`}>${Number(p.overallRating || p.rating).toFixed(1)}</span>
                            `}
                          </div>
                        </div>

@@ -6,11 +6,11 @@
 */
 :root {
   color-scheme: light dark;
-  --surface-bg: light-dark(#F4F6FA, #0C0E18);
-  --surface-card: light-dark(#FFFFFF, #151928);
-  --surface-elevated: light-dark(#EDF0F7, #1D2236);
-  --border-subtle: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.11));
-  --border-hover: light-dark(rgba(147, 51, 234, 0.35), rgba(168, 85, 247, 0.5));
+  --surface-bg: light-dark(#F4F6FA, #0B0E17);
+  --surface-card: light-dark(#FFFFFF, #121624);
+  --surface-elevated: light-dark(#EDF0F7, #1A2033);
+  --border-subtle: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08));
+  --border-hover: light-dark(rgba(124, 58, 237, 0.35), rgba(139, 92, 246, 0.45));
 
   /* BRAND PALETTE: Royal Purple + Pitch Emerald + Championship Gold + Fiery Ember + Ice Cyan */
   --brand-purple: #7C3AED;
@@ -48,10 +48,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Typography refinements */
+/* Typography refinements (Crisp Plus Jakarta Sans / Inter for Azerbaijani diacritics) */
 .font-display {
-  font-family: 'Barlow Condensed', system-ui, sans-serif;
-  letter-spacing: 0.01em;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .tracking-tight { letter-spacing: -0.02em; }
@@ -61,46 +61,39 @@ body {
 .radius-card { border-radius: 10px; padding: 12px; }
 .radius-inner { border-radius: 6px; }
 
-/* Broadcast Surface Card — Luminous Midnight Glass (Clear Separation from Canvas) */
+/* Broadcast Surface Card — Unified Midnight Slate 60-30-10 System */
 .broadcast-card {
   background: light-dark(
-    linear-gradient(180deg, #FFFFFF 0%, #F9FAFD 100%),
-    linear-gradient(180deg, rgba(24, 29, 46, 0.88) 0%, rgba(16, 20, 33, 0.94) 100%)
+    #FFFFFF,
+    linear-gradient(180deg, rgba(20, 24, 38, 0.94) 0%, rgba(16, 20, 32, 0.98) 100%)
   );
-  border: 1px solid light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.11));
-  border-radius: 22px;
+  border: 1px solid light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08));
+  border-radius: 18px;
   box-shadow: light-dark(
-    0 4px 16px -4px rgba(15, 23, 42, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 36px -14px rgba(0, 0, 0, 0.6)
+    0 2px 12px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -12px rgba(0, 0, 0, 0.55)
   );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  transition: transform 200ms var(--ease-out-expo), border-color 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo);
+  transition: transform 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
 }
 
 /* Signature TDV Royal Purple + Emerald Stadium Hero */
 .tdv-hero-surface {
   background:
-    radial-gradient(95% 135% at 10% 0%, rgba(147, 51, 234, 0.65) 0%, rgba(88, 28, 135, 0.35) 45%, transparent 72%),
-    radial-gradient(85% 115% at 95% 100%, rgba(16, 185, 129, 0.36) 0%, rgba(13, 148, 136, 0.14) 50%, transparent 75%),
-    linear-gradient(135deg, #2b1260 0%, #161534 50%, #0d1624 100%);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  border-radius: 26px;
+    radial-gradient(90% 130% at 8% 0%, rgba(124, 58, 237, 0.52) 0%, rgba(88, 28, 135, 0.25) 45%, transparent 72%),
+    radial-gradient(80% 110% at 95% 100%, rgba(16, 185, 129, 0.26) 0%, transparent 70%),
+    linear-gradient(135deg, #1E1145 0%, #121528 52%, #0D1420 100%);
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  border-radius: 22px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 22px 48px -18px rgba(124, 58, 237, 0.45),
-    0 10px 28px -10px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -16px rgba(124, 58, 237, 0.38);
 }
 
-/* Ambient Stadium Canvas: Midnight Navy-Indigo + Subtle Pitch Grid + Floodlight Glow */
+/* Clean Ambient Stadium Canvas (Zero graph-paper grid noise) */
 .tdv-ambient-bg {
   background-image:
-    radial-gradient(ellipse 65% 42% at 12% -4%, rgba(139, 92, 246, 0.28), transparent 62%),
-    radial-gradient(ellipse 55% 38% at 88% 4%, rgba(16, 185, 129, 0.2), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 50% 65%, rgba(99, 102, 241, 0.1), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(ellipse 65% 38% at 15% -6%, rgba(124, 58, 237, 0.18), transparent 62%),
+    radial-gradient(ellipse 55% 34% at 88% 0%, rgba(16, 185, 129, 0.12), transparent 58%);
 }
 
 /* Micro-interactions: Tactile Buttons */

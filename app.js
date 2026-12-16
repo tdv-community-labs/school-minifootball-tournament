@@ -16,11 +16,11 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v13';
-import Standings from './components/Standings.js?v=20261216_v13';
-import Matches from './components/Matches.js?v=20261216_v13';
-import Players from './components/Players.js?v=20261216_v13';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v14';
+import Dashboard from './components/Dashboard.js?v=20261216_v15';
+import Standings from './components/Standings.js?v=20261216_v15';
+import Matches from './components/Matches.js?v=20261216_v15';
+import Players from './components/Players.js?v=20261216_v15';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v15';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
@@ -29,9 +29,9 @@ import Trophies from './components/Trophies.js';
 import Playoffs from './components/Playoffs.js';
 import Discipline from './components/Discipline.js';
 import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
-import PlayerProfileModal from './components/PlayerProfileModal.js?v=20260912_0120';
-import TeamProfileModal from './components/TeamProfileModal.js?v=20261216_v8';
-import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v8';
+import PlayerProfileModal from './components/PlayerProfileModal.js?v=20261216_v15';
+import TeamProfileModal from './components/TeamProfileModal.js?v=20261216_v15';
+import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261216_v15';
 import PublicAiChatbot from './components/PublicAiChatbot.js?v=20260912_0120';
 import { db } from './services/database.js?v=20260912_0120';
 import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
@@ -319,9 +319,9 @@ export default function App() {
     const curT = (k) => t(k, lang);
     switch (activeTab) {
       case 'dashboard':
-        return html`<${Dashboard} setActiveTab=${handleTabChange} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
+        return html`<${Dashboard} setActiveTab=${handleTabChange} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'standings':
-        return html`<${Standings} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
+        return html`<${Standings} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'matches':
         return html`<${Matches} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} />`;
       case 'players':
