@@ -20,7 +20,7 @@ import Dashboard from './components/Dashboard.js?v=20261216_v13';
 import Standings from './components/Standings.js?v=20261216_v13';
 import Matches from './components/Matches.js?v=20261216_v13';
 import Players from './components/Players.js?v=20261216_v13';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v13';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy, IconSearch } from './components/icons.js?v=20261216_v14';
 import Compare from './components/Compare.js';
 import DreamTeam from './components/DreamTeam.js';
 import Market from './components/Market.js';
