@@ -265,7 +265,32 @@ export default function Dashboard({
     const mvp = topPlayers[0] || null;
     const videoMatches = allDivisionMatches.filter((m) => m.videoUrl || m.youtubeUrl).slice(0, 4);
 
-    return { biggestWin, highestScoring, bestAttack, bestDefense, mvp, videoMatches };
+    // Compute last-5 match form (W / D / L) per team for Sofascore Mini Standings
+    const formMap = {};
+    [...allDivisionMatches]
+      .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+      .forEach((m) => {
+        const sA = Number(m.scoreA);
+        const sB = Number(m.scoreB);
+        if (!Number.isFinite(sA) || !Number.isFinite(sB)) return;
+        const addForm = (team, res) => {
+          if (!team) return;
+          if (!formMap[team]) formMap[team] = [];
+          if (formMap[team].length < 5) formMap[team].push(res);
+        };
+        if (sA > sB) {
+          addForm(m.teamA, 'W');
+          addForm(m.teamB, 'L');
+        } else if (sB > sA) {
+          addForm(m.teamA, 'L');
+          addForm(m.teamB, 'W');
+        } else {
+          addForm(m.teamA, 'D');
+          addForm(m.teamB, 'D');
+        }
+      });
+
+    return { biggestWin, highestScoring, bestAttack, bestDefense, mvp, videoMatches, formMap };
   }, [allDivisionMatches, allStandings, topPlayers]);
 
   return html`
@@ -681,6 +706,7 @@ export default function Dashboard({
                           <th className="py-2.5 px-2">${lang === 'az' ? 'Komanda' : 'Team'}</th>
                           <th className="py-2.5 px-2 text-center w-10">${lang === 'az' ? 'O' : 'P'}</th>
                           <th className="py-2.5 px-2 text-center w-10 hidden sm:table-cell">${lang === 'az' ? 'Q' : 'W'}</th>
+                          <th className="py-2.5 px-2 text-center w-20 hidden md:table-cell">${lang === 'az' ? 'Forma' : 'Form'}</th>
                           <th className="py-2.5 px-2 text-center w-12">${lang === 'az' ? 'TF' : 'GD'}</th>
                           <th className="py-2.5 pl-2 pr-4 text-right w-14">${lang === 'az' ? 'X' : 'PTS'}</th>
                         </tr>
@@ -721,6 +747,27 @@ export default function Dashboard({
                               </td>
                               <td className="py-3 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400 hidden sm:table-cell">
                                 ${row.won}
+                              </td>
+                              <td className="py-3 px-2 hidden md:table-cell">
+                                <div className="flex items-center justify-center gap-1">
+                                  ${(seasonRecap.formMap[row.class] || []).slice(0, 4).map(
+                                    (res, fi) => html`
+                                      <span
+                                        key=${fi}
+                                        title=${res === 'W' ? 'Qələbə' : res === 'D' ? 'Heç-heçə' : 'Məğlubiyyət'}
+                                        className=${`w-4 h-4 rounded text-[9px] font-extrabold flex items-center justify-center ${
+                                          res === 'W'
+                                            ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                            : res === 'D'
+                                              ? 'bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-zinc-300'
+                                              : 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
+                                        }`}
+                                      >
+                                        ${res}
+                                      </span>
+                                    `
+                                  )}
+                                </div>
                               </td>
                               <td className="py-3 px-2 text-center tabular-nums font-semibold text-zinc-700 dark:text-zinc-300">
                                 ${row.gd > 0 ? `+${row.gd}` : row.gd}
@@ -916,6 +963,56 @@ export default function Dashboard({
           </section>
         </div>
       </div>
+
+      <!-- Video Highlights Reel (Only shown when division has video matches) -->
+      ${seasonRecap.videoMatches.length > 0 && html`
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-4 rounded-full bg-emerald-500"></span>
+              <h3 className="font-display text-lg font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
+                ${lang === 'az' ? 'Video İcmallar & Matç Arxivi' : 'Video Highlights & Replays'}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick=${() => setActiveTab('matches')}
+              className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 cursor-pointer pressable"
+            >
+              <span>${lang === 'az' ? 'Hamısına bax' : 'View all'}</span>
+              <${IconChevronRight} className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${seasonRecap.videoMatches.map(
+              (m) => html`
+                <button
+                  key=${m.id}
+                  type="button"
+                  onClick=${() => setSelectedMatch(m)}
+                  className="stagger-item broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group relative overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 truncate">
+                      ${m.stage || activeYear}
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
+                      <${IconPlay} className="w-3.5 h-3.5 ml-0.5" />
+                    </span>
+                  </div>
+                  <div className="font-display text-xl font-extrabold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">
+                    ${m.teamA} ${m.scoreA} – ${m.scoreB} ${m.teamB}
+                  </div>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 truncate">
+                    ${m.videoTitle || (lang === 'az' ? 'Tam matç videosu və 5v5 analiz' : 'Full match replay & 5v5 analytics')}
+                  </div>
+                </button>
+              `
+            )}
+          </div>
+        </section>
+      `}
 
       ${selectedMatch && html`
         <${MatchAnalyticsModal}

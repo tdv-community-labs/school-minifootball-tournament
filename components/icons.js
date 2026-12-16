@@ -146,3 +146,10 @@ export const IconBracket = (props) => html`
     <path d="M3 6h5v4H3M3 14h5v4H3M8 8h5v8H8M13 12h8" />
   <//>
 `;
+
+export const IconSearch = (props) => html`
+  <${SvgBase} ...${props}>
+    <circle cx="11" cy="11" r="7.5" />
+    <path d="M20 20l-3.8-3.8" />
+  <//>
+`;
