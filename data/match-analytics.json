@@ -5888,69 +5888,61 @@
       "teamB": "10H Məşqçisi"
     },
     "teamRatings": {
-      "teamA": 8.9,
-      "teamB": 5.2
+      "teamA": 7.1,
+      "teamB": 6.1
     },
     "stats": {
       "possession": [
-        65,
-        35
+        53,
+        47
       ],
       "xg": [
-        4.85,
-        0.95
+        4.52,
+        3.04
       ],
       "totalShots": [
-        22,
-        8
+        16,
+        13
       ],
       "shotsOnTarget": [
         15,
-        3
+        11
       ],
       "shotsOffTarget": [
-        5,
-        3
+        1,
+        1
       ],
       "blockedShots": [
-        2,
-        2
+        0,
+        1
       ],
       "bigChances": [
-        12,
-        2
+        8,
+        5
       ],
       "bigChancesMissed": [
         2,
-        1
+        0
       ],
       "saves": [
-        2,
-        5
+        6,
+        9
       ],
       "corners": [
-        6,
-        1
+        0,
+        0
       ],
       "fouls": [
-        2,
-        4
+        0,
+        0
       ],
       "yellowCards": [
         0,
-        1
+        0
       ],
       "redCards": [
         0,
         0
-      ],
-      "passes": [
-        210,
-        145
-      ],
-      "passAccuracy": [
-        85,
-        68
       ]
     },
     "lineupA": [
@@ -6103,63 +6095,73 @@
     "commentary": [
       {
         "min": 0,
-        "timestamp": "00:00",
-        "type": "whistle",
-        "isKey": true,
-        "team": null,
-        "player": null,
-        "title": "Oyun başladı",
-        "desc": "Hakim fitini çaldı, oyun başladı."
-      },
-      {
-        "min": 0,
         "timestamp": "00:39",
         "type": "goal",
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 hesabı açır."
+        "title": "Qol",
+        "desc": "10F komandası hesabı açır."
       },
       {
         "min": 1,
         "timestamp": "01:11",
         "type": "goal",
         "isKey": true,
-        "team": "10F",
-        "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 dubl edir."
+        "team": "10H",
+        "player": "10H #10",
+        "title": "Qol",
+        "desc": "10H komandası hesabı bərabərləşdirir."
       },
       {
         "min": 2,
         "timestamp": "02:48",
-        "type": "goal",
+        "type": "save",
         "isKey": true,
-        "team": "10F",
-        "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 het-trik edir."
+        "team": "10H",
+        "player": "10H Qapıçı",
+        "title": "Qapıçı Seyvi",
+        "desc": "Qapıçı qolu əngəlləyir."
       },
       {
         "min": 3,
-        "timestamp": "03:34",
+        "timestamp": "03:03",
         "type": "goal",
         "isKey": true,
-        "team": "10F",
-        "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 dördüncü qolunu vurur."
+        "team": "10H",
+        "player": "10H #10",
+        "title": "Qol",
+        "desc": "10H komandası öndədir."
       },
       {
         "min": 4,
-        "timestamp": "04:54",
+        "timestamp": "04:02",
+        "type": "save",
+        "isKey": true,
+        "team": "10H",
+        "player": "10H #1",
+        "title": "Qapıçı Seyvi",
+        "desc": "10H qapıçısı zərbəni dəf etdi"
+      },
+      {
+        "min": 4,
+        "timestamp": "04:29",
         "type": "goal",
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 beşinci qolunu vurur."
+        "title": "Qol",
+        "desc": "10F #10 hesabı açdı"
+      },
+      {
+        "min": 4,
+        "timestamp": "04:53",
+        "type": "goal",
+        "isKey": true,
+        "team": "10H",
+        "player": "10H #7",
+        "title": "Qol",
+        "desc": "10H #7 hesabı bərabərləşdirdi"
       },
       {
         "min": 5,
@@ -6168,28 +6170,58 @@
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 altıncı qolunu vurur."
+        "title": "Qol",
+        "desc": "10F #10 yenidən önə keçdi"
       },
       {
         "min": 7,
         "timestamp": "07:28",
         "type": "goal",
         "isKey": true,
+        "team": "10H",
+        "player": "10H #7",
+        "title": "Qol",
+        "desc": "10H #7 hesabı bərabərləşdirdi"
+      },
+      {
+        "min": 8,
+        "timestamp": "08:12",
+        "type": "save",
+        "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 yeddinci qolunu vurur."
+        "title": "Qapıçı Seyvi",
+        "desc": "10F #10-un zərbəsi qapıçı tərəfindən dəf edildi."
+      },
+      {
+        "min": 9,
+        "timestamp": "09:10",
+        "type": "save",
+        "isKey": true,
+        "team": "10F",
+        "player": "10F #10",
+        "title": "Qapıçı Seyvi",
+        "desc": "10F #10-un zərbəsi qapıçı tərəfindən tutuldu."
       },
       {
         "min": 10,
         "timestamp": "10:11",
-        "type": "goal",
+        "type": "save",
+        "isKey": true,
+        "team": "10H",
+        "player": "10H #10",
+        "title": "Qapıçı Seyvi",
+        "desc": "10H #10-un zərbəsi qapıçı tərəfindən dəf edildi."
+      },
+      {
+        "min": 11,
+        "timestamp": "11:22",
+        "type": "save",
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 səkkizinci qolunu vurur."
+        "title": "Qapıçı Seyvi",
+        "desc": "10F #10-un zərbəsi qapıçı tərəfindən dəf edildi."
       },
       {
         "min": 12,
@@ -6198,88 +6230,144 @@
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 doqquzuncu qolunu vurur."
+        "title": "Qol",
+        "desc": "10F hesabı açır"
       },
       {
-        "min": 12,
-        "timestamp": "12:47",
+        "min": 14,
+        "timestamp": "14:03",
         "type": "goal",
         "isKey": true,
         "team": "10F",
         "player": "10F #10",
-        "title": "QOL!",
-        "desc": "10F #10 onuncu qolunu vurur."
+        "title": "Qol",
+        "desc": "10F üstünlüyü artırır"
       },
       {
         "min": 15,
-        "timestamp": "15:05",
+        "timestamp": "15:03",
         "type": "goal",
         "isKey": true,
         "team": "10H",
         "player": "10H #7",
-        "title": "QOL!",
-        "desc": "10H #7 təsəlli qolunu vurur."
+        "title": "Qol",
+        "desc": "10H fərqi azaldır"
+      },
+      {
+        "min": 16,
+        "timestamp": "16:06",
+        "type": "save",
+        "isKey": true,
+        "team": "10F",
+        "player": "10F #1",
+        "title": "Qapıçı Seyvi",
+        "desc": "10H komandasının zərbəsi qapıçı tərəfindən dəf edilir"
+      },
+      {
+        "min": 16,
+        "timestamp": "16:45",
+        "type": "goal",
+        "isKey": true,
+        "team": "10F",
+        "player": "10F #10",
+        "title": "Qol",
+        "desc": "10F komandası hesabı açır"
       },
       {
         "min": 17,
         "timestamp": "17:06",
-        "type": "whistle",
+        "type": "save",
         "isKey": true,
-        "team": null,
-        "player": null,
-        "title": "Oyun bitdi",
-        "desc": "Hakim final fitini çaldı."
+        "team": "10F",
+        "player": "10F #1",
+        "title": "Qapıçı Seyvi",
+        "desc": "Qapıçı növbəti təhlükəli zərbəni dəf edir"
       }
     ],
     "momentum": [
       {
-        "min": 2,
-        "valA": 70,
-        "valB": 30,
-        "event": null
+        "min": 0,
+        "valA": 60,
+        "valB": 40,
+        "event": "goal"
+      },
+      {
+        "min": 1,
+        "valA": 45,
+        "valB": 55,
+        "event": "goal"
+      },
+      {
+        "min": 3,
+        "valA": 40,
+        "valB": 60,
+        "event": "goal"
       },
       {
         "min": 4,
-        "valA": 80,
-        "valB": 20,
-        "event": null
+        "valA": 60,
+        "valB": 40,
+        "event": "10F qol"
       },
       {
-        "min": 6,
-        "valA": 75,
-        "valB": 25,
-        "event": null
+        "min": 5,
+        "valA": 50,
+        "valB": 50,
+        "event": "10H qol"
+      },
+      {
+        "min": 7,
+        "valA": 45,
+        "valB": 55,
+        "event": "10H qol"
       },
       {
         "min": 8,
-        "valA": 65,
-        "valB": 35,
+        "valA": 50,
+        "valB": 50,
         "event": null
       },
       {
         "min": 10,
-        "valA": 60,
-        "valB": 40,
+        "valA": 45,
+        "valB": 55,
         "event": null
       },
       {
         "min": 12,
-        "valA": 70,
-        "valB": 30,
-        "event": null
-      },
-      {
-        "min": 14,
-        "valA": 55,
-        "valB": 45,
-        "event": null
-      },
-      {
-        "min": 16,
         "valA": 50,
         "valB": 50,
         "event": null
+      },
+      {
+        "min": 12,
+        "valA": 60,
+        "valB": 40,
+        "event": "goal"
+      },
+      {
+        "min": 14,
+        "valA": 65,
+        "valB": 35,
+        "event": "goal"
+      },
+      {
+        "min": 15,
+        "valA": 50,
+        "valB": 50,
+        "event": "goal"
+      },
+      {
+        "min": 16,
+        "valA": 40,
+        "valB": 60,
+        "event": null
+      },
+      {
+        "min": 17,
+        "valA": 60,
+        "valB": 40,
+        "event": "goal"
       }
     ],
     "heatmapData": {
@@ -6289,26 +6377,385 @@
     },
     "shots": [
       {
-        "id": "s1",
         "minute": "00:39",
         "team": "10F",
         "player": "10F #10",
         "number": 10,
         "outcome": "goal",
+        "xg": 0.35,
+        "xgot": 0.85,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 85,
+        "pitchY": 50,
+        "goalX": 95,
+        "goalY": 45,
+        "desc": "10F komandası qol vurur.",
+        "id": "s1"
+      },
+      {
+        "minute": "01:11",
+        "team": "10H",
+        "player": "10H #10",
+        "number": 10,
+        "outcome": "goal",
+        "xg": 0.4,
+        "xgot": 0.9,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sağ",
+        "pitchX": 80,
+        "pitchY": 55,
+        "goalX": 95,
+        "goalY": 55,
+        "desc": "10H komandası qol vurur.",
+        "id": "s2"
+      },
+      {
+        "minute": "02:48",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.25,
+        "xgot": 0.6,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Mərkəz",
+        "pitchX": 75,
+        "pitchY": 45,
+        "goalX": 90,
+        "goalY": 50,
+        "desc": "Qapıçı topu saxlayır.",
+        "id": "s3"
+      },
+      {
+        "minute": "03:03",
+        "team": "10H",
+        "player": "10H #10",
+        "number": 10,
+        "outcome": "goal",
         "xg": 0.45,
-        "xgot": 0.92,
+        "xgot": 0.95,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 88,
+        "pitchY": 48,
+        "goalX": 95,
+        "goalY": 40,
+        "desc": "10H komandası qol vurur.",
+        "id": "s4"
+      },
+      {
+        "minute": "04:02",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.15,
+        "xgot": 0.45,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Mərkəz",
+        "pitchX": 85,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 50,
+        "desc": "10F #10 qapıçıya zərbə endirdi",
+        "id": "s5"
+      },
+      {
+        "minute": "04:16",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
+        "outcome": "saved",
+        "xg": 0.22,
+        "xgot": 0.55,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 80,
+        "pitchY": 40,
+        "goalX": 20,
+        "goalY": 80,
+        "desc": "10H #7 qapıçı tərəfindən saxlanılan zərbə",
+        "id": "s6"
+      },
+      {
+        "minute": "04:29",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "goal",
+        "xg": 0.35,
+        "xgot": 0.85,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Yuxarı Sağ",
+        "pitchX": 70,
+        "pitchY": 50,
+        "goalX": 90,
+        "goalY": 20,
+        "desc": "10F #10 qol vurdu",
+        "id": "s7"
+      },
+      {
+        "minute": "04:53",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
+        "outcome": "goal",
+        "xg": 0.28,
+        "xgot": 0.75,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sağ",
+        "pitchX": 75,
+        "pitchY": 55,
+        "goalX": 80,
+        "goalY": 80,
+        "desc": "10H #7 qol vurdu",
+        "id": "s8"
+      },
+      {
+        "minute": "05:12",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "goal",
+        "xg": 0.4,
+        "xgot": 0.9,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Mərkəz",
+        "pitchX": 85,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 50,
+        "desc": "10F #10 qol vurdu",
+        "id": "s9"
+      },
+      {
+        "minute": "07:28",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
+        "outcome": "goal",
+        "xg": 0.3,
+        "xgot": 0.8,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 80,
+        "pitchY": 45,
+        "goalX": 20,
+        "goalY": 80,
+        "desc": "10H #7 qol vurdu",
+        "id": "s10"
+      },
+      {
+        "minute": "08:12",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.15,
+        "xgot": 0.45,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 70,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 80,
+        "desc": "10F #10-un qapıya zərbəsi qapıçı tərəfindən dəf edildi.",
+        "id": "s11"
+      },
+      {
+        "minute": "08:47",
+        "team": "10H",
+        "player": "10H #45",
+        "number": 45,
+        "outcome": "miss",
+        "xg": 0.08,
+        "xgot": 0,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Yuxarı Sağ",
+        "pitchX": 80,
+        "pitchY": 30,
+        "goalX": 90,
+        "goalY": 20,
+        "desc": "10H #45-in qapıdan kənar zərbəsi.",
+        "id": "s12"
+      },
+      {
+        "minute": "09:10",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.12,
+        "xgot": 0.35,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 75,
+        "pitchY": 60,
+        "goalX": 20,
+        "goalY": 80,
+        "desc": "10F #10-un zərbəsi qapıçı tərəfindən tutuldu.",
+        "id": "s13"
+      },
+      {
+        "minute": "09:20",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.18,
+        "xgot": 0.5,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 70,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 80,
+        "desc": "10F #10-un qapıya zərbəsi qapıçı tərəfindən dəf edildi.",
+        "id": "s14"
+      },
+      {
+        "minute": "10:11",
+        "team": "10H",
+        "player": "10H #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.1,
+        "xgot": 0.3,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 70,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 80,
+        "desc": "10H #10-un zərbəsi qapıçı tərəfindən dəf edildi.",
+        "id": "s15"
+      },
+      {
+        "minute": "10:35",
+        "team": "10H",
+        "player": "10H #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.14,
+        "xgot": 0.4,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sağ",
+        "pitchX": 75,
+        "pitchY": 40,
+        "goalX": 80,
+        "goalY": 80,
+        "desc": "10H #10-un zərbəsi qapıçı tərəfindən tutuldu.",
+        "id": "s16"
+      },
+      {
+        "minute": "10:51",
+        "team": "10H",
+        "player": "10H #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.12,
+        "xgot": 0.35,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 70,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 80,
+        "desc": "10H #10-un zərbəsi qapıçı tərəfindən dəf edildi.",
+        "id": "s17"
+      },
+      {
+        "minute": "11:22",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.2,
+        "xgot": 0.6,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sağ",
+        "pitchX": 75,
+        "pitchY": 45,
+        "goalX": 80,
+        "goalY": 80,
+        "desc": "10F #10-un zərbəsi qapıçı tərəfindən dəf edildi.",
+        "id": "s18"
+      },
+      {
+        "minute": "12:08",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "goal",
+        "xg": 0.45,
+        "xgot": 0.85,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
         "goalZone": "Aşağı Mərkəz",
         "pitchX": 85,
         "pitchY": 50,
         "goalX": 50,
-        "goalY": 80,
-        "desc": "Uzaq məsafədən dəqiq zərbə ilə qol."
+        "goalY": 90,
+        "desc": "10F komandası qol vurur",
+        "id": "s19"
       },
       {
-        "id": "s2",
-        "minute": "01:11",
+        "minute": "12:38",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.35,
+        "xgot": 0.55,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 80,
+        "pitchY": 40,
+        "goalX": 20,
+        "goalY": 80,
+        "desc": "Qapıçı topu qaytarır",
+        "id": "s20"
+      },
+      {
+        "minute": "13:53",
+        "team": "10F",
+        "player": "10F #10",
+        "number": 10,
+        "outcome": "saved",
+        "xg": 0.25,
+        "xgot": 0.45,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 82,
+        "pitchY": 55,
+        "goalX": 50,
+        "goalY": 85,
+        "desc": "Qapıçı növbəti zərbəni dəf edir",
+        "id": "s21"
+      },
+      {
+        "minute": "14:03",
         "team": "10F",
         "player": "10F #10",
         "number": 10,
@@ -6317,179 +6764,144 @@
         "xgot": 0.95,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
-        "goalZone": "Yuxarı Sol",
-        "pitchX": 80,
+        "goalZone": "Aşağı Sağ",
+        "pitchX": 88,
         "pitchY": 45,
-        "goalX": 20,
-        "goalY": 20,
-        "desc": "Müdafiəçini keçərək qapının yuxarı küncünə vurdu."
+        "goalX": 80,
+        "goalY": 90,
+        "desc": "10F komandası ikinci qolu vurur",
+        "id": "s22"
       },
       {
-        "id": "s3",
-        "minute": "02:48",
-        "team": "10F",
-        "player": "10F #10",
-        "number": 10,
+        "minute": "15:03",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
         "outcome": "goal",
-        "xg": 0.6,
-        "xgot": 0.98,
+        "xg": 0.4,
+        "xgot": 0.8,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
-        "goalZone": "Aşağı Sağ",
-        "pitchX": 75,
-        "pitchY": 55,
-        "goalX": 85,
-        "goalY": 85,
-        "desc": "Qapıçı ilə təkbətək çıxaraq qol vurdu."
+        "goalZone": "Yuxarı Mərkəz",
+        "pitchX": 85,
+        "pitchY": 50,
+        "goalX": 50,
+        "goalY": 20,
+        "desc": "10H komandası qol vurur",
+        "id": "s23"
       },
       {
-        "id": "s4",
-        "minute": "03:34",
+        "minute": "15:24",
         "team": "10F",
         "player": "10F #10",
         "number": 10,
-        "outcome": "goal",
+        "outcome": "saved",
         "xg": 0.3,
-        "xgot": 0.85,
+        "xgot": 0.5,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Aşağı Sol",
+        "pitchX": 78,
+        "pitchY": 48,
+        "goalX": 25,
+        "goalY": 80,
+        "desc": "Qapıçı zərbəni saxlayır",
+        "id": "s24"
+      },
+      {
+        "minute": "16:06",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
+        "outcome": "saved",
+        "xg": 0.15,
+        "xgot": 0.45,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
         "goalZone": "Aşağı Mərkəz",
         "pitchX": 70,
-        "pitchY": 40,
+        "pitchY": 50,
         "goalX": 50,
         "goalY": 80,
-        "desc": "Cərimə meydançasının kənarından zərbə."
+        "desc": "Qapıçı topu asanlıqla tutur",
+        "id": "s25"
       },
       {
-        "id": "s5",
-        "minute": "04:54",
+        "minute": "16:21",
         "team": "10F",
         "player": "10F #10",
         "number": 10,
-        "outcome": "goal",
-        "xg": 0.4,
-        "xgot": 0.9,
+        "outcome": "miss",
+        "xg": 0.12,
+        "xgot": 0,
+        "situation": "Açıq Oyun",
+        "shotType": "Sağ Ayaq",
+        "goalZone": "Yuxarı Sağ",
+        "pitchX": 65,
+        "pitchY": 30,
+        "goalX": 90,
+        "goalY": 20,
+        "desc": "Zərbə qapıdan xeyli aralı keçir",
+        "id": "s26"
+      },
+      {
+        "minute": "16:35",
+        "team": "10H",
+        "player": "10H #7",
+        "number": 7,
+        "outcome": "blocked",
+        "xg": 0.18,
+        "xgot": 0,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
         "goalZone": "Aşağı Sol",
-        "pitchX": 82,
-        "pitchY": 52,
-        "goalX": 15,
-        "goalY": 85,
-        "desc": "Qapıçının yanından keçən zərbə."
+        "pitchX": 75,
+        "pitchY": 60,
+        "goalX": 20,
+        "goalY": 80,
+        "desc": "Müdafiəçi zərbənin qarşısını kəsir",
+        "id": "s27"
       },
       {
-        "id": "s6",
-        "minute": "05:12",
-        "team": "10F",
-        "player": "10F #10",
-        "number": 10,
-        "outcome": "goal",
-        "xg": 0.5,
-        "xgot": 0.94,
-        "situation": "Açıq Oyun",
-        "shotType": "Sağ Ayaq",
-        "goalZone": "Yuxarı Mərkəz",
-        "pitchX": 78,
-        "pitchY": 48,
-        "goalX": 50,
-        "goalY": 10,
-        "desc": "Güclü zərbə ilə qapının tavanına."
-      },
-      {
-        "id": "s7",
-        "minute": "07:28",
+        "minute": "16:45",
         "team": "10F",
         "player": "10F #10",
         "number": 10,
         "outcome": "goal",
         "xg": 0.35,
-        "xgot": 0.88,
+        "xgot": 0.95,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
         "goalZone": "Aşağı Sağ",
         "pitchX": 80,
-        "pitchY": 45,
-        "goalX": 80,
-        "goalY": 80,
-        "desc": "Qapıçının səhvini dəyərləndirdi."
-      },
-      {
-        "id": "s8",
-        "minute": "10:11",
-        "team": "10F",
-        "player": "10F #10",
-        "number": 10,
-        "outcome": "goal",
-        "xg": 0.45,
-        "xgot": 0.92,
-        "situation": "Açıq Oyun",
-        "shotType": "Sağ Ayaq",
-        "goalZone": "Aşağı Mərkəz",
-        "pitchX": 75,
         "pitchY": 50,
-        "goalX": 50,
-        "goalY": 80,
-        "desc": "Yaxın məsafədən dəqiq zərbə."
+        "goalX": 85,
+        "goalY": 85,
+        "desc": "Qapıçının sağından qola çevrilən zərbə",
+        "id": "s28"
       },
       {
-        "id": "s9",
-        "minute": "12:08",
-        "team": "10F",
-        "player": "10F #10",
-        "number": 10,
-        "outcome": "goal",
-        "xg": 0.5,
-        "xgot": 0.95,
-        "situation": "Açıq Oyun",
-        "shotType": "Sağ Ayaq",
-        "goalZone": "Aşağı Sol",
-        "pitchX": 85,
-        "pitchY": 45,
-        "goalX": 20,
-        "goalY": 80,
-        "desc": "Qapıçını aldadaraq qol vurdu."
-      },
-      {
-        "id": "s10",
-        "minute": "12:47",
-        "team": "10F",
-        "player": "10F #10",
-        "number": 10,
-        "outcome": "goal",
-        "xg": 0.4,
-        "xgot": 0.9,
-        "situation": "Açıq Oyun",
-        "shotType": "Sağ Ayaq",
-        "goalZone": "Aşağı Mərkəz",
-        "pitchX": 70,
-        "pitchY": 55,
-        "goalX": 50,
-        "goalY": 80,
-        "desc": "Komandasının 10-cu qolu."
-      },
-      {
-        "id": "s11",
-        "minute": "15:05",
+        "minute": "17:06",
         "team": "10H",
         "player": "10H #7",
         "number": 7,
-        "outcome": "goal",
-        "xg": 0.25,
-        "xgot": 0.8,
+        "outcome": "saved",
+        "xg": 0.22,
+        "xgot": 0.6,
         "situation": "Açıq Oyun",
         "shotType": "Sağ Ayaq",
-        "goalZone": "Aşağı Sol",
-        "pitchX": 20,
+        "goalZone": "Aşağı Mərkəz",
+        "pitchX": 72,
         "pitchY": 50,
-        "goalX": 15,
-        "goalY": 80,
-        "desc": "10H-in təsəlli qolu."
+        "goalX": 50,
+        "goalY": 85,
+        "desc": "Qapıçı zərbəni qaytarır",
+        "id": "s29"
       }
     ],
     "isRealAnalytics": true,
     "analyticsProvider": "gemini:gemini-3.1-flash-lite",
-    "tacticalSummary": "10F komandası oyuna tam nəzarət edərək, yüksək pressinq və dəqiq ötürmələrlə rəqib müdafiəsini dağıtdı. 10H komandası isə əsasən müdafiəyə fokuslansa da, əks-hücumlarda effektiv ola bilmədi.",
+    "tacticalSummary": "10F (16 zərbə, 4.52 xG) və 10H (13 zərbə, 3.04 xG) arasında 5 mərhələli video analiz əsasında hazırlanmış tam Sofascore hesabatı.",
     "videoUrl": "https://www.youtube.com/watch?v=-i86WNN5p9o"
   },
   "m_yt_2023_8e_7e_3_c_9": {

@@ -245,13 +245,17 @@ def call_gemini(
     model: str,
     api_key: str,
     youtube_url: str | None = None,
+    start_sec: int | None = None,
+    end_sec: int | None = None,
 ) -> dict:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     if youtube_url and not sheets:
-        parts = [
-            {"file_data": {"file_uri": youtube_url}},
-            {"text": prompt},
-        ]
+        file_part: dict = {"file_data": {"file_uri": youtube_url}}
+        if start_sec is not None and end_sec is not None:
+            file_part["video_metadata"] = {
+                "start_offset": f"{start_sec}s",
+                "end_offset": f"{end_sec}s",
+            }
+        parts = [file_part, {"text": prompt}]
     else:
         parts = [{"text": prompt}]
         for label, b64 in (sheets or []):
@@ -261,7 +265,7 @@ def call_gemini(
     payload = {
         "contents": [{"parts": parts}],
         "generationConfig": {
-            "temperature": 0.2,
+            "temperature": 0.15,
             "maxOutputTokens": 8192,
             "responseMimeType": "application/json",
         },
@@ -270,10 +274,11 @@ def call_gemini(
     last_err = None
     for idx, cur_model in enumerate(fallback_models):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{cur_model}:generateContent?key={api_key}"
+        window_tag = f" [{format_mmss(start_sec)}-{format_mmss(end_sec)}]" if start_sec is not None and end_sec is not None else ""
         if idx > 0:
-            print(f"  -> Retrying with fallback model ({cur_model})...")
+            print(f"  -> Retrying{window_tag} with fallback model ({cur_model})...")
         elif youtube_url and not sheets:
-            print(f"[2/3] Analyzing YouTube video directly via Gemini ({cur_model}) — zero download needed...")
+            print(f"  -> Scanning YouTube{window_tag} via {cur_model}...")
         else:
             print(f"[3/4] Sending {len(sheets or [])} storyboards to Gemini ({cur_model})...")
         resp = requests.post(url, json=payload, timeout=300)
@@ -285,6 +290,156 @@ def call_gemini(
         if resp.status_code not in (429, 500, 503):
             break
     raise RuntimeError(last_err)
+
+
+def build_chunk_prompt(team_a: str, team_b: str, start_sec: int, end_sec: int) -> str:
+    return f"""You are a meticulous football video analyst logging EVERY SINGLE MATCH EVENT in this 4-minute clip ({format_mmss(start_sec)} to {format_mmss(end_sec)}) of a 5v5 school minifootball match: {team_a} vs {team_b}.
+
+DO NOT SKIP non-goal shots! Log EVERY shot attempt (goals, goalkeeper saves, shots off target, blocked shots, woodwork), every corner, every foul, and every yellow/red card you see in this exact time window.
+
+Return ONLY valid JSON:
+{{
+  "possession": [50, 50],
+  "corners": [0, 0],
+  "fouls": [0, 0],
+  "yellowCards": [0, 0],
+  "redCards": [0, 0],
+  "shots": [
+    {{
+      "minute": "02:15",
+      "team": "{team_a}",
+      "player": "{team_a} #10",
+      "number": 10,
+      "outcome": "saved",
+      "xg": 0.24,
+      "xgot": 0.65,
+      "situation": "Açıq Oyun",
+      "shotType": "Sağ Ayaq",
+      "goalZone": "Aşağı Sağ",
+      "pitchX": 74,
+      "pitchY": 48,
+      "goalX": 78,
+      "goalY": 72,
+      "desc": "Azərbaycanca qısa təsvir"
+    }}
+  ],
+  "commentary": [
+    {{
+      "min": 2,
+      "timestamp": "02:15",
+      "type": "save",
+      "isKey": true,
+      "team": "{team_a}",
+      "player": "{team_a} #10",
+      "title": "Qapıçı Seyvi",
+      "desc": "Azərbaycanca qısa təsvir"
+    }}
+  ],
+  "momentum": [
+    {{ "min": {max(1, start_sec // 60 + 2)}, "valA": 55, "valB": 45, "event": null }}
+  ]
+}}
+
+Rules:
+- `outcome` must be one of: "goal", "saved", "miss", "post", "blocked".
+- `commentary.type` must be one of: "goal", "save", "shot", "card_yellow", "card_red", "sub", "foul".
+- Log EVERY visible shot attempt in this clip (usually 4 to 10 shots per 4-minute 5v5 segment), NOT just goals."""
+
+
+def analyze_youtube_chunked(
+    youtube_url: str,
+    team_a: str,
+    team_b: str,
+    duration_min: int,
+    chunk_min: int,
+    model: str,
+    api_key: str,
+    score_a: int | None,
+    score_b: int | None,
+) -> dict:
+    """Scan a YouTube match in focused N-minute windows and deterministically aggregate Sofascore stats."""
+    total_sec = duration_min * 60
+    chunk_sec = chunk_min * 60
+    windows = [(s, min(total_sec, s + chunk_sec)) for s in range(0, total_sec, chunk_sec)]
+    print(f"[2/3] Precision Chunked Scan: {len(windows)} windows x {chunk_min}m ({duration_min}m total)...")
+
+    all_shots, all_comm, all_mom = [], [], []
+    poss_samples = []
+    corners = [0, 0]
+    fouls = [0, 0]
+    yellows = [0, 0]
+    reds = [0, 0]
+
+    for s, e in windows:
+        cp = build_chunk_prompt(team_a, team_b, s, e)
+        res = call_gemini(None, cp, model, api_key, youtube_url=youtube_url, start_sec=s, end_sec=e)
+        all_shots.extend(res.get("shots", []))
+        all_comm.extend(res.get("commentary", []))
+        all_mom.extend(res.get("momentum", []))
+        p = res.get("possession")
+        if isinstance(p, list) and len(p) == 2:
+            poss_samples.append((float(p[0]), float(p[1])))
+        for arr, target in [(res.get("corners"), corners), (res.get("fouls"), fouls), (res.get("yellowCards"), yellows), (res.get("redCards"), reds)]:
+            if isinstance(arr, list) and len(arr) == 2:
+                target[0] += int(arr[0] or 0)
+                target[1] += int(arr[1] or 0)
+
+    # Deterministically compute exact shot/save/xG totals from logged shots
+    for idx, sh in enumerate(all_shots, 1):
+        sh["id"] = f"s{idx}"
+
+    def count_team(t_name: str):
+        ts = [sh for sh in all_shots if sh.get("team") == t_name]
+        goals = sum(1 for sh in ts if sh.get("outcome") == "goal")
+        saved = sum(1 for sh in ts if sh.get("outcome") == "saved")
+        miss = sum(1 for sh in ts if sh.get("outcome") in ("miss", "post"))
+        blocked = sum(1 for sh in ts if sh.get("outcome") == "blocked")
+        xg = round(sum(float(sh.get("xg") or 0.12) for sh in ts), 2)
+        big = sum(1 for sh in ts if float(sh.get("xg") or 0) >= 0.30 or sh.get("outcome") == "goal")
+        big_missed = max(0, big - goals)
+        return {
+            "total": len(ts),
+            "onTarget": goals + saved,
+            "offTarget": miss,
+            "blocked": blocked,
+            "savedByOpp": saved,
+            "xg": xg,
+            "big": big,
+            "bigMissed": big_missed,
+            "goals": goals,
+        }
+
+    ca, cb = count_team(team_a), count_team(team_b)
+    poss_a = int(round(sum(p[0] for p in poss_samples) / len(poss_samples))) if poss_samples else 50
+    poss_b = 100 - poss_a
+
+    return {
+        "scoreA": score_a if score_a is not None else ca["goals"],
+        "scoreB": score_b if score_b is not None else cb["goals"],
+        "tacticalSummary": f"{team_a} ({ca['total']} zərbə, {ca['xg']} xG) və {team_b} ({cb['total']} zərbə, {cb['xg']} xG) arasında {len(windows)} mərhələli video analiz əsasında hazırlanmış tam Sofascore hesabatı.",
+        "teamRatings": {
+            "teamA": round(min(9.5, max(5.2, 6.6 + (ca["xg"] - cb["xg"]) * 0.35)), 1),
+            "teamB": round(min(9.5, max(5.2, 6.6 + (cb["xg"] - ca["xg"]) * 0.35)), 1),
+        },
+        "stats": {
+            "possession": [poss_a, poss_b],
+            "xg": [ca["xg"], cb["xg"]],
+            "totalShots": [ca["total"], cb["total"]],
+            "shotsOnTarget": [ca["onTarget"], cb["onTarget"]],
+            "shotsOffTarget": [ca["offTarget"], cb["offTarget"]],
+            "blockedShots": [ca["blocked"], cb["blocked"]],
+            "bigChances": [ca["big"], cb["big"]],
+            "bigChancesMissed": [ca["bigMissed"], cb["bigMissed"]],
+            "saves": [cb["savedByOpp"], ca["savedByOpp"]],
+            "corners": corners,
+            "fouls": fouls,
+            "yellowCards": yellows,
+            "redCards": reds,
+        },
+        "shots": all_shots,
+        "commentary": all_comm,
+        "momentum": all_mom,
+    }
 
 
 def call_deepseek(sheets: list[tuple[str, str]], prompt: str, model: str, api_key: str, base_url: str) -> dict:
@@ -397,6 +552,8 @@ def main():
     parser.add_argument("--deepseek-base-url", default="https://api.deepseek.com/v1", help="OpenAI-compatible DeepSeek endpoint")
     parser.add_argument("--interval", type=float, default=4.0, help="Seconds between sampled frames (default: 4.0)")
     parser.add_argument("--max-sheets", type=int, default=45, help="Max 3x2 storyboard sheets to send (default: 45)")
+    parser.add_argument("--chunk-minutes", type=int, default=4, help="Window size in minutes for chunked YouTube precision scan (0 = single pass)")
+    parser.add_argument("--duration-minutes", type=int, default=20, help="Total video duration in minutes for chunked scan (default: 20)")
     parser.add_argument("--with-heatmap", action="store_true", help="Also run optional YOLO+ByteTrack heatmap extraction")
     args = parser.parse_args()
 
@@ -416,8 +573,14 @@ def main():
     heatmap_data = None
 
     if args.provider == "gemini" and args.youtube and not args.video and not args.with_heatmap:
-        # Fast zero-download direct YouTube analysis via Gemini native video understanding
-        parsed = call_gemini(None, prompt, model, api_key, youtube_url=args.youtube)
+        if args.chunk_minutes > 0:
+            parsed = analyze_youtube_chunked(
+                args.youtube, args.team_a, args.team_b,
+                args.duration_minutes, args.chunk_minutes,
+                model, api_key, args.score_a, args.score_b,
+            )
+        else:
+            parsed = call_gemini(None, prompt, model, api_key, youtube_url=args.youtube)
     else:
         with tempfile.TemporaryDirectory() as tmpdir:
             video_path = args.video or download_youtube(args.youtube, tmpdir)
