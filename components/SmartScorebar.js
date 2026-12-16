@@ -104,8 +104,9 @@ export default function SmartScorebar({
 
         <!-- Hanging PL Purple Clock / Status Pill (Cleanly below crest) -->
         <div
-          className="font-broadcast"
           style=${{
+            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
+            fontWeight: 800,
             position: 'absolute',
             left: 140,
             top: 52,
@@ -160,8 +161,8 @@ export default function SmartScorebar({
             />
           `}
           <span
-            className="font-broadcast"
             style=${{
+              fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
               fontSize: codeA.length > 4 ? 17 : 22,
               lineHeight: 1,
               fontWeight: 900,
@@ -188,8 +189,8 @@ export default function SmartScorebar({
           }}
         >
           <span
-            className="font-broadcast"
             style=${{
+              fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
               fontSize: codeB.length > 4 ? 17 : 22,
               lineHeight: 1,
               fontWeight: 900,
@@ -203,8 +204,9 @@ export default function SmartScorebar({
 
         <!-- Giant 3D Extruded Home Score (Hugging Center Crest) -->
         <div
-          className="font-broadcast tabular-nums"
+          className="tabular-nums"
           style=${{
+            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
             position: 'absolute',
             left: 112,
             top: 1,
@@ -226,8 +228,9 @@ export default function SmartScorebar({
 
         <!-- Giant 3D Extruded Away Score (Hugging Center Crest) -->
         <div
-          className="font-broadcast tabular-nums"
+          className="tabular-nums"
           style=${{
+            fontFamily: "'Poppins', 'PremierLeague-Bold', sans-serif",
             position: 'absolute',
             left: 200,
             top: 1,

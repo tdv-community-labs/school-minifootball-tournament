@@ -126,6 +126,7 @@ export default function App() {
   });
   const [years, setYears] = useState([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isAdminAuthorized, setIsAdminAuthorized] = useState(() => isSessionValid());
   const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
   const [inputPassword, setInputPassword] = useState('');
@@ -147,7 +148,7 @@ export default function App() {
   };
 
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('btl_theme') || localStorage.getItem('tdv_theme') || 'system';
+    return localStorage.getItem('btl_theme') || localStorage.getItem('tdv_theme') || 'dark';
   });
 
   const applyTheme = (currentTheme) => {
@@ -457,134 +458,137 @@ export default function App() {
               })}
             </nav>
 
-            <!-- Right Controls: always visible (desktop + mobile) -->
-            <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
-              ${isAdminAuthorized && html`
-                <button
-                  type="button"
-                  onClick=${() => handleTabChange('admin')}
-                  title=${t('navAdmin', lang)}
-                  className=${`p-2 rounded-lg border text-xs font-bold cursor-pointer pressable ${
-                    activeTab === 'admin'
-                      ? 'bg-purple-600 text-white border-purple-500'
-                      : 'bg-zinc-100 dark:bg-[#240028] text-zinc-600 dark:text-white/80 border-zinc-200/80 dark:border-white/15 hover:border-[#00FF85]/50'
-                  }`}
-                >
-                  <${IconAdmin} className="w-4 h-4" />
-                </button>
-              `}
-              <!-- Active User Profile Chip & Logout -->
-              ${userSession ? html`
-                <div className="flex items-center gap-1 sm:gap-1.5 bg-zinc-100 dark:bg-[#240028] border border-zinc-200/80 dark:border-white/15 px-1.5 sm:px-2.5 py-1 rounded-lg">
-                  <div className="w-5 h-5 rounded bg-purple-600/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs uppercase">
-                    ${(userSession.fullName || userSession.username || 'T').slice(0, 1)}
-                  </div>
-                  <div className="flex flex-col text-left leading-tight hidden md:flex">
-                    <span className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 truncate max-w-[100px]">${userSession.fullName || userSession.username}</span>
-                    <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-semibold">${userSession.schoolClass || 'Oyunçu'}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick=${() => { authService.logout(); setUserSession(null); }}
-                    title="Çıxış (Girişi kilidlə)"
-                    className="ml-0.5 p-1 text-rose-500 hover:text-rose-400 transition-colors cursor-pointer"
-                  >
-                    <i className="fas fa-sign-out-alt text-xs"></i>
-                  </button>
-                </div>
-              ` : null}
-
-              <!-- Global Search Bar Trigger -->
+            <!-- Right Controls: Clean Search + Profile SVG Dropdown (Settings/Lang/Theme/Logout inside) -->
+            <div className="flex items-center gap-2 shrink-0 relative">
+              <!-- Compact Search Icon Trigger -->
               <button
                 type="button"
                 onClick=${() => setIsSearchOpen(true)}
                 title=${lang === 'az' ? 'Axtarış (Ctrl+K)' : 'Search (Ctrl+K)'}
-                className="flex items-center gap-2 bg-zinc-100/90 dark:bg-[#240028] hover:bg-zinc-200/80 dark:hover:bg-[#38003C] text-zinc-600 dark:text-white/80 p-2 sm:px-3 sm:py-1.5 rounded-lg border border-zinc-200/80 dark:border-white/15 hover:border-[#00FF85]/50 text-xs font-semibold cursor-pointer pressable"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 hover:border-[#00FF85]/60 flex items-center justify-center transition cursor-pointer pressable"
               >
-                <${IconSearch} className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                <span className="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Axtar...' : 'Search...'}</span>
-                <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-white/[0.06] text-zinc-400 border border-zinc-200 dark:border-white/[0.1] leading-none">
-                  Ctrl K
-                </kbd>
+                <${IconSearch} className="w-4 h-4 text-[#00FF85]" />
               </button>
 
-              <!-- Language Switcher -->
-              <div className="hidden sm:flex items-center bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl/80 border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-0.5 space-x-0.5">
-                <button
-                  type="button"
-                  title="English"
-                  onClick=${() => handleLangChange('en')}
-                  className=${`px-2 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer ${
-                    lang === 'en'
-                      ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-xs'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span className="text-[11px] uppercase font-bold">EN</span>
-                </button>
-                <button
-                  type="button"
-                  title="Azərbaycan dili"
-                  onClick=${() => handleLangChange('az')}
-                  className=${`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center cursor-pointer ${
-                    lang === 'az'
-                      ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-xs'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span className="text-[11px] uppercase font-bold">AZ</span>
-                </button>
-              </div>
+              <!-- Single Clean Profile SVG Button (Opens Settings & Profile Dropdown) -->
+              <button
+                type="button"
+                onClick=${() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                aria-expanded=${isProfileMenuOpen}
+                title=${lang === 'az' ? 'Profil və Ayarlar' : 'Profile & Settings'}
+                className=${`w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer pressable border ${
+                  isProfileMenuOpen
+                    ? 'bg-[#00FF85] text-[#19001B] border-[#00FF85] shadow-[0_0_16px_rgba(0,255,133,0.45)]'
+                    : 'bg-[#28002C] hover:bg-[#38003C] text-white border-white/20 hover:border-[#00FF85]/60'
+                }`}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </button>
 
-              <!-- Theme Switcher -->
-              <div className="hidden sm:flex items-center bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl/80 border border-zinc-200/80 dark:border-white/[0.08] rounded-xl p-0.5 space-x-0.5">
-                <button
-                  type="button"
-                  title=${t('themeSystem', lang)}
-                  onClick=${() => handleThemeChange('system')}
-                  className=${`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    theme === 'system'
-                      ? 'bg-white dark:bg-zinc-800 text-purple-600 dark:text-purple-400 shadow-xs'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  <i className="fas fa-desktop text-xs"></i>
-                </button>
-                <button
-                  type="button"
-                  title=${t('themeLight', lang)}
-                  onClick=${() => handleThemeChange('light')}
-                  className=${`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    theme === 'light'
-                      ? 'bg-white dark:bg-zinc-800 text-amber-500 shadow-xs'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  <i className="fas fa-sun text-xs"></i>
-                </button>
-                <button
-                  type="button"
-                  title=${t('themeDark', lang)}
-                  onClick=${() => handleThemeChange('dark')}
-                  className=${`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    theme === 'dark'
-                      ? 'bg-white dark:bg-zinc-800 text-purple-400 shadow-xs'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  <i className="fas fa-moon text-xs"></i>
-                </button>
-              </div>
+              <!-- Profile & Settings Dropdown Popover -->
+              ${isProfileMenuOpen && html`
+                <div className="fixed inset-0 z-40" onClick=${() => setIsProfileMenuOpen(false)}></div>
+                <div className="absolute right-0 top-12 z-50 w-64 rounded-xl bg-[#19001B] border border-white/15 shadow-2xl shadow-black/80 overflow-hidden animate-scaleIn text-white">
+                  <!-- User Identity Header -->
+                  <div className="px-4 py-3 bg-[#38003C] border-b border-white/10 flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-[#00FF85]/15 border border-[#00FF85]/50 text-[#00FF85] flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-broadcast text-sm text-white truncate">
+                        ${userSession ? (userSession.fullName || userSession.username) : 'TDV Qonaq'}
+                      </div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#00FF85]">
+                        ${userSession?.schoolClass || (lang === 'az' ? 'Oyunçu Profili' : 'Player Profile')}
+                      </div>
+                    </div>
+                  </div>
 
-              <!-- Mobile Hamburger -->
-              <div className="flex sm:hidden items-center space-x-1">
-                <button
-                  onClick=${() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  className="p-2 rounded-xl bg-zinc-100 dark:bg-[#080808] dark:backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 cursor-pointer"
-                >
-                  <i className=${`fas ${isMobileMenuOpen ? 'fa-times' : 'fa-bars'} text-sm`}></i>
-                </button>
-              </div>
+                  <div className="p-3 space-y-3">
+                    <!-- Language Toggle -->
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-broadcast uppercase tracking-wider text-white/65">
+                        ${lang === 'az' ? 'Dil' : 'Language'}
+                      </span>
+                      <div className="flex items-center bg-black/50 border border-white/10 rounded-lg p-0.5 gap-0.5">
+                        <button
+                          type="button"
+                          onClick=${() => handleLangChange('az')}
+                          className=${`px-2.5 py-1 rounded-md text-[11px] font-broadcast uppercase cursor-pointer ${
+                            lang === 'az' ? 'bg-[#00FF85] text-[#19001B]' : 'text-white/65 hover:text-white'
+                          }`}
+                        >AZ</button>
+                        <button
+                          type="button"
+                          onClick=${() => handleLangChange('en')}
+                          className=${`px-2.5 py-1 rounded-md text-[11px] font-broadcast uppercase cursor-pointer ${
+                            lang === 'en' ? 'bg-[#00FF85] text-[#19001B]' : 'text-white/65 hover:text-white'
+                          }`}
+                        >EN</button>
+                      </div>
+                    </div>
+
+                    <!-- Theme Toggle (Dark PL Default) -->
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-broadcast uppercase tracking-wider text-white/65">
+                        ${lang === 'az' ? 'Tema' : 'Theme'}
+                      </span>
+                      <div className="flex items-center bg-black/50 border border-white/10 rounded-lg p-0.5 gap-0.5">
+                        <button
+                          type="button"
+                          onClick=${() => handleThemeChange('dark')}
+                          className=${`px-2.5 py-1 rounded-md text-[11px] font-broadcast uppercase flex items-center gap-1 cursor-pointer ${
+                            theme === 'dark' || theme === 'system' ? 'bg-[#00FF85] text-[#19001B]' : 'text-white/65 hover:text-white'
+                          }`}
+                        >
+                          <i className="fas fa-moon text-[10px]"></i>
+                          <span>${lang === 'az' ? 'Tünd' : 'Dark'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick=${() => handleThemeChange('light')}
+                          className=${`px-2.5 py-1 rounded-md text-[11px] font-broadcast uppercase flex items-center gap-1 cursor-pointer ${
+                            theme === 'light' ? 'bg-[#00FF85] text-[#19001B]' : 'text-white/65 hover:text-white'
+                          }`}
+                        >
+                          <i className="fas fa-sun text-[10px]"></i>
+                          <span>${lang === 'az' ? 'Açıq' : 'Light'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Admin & Logout Actions -->
+                    <div className="pt-2 border-t border-white/10 space-y-1.5">
+                      ${isAdminAuthorized && html`
+                        <button
+                          type="button"
+                          onClick=${() => { handleTabChange('admin'); setIsProfileMenuOpen(false); }}
+                          className="w-full px-3 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-left text-xs font-broadcast uppercase tracking-wider text-white flex items-center gap-2 cursor-pointer"
+                        >
+                          <${IconAdmin} className="w-3.5 h-3.5 text-[#00FF85]" />
+                          <span>${t('navAdmin', lang)}</span>
+                        </button>
+                      `}
+                      ${userSession && html`
+                        <button
+                          type="button"
+                          onClick=${() => { authService.logout(); setUserSession(null); setIsProfileMenuOpen(false); }}
+                          className="w-full px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-left text-xs font-broadcast uppercase tracking-wider text-rose-300 flex items-center gap-2 cursor-pointer"
+                        >
+                          <i className="fas fa-sign-out-alt text-xs"></i>
+                          <span>${lang === 'az' ? 'Çıxış Et' : 'Sign Out'}</span>
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              `}
             </div>
 
           </div>
