@@ -116,10 +116,8 @@ export default function PL2026LineupStage({
 
     const assets = {
       schoolLogo: logoImgRef.current || null,
-      crestA: null,
-      crestB: null,
-      photosA: {},
-      photosB: {}
+      teamLogos: { A: null, B: null },
+      playerPhotos: { A: [null, null, null, null, null], B: [null, null, null, null, null] }
     };
 
     let rafId = 0;
@@ -163,13 +161,13 @@ export default function PL2026LineupStage({
         </button>
       </div>
 
-      <!-- Exact 16:9 Native 1920x1080 PL 2026 Broadcast Canvas (Fits Viewport Height) -->
-      <div className="relative w-full aspect-video max-h-[64vh] mx-auto bg-[#0b0712] flex items-center justify-center">
+      <!-- Exact 16:9 Native 1920x1080 PL 2026 Broadcast Canvas -->
+      <div className="relative w-full aspect-video bg-[#0b0712]">
         <canvas
           ref=${canvasRef}
           width=${1920}
           height=${1080}
-          className="w-full h-full object-contain block"
+          className="w-full h-full block"
         ></canvas>
       </div>
     </div>
