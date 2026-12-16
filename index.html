@@ -20,10 +20,10 @@
   <meta name="keywords" content="futbol, minifutbol, məktəb turniri, reytinqlər, turnir cədvəli, matçlar">
   <meta name="author" content="TDV Community Labs">
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter (Crisp Azerbaijani diacritics + tabular-nums) -->
+  <!-- Google Fonts: Space Grotesk (Distinctive Geometric Display) + Inter (Clean Data & Azerbaijani UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   
   <meta name="color-scheme" content="light dark">
 
@@ -87,8 +87,8 @@
       theme: {
         extend: {
           fontFamily: {
-            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
-            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -157,6 +157,62 @@
   </style>
 </head>
 <body class="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-zinc-50 dark:bg-[#0B0E17] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-purple-600 selection:text-white font-sans">
+
+  <!-- TDV Tech Boot Intro (Once per session, clean & snappy) -->
+  <style id="tdv-boot-styles">
+    #tdv-boot-screen {
+      position: fixed; inset: 0; z-index: 9999999;
+      background: #0B0E17; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+    #tdv-boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .tdv-boot-logo {
+      font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 700; letter-spacing: 0.22em;
+      color: rgba(255,255,255,0.12); position: relative; margin-bottom: 14px;
+    }
+    .tdv-boot-logo::before {
+      content: 'TDV TECH'; position: absolute; left: 0; top: 0;
+      width: 0%; height: 100%; color: #ffffff;
+      overflow: hidden; border-right: 2px solid #10b981;
+      animation: tdvFillText 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tdv-boot-log {
+      color: #34d399; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: 0.08em; height: 1.2rem;
+    }
+    @keyframes tdvFillText { 100% { width: 100%; border-right-color: transparent; } }
+  </style>
+  <div id="tdv-boot-screen">
+    <div class="tdv-boot-logo">TDV TECH</div>
+    <div class="tdv-boot-log" id="tdv-boot-text"></div>
+  </div>
+  <script id="tdv-boot-script">
+    (function() {
+      if (sessionStorage.getItem('tdv_booted')) {
+        const boot = document.getElementById('tdv-boot-screen');
+        if (boot) boot.style.display = 'none';
+        return;
+      }
+      const logs = ['TDV TECH • INITIALIZING...', 'LOADING TDVBTLFOOTBALL...', 'READY.'];
+      const textEl = document.getElementById('tdv-boot-text');
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < logs.length) {
+          if (textEl) textEl.innerText = '> ' + logs[i];
+          i++;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            const bootScreen = document.getElementById('tdv-boot-screen');
+            if (bootScreen) bootScreen.classList.add('hidden');
+            sessionStorage.setItem('tdv_booted', 'true');
+          }, 220);
+        }
+      }, 320);
+    })();
+  </script>
 
   <!-- TDV Community Labs Ecosystem Global Bar (Non-sticky so header has full breathing room) -->
   <aside id="tdv-ecosystem-topbar" aria-label="TDV Community Labs Ecosystem Bar" class="bg-white/95 dark:bg-[#08090D] border-b border-zinc-200 dark:border-white/[0.07] py-1 px-3 sm:px-4 text-[11px] relative z-30" style="font-family: 'Barlow', system-ui, sans-serif;">

@@ -581,7 +581,7 @@ export default function Dashboard({
                               </td>
                               <td className="py-2.5 px-2 font-bold text-zinc-900 dark:text-white">
                                 <div className="flex items-center gap-2.5">
-                                  <${ClassCrest} name=${row.class} size="md" />
+                                  <${ClassCrest} name=${row.class} size="md" rank=${idx + 1} />
                                   <span>${row.class}</span>
                                   ${row.group && html`
                                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/[0.07] text-zinc-500 dark:text-zinc-400 uppercase">

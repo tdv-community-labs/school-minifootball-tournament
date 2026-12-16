@@ -54,10 +54,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Typography refinements (Crisp Plus Jakarta Sans / Inter for Azerbaijani diacritics) */
+/* Typography refinements (Space Grotesk Display + Inter UI for crisp Azerbaijani readability) */
 .font-display {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .tracking-tight { letter-spacing: -0.02em; }

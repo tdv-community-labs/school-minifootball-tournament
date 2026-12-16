@@ -162,45 +162,38 @@ export function cleanPlayerName(name) {
     .trim();
 }
 
-// Restrained, architectural dark-metallic class emblem (consistent 60-30-10 discipline)
-const CLASS_DOTS = {
-  A: 'bg-rose-400',
-  B: 'bg-sky-400',
-  C: 'bg-emerald-400',
-  D: 'bg-amber-400',
-  E: 'bg-purple-400',
-  F: 'bg-teal-400',
-  G: 'bg-indigo-400',
-  H: 'bg-fuchsia-400'
-};
-
-export function getClassPalette(teamName) {
-  const str = String(teamName || '').toUpperCase();
-  const letterMatch = str.match(/[A-H]/);
-  const key = letterMatch ? letterMatch[0] : 'E';
+// Rank-based (rütbə) tier styling: #1 Gold, #2 Emerald/Silver, #3 Bronze/Purple, 4+ Clean Metallic
+export function getClassPalette() {
   return {
-    dot: CLASS_DOTS[key] || CLASS_DOTS.E,
+    dot: 'bg-purple-400',
     pill: 'bg-zinc-100 dark:bg-[#1A2033] text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-white/[0.1]'
   };
 }
 
-export const ClassCrest = ({ name, size = 'sm' }) => {
-  const palette = getClassPalette(name);
-  const raw = String(name || '?').replace(/\s+/g, '').toUpperCase();
-  const letter = (raw.match(/[A-Z]/) || [raw.slice(0, 1)])[0];
+export const ClassCrest = ({ name, size = 'sm', rank = null }) => {
+  const label = String(name || '?').replace(/\s+/g, '').slice(0, 5).toUpperCase();
   const sizeClass =
     size === 'lg'
-      ? 'w-8 h-8 text-xs'
+      ? 'h-9 min-w-[2.5rem] px-2 text-xs'
       : size === 'md'
-        ? 'w-7 h-7 text-[11px]'
-        : 'w-5 h-5 text-[10px]';
+        ? 'h-7 min-w-[2.1rem] px-1.5 text-[11px]'
+        : 'h-6 min-w-[1.85rem] px-1.5 text-[10px]';
+
+  let tierClass =
+    'bg-zinc-100 dark:bg-[#1A2033] border-zinc-200/90 dark:border-white/[0.11] text-zinc-800 dark:text-zinc-100';
+  if (rank === 1) {
+    tierClass = 'bg-amber-500/18 border-amber-400/50 text-amber-600 dark:text-amber-300 shadow-[0_0_12px_-3px_rgba(245,158,11,0.4)]';
+  } else if (rank === 2) {
+    tierClass = 'bg-emerald-500/16 border-emerald-400/45 text-emerald-600 dark:text-emerald-300';
+  } else if (rank === 3) {
+    tierClass = 'bg-purple-500/18 border-purple-400/45 text-purple-600 dark:text-purple-300';
+  }
 
   return html`
     <span
-      className=${`relative inline-flex items-center justify-center shrink-0 rounded-lg bg-zinc-100 dark:bg-[#1A2033] border border-zinc-200/90 dark:border-white/[0.11] text-zinc-800 dark:text-zinc-100 font-bold tracking-tight ${sizeClass}`}
+      className=${`inline-flex items-center justify-center shrink-0 rounded-lg border font-display font-bold tracking-tight tabular-nums ${tierClass} ${sizeClass}`}
     >
-      ${letter}
-      <span className=${`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-[#121624] ${palette.dot}`}></span>
+      ${label}
     </span>
   `;
 };
