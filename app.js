@@ -16,7 +16,7 @@ import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261216_v10';
+import Dashboard from './components/Dashboard.js?v=20261216_v11';
 import Standings from './components/Standings.js?v=20261216_v7';
 import Matches from './components/Matches.js?v=20261216_v7';
 import Players from './components/Players.js?v=20261216_v7';
@@ -116,16 +116,12 @@ export default function App() {
     setTabDirection(nextIdx >= prevIdx ? 'right' : 'left');
     setActiveTabState(tab);
   };
-  const [activeYear, setActiveYear] = useState(() => {
-    return localStorage.getItem('btl_selected_year') || '2022-2023';
-  });
+  const [activeYear, setActiveYear] = useState('2022-2023');
   const [availableDivisions, setAvailableDivisions] = useState(() => {
-    const savedYear = localStorage.getItem('btl_selected_year') || '2022-2023';
-    return getDivisionsForYear(savedYear);
+    return getDivisionsForYear('2022-2023');
   });
   const [activeDivision, setActiveDivision] = useState(() => {
-    const savedYear = localStorage.getItem('btl_selected_year') || '2022-2023';
-    const initDivs = getDivisionsForYear(savedYear);
+    const initDivs = getDivisionsForYear('2022-2023');
     return initDivs.includes('11') ? '11' : (initDivs[0] || '10-11');
   });
   const [years, setYears] = useState([]);
@@ -193,15 +189,13 @@ export default function App() {
 
   const fetchYearsList = async () => {
     const allYears = await db.getYears();
-    setYears(allYears);
-    const savedYear = localStorage.getItem('btl_selected_year');
+    const sortedYears = [...(allYears || [])].sort((a, b) => String(b).localeCompare(String(a)));
+    setYears(sortedYears);
     let targetYear = '2022-2023';
-    if (savedYear && allYears.includes(savedYear)) {
-      targetYear = savedYear;
-    } else if (allYears.includes('2022-2023')) {
+    if (sortedYears.includes('2022-2023')) {
       targetYear = '2022-2023';
-    } else if (allYears.length > 0) {
-      targetYear = allYears[0];
+    } else if (sortedYears.length > 0) {
+      targetYear = sortedYears[0];
     }
     setActiveYear(targetYear);
     const divs = await db.getDivisions(targetYear);
@@ -400,9 +394,9 @@ export default function App() {
   }
 
   return html`
-    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-zinc-50 dark:bg-[#030305] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
+    <div className="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-[#F4F6FA] dark:bg-[#0C0E18] tdv-ambient-bg text-zinc-900 dark:text-zinc-100 font-sans flex flex-col">
       <!-- Top Broadcast Navbar (TDV BTL Sports Identity) -->
-      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#060609]/92 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.08] no-print flex flex-col">
+      <header className="sticky top-0 z-40 bg-white/92 dark:bg-[#0E1120]/90 backdrop-blur-xl border-b border-zinc-200/80 dark:border-white/[0.09] no-print flex flex-col">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full no-scrollbar">
           <div className="flex items-center justify-between h-15 sm:h-16 gap-3">
             

@@ -97,14 +97,27 @@ export default function Dashboard({
         return sum + (Number.isFinite(sA) ? sA : 0) + (Number.isFinite(sB) ? sB : 0);
       }, 0);
 
+      const normalizedStandings = (standings || [])
+        .map((row) => {
+          const gf = Number(row.gf ?? row.goalsFor ?? 0);
+          const ga = Number(row.ga ?? row.goalsAgainst ?? 0);
+          const gd = Number.isFinite(Number(row.gd))
+            ? Number(row.gd)
+            : Number.isFinite(Number(row.goalDiff))
+              ? Number(row.goalDiff)
+              : gf - ga;
+          return { ...row, gf, ga, gd };
+        })
+        .sort((a, b) => (Number(b.points || 0) - Number(a.points || 0)) || (b.gd - a.gd) || (b.gf - a.gf));
+
       setStats({
         totalPlayers: players.length,
         totalMatches: matches.length,
         totalGoals,
-        leader: standings && standings[0] ? standings[0].class : '-'
+        leader: normalizedStandings[0] ? normalizedStandings[0].class : '-'
       });
-      setAllStandings(standings || []);
-      setMiniStandings((standings || []).slice(0, 6));
+      setAllStandings(normalizedStandings);
+      setMiniStandings(normalizedStandings.slice(0, 6));
       setAllDivisionMatches(matches);
 
       setTopPlayers(
@@ -305,7 +318,7 @@ export default function Dashboard({
                   key=${m.id}
                   type="button"
                   onClick=${() => setSelectedMatch(m)}
-                  className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-white dark:bg-[#0A0A0F] hover:bg-zinc-50 dark:hover:bg-[#111118] border border-zinc-200/90 dark:border-white/[0.09] hover:border-purple-500/50 p-3 text-left cursor-pointer pressable shadow-xs flex flex-col justify-between gap-2"
+                  className="snap-start shrink-0 w-[172px] sm:w-[186px] rounded-2xl bg-white dark:bg-[#151928]/90 hover:bg-zinc-50 dark:hover:bg-[#1D2236] border border-zinc-200/90 dark:border-white/[0.11] hover:border-purple-400/55 p-3 text-left cursor-pointer pressable shadow-md shadow-black/20 flex flex-col justify-between gap-2"
                 >
                   <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
                     <span className="text-purple-600 dark:text-purple-400 uppercase truncate">
@@ -582,8 +595,10 @@ export default function Dashboard({
                                   )}
                                 </div>
                               </td>
-                              <td className="py-2.5 px-2 text-center tabular-nums font-semibold text-zinc-700 dark:text-zinc-300">
-                                ${row.gd > 0 ? `+${row.gd}` : row.gd}
+                              <td className="py-2.5 px-2 text-center tabular-nums font-bold">
+                                <span className=${row.gd > 0 ? 'text-emerald-600 dark:text-emerald-400' : row.gd < 0 ? 'text-rose-500' : 'text-zinc-500'}>
+                                  ${row.gd > 0 ? `+${row.gd}` : row.gd}
+                                </span>
                               </td>
                               <td className="py-2.5 pl-2 pr-4 text-right font-display text-lg font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
                                 ${row.points}
@@ -758,64 +773,6 @@ export default function Dashboard({
                   `;
                 })}
           </div>
-        </div>
-      </section>
-
-      <!-- 4. OFFICIAL @TDV-BTLFootballCup YOUTUBE VIDEO GALLERY -->
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-orange-500 to-rose-600"></span>
-            <h3 className="font-display text-xl font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
-              ${lang === 'az' ? 'TDV BTL YouTube • Matç Videoları' : 'TDV BTL YouTube • Match Videos'}
-            </h3>
-          </div>
-          <a
-            href=${TDV_YOUTUBE_CHANNEL.videosUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-600 dark:text-orange-300 font-display text-xs font-bold uppercase tracking-wider pressable"
-          >
-            <${IconPlay} className="w-3 h-3" />
-            <span>${TDV_YOUTUBE_CHANNEL.handle}</span>
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${YOUTUBE_RECAPS.map((vid) => html`
-            <button
-              key=${vid.id}
-              type="button"
-              onClick=${() => setActiveYoutubeVideo(vid)}
-              className="broadcast-card broadcast-card-interactive overflow-hidden text-left cursor-pointer group"
-            >
-              <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
-                <img
-                  src=${vid.thumbnail}
-                  alt=${vid.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
-                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold tabular-nums border border-white/15">
-                  ${vid.duration}
-                </span>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-11 h-11 rounded-full bg-gradient-to-br from-orange-500 to-rose-600 text-white flex items-center justify-center shadow-lg border border-white/25 group-hover:scale-110 transition-transform">
-                    <${IconPlay} className="w-4 h-4 ml-0.5" />
-                  </span>
-                </div>
-                <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
-                  <span className="font-display text-xl font-extrabold text-white tracking-wide drop-shadow truncate">
-                    ${vid.title}
-                  </span>
-                  <span className="text-[10px] font-bold text-zinc-200 bg-black/65 px-2 py-0.5 rounded tabular-nums shrink-0">
-                    ${vid.views} ${lang === 'az' ? 'baxış' : 'views'}
-                  </span>
-                </div>
-              </div>
-            </button>
-          `)}
         </div>
       </section>
 
