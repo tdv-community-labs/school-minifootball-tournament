@@ -800,7 +800,7 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setShowRulesModal(false); }}
         >
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-white/10 text-left animate-scaleIn max-h-[90vh] flex flex-col transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-left animate-scaleIn max-h-[90vh] flex flex-col transition-colors duration-200">
             <!-- Header -->
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-white/10">
               <div className="flex items-center space-x-3">
@@ -895,7 +895,7 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setShowContactModal(false); }}
         >
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-white/10 text-center animate-scaleIn transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-center animate-scaleIn transition-colors duration-200">
             <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4 border border-emerald-500/20">
               <i className="fas fa-envelope-open-text"></i>
             </div>
@@ -955,7 +955,7 @@ export default function App() {
       <!-- Password Prompt Overlay Modal -->
       ${showPasswordPrompt && html`
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white dark:bg-[#080808] dark:backdrop-blur-xl rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-white/10 text-center animate-scaleIn transition-colors duration-200">
+          <div className="bg-white dark:bg-[#19173A] rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-zinc-200 dark:border-purple-400/25 text-center animate-scaleIn transition-colors duration-200">
             <div className="w-12 h-12 bg-emerald-500/15 rounded-2xl flex items-center justify-center mx-auto mb-4 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <i className="fas fa-lock text-lg"></i>
             </div>
