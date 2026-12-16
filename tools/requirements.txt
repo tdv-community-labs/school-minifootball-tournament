@@ -1,5 +1,9 @@
-ultralytics>=8.3.0
+# Core dependencies for Sofascore VLM Match Analyzer (Gemini / DeepSeek-V4.1-Flash)
 opencv-python>=4.10.0
 numpy>=1.26.0
-scikit-learn>=1.5.0
+requests>=2.32.0
 yt-dlp>=2024.12.0
+
+# Optional: only needed if you run with --with-heatmap (YOLO + ByteTrack)
+# ultralytics>=8.3.0
+# scikit-learn>=1.5.0
