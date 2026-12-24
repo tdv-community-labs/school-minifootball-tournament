@@ -190,7 +190,7 @@ export default function Players({
                       className="tdv-table-row tdv-row-interactive"
                     >
                       <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold sticky-rank w-8">
-                        <span className=${idx < 3 ? 'text-[var(--accent)] font-bold' : ''}>${idx + 1}</span>
+                        <span className=${idx === 0 ? 'rank-badge rank-1' : idx === 1 ? 'rank-badge rank-2' : idx === 2 ? 'rank-badge rank-3' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">
                         <button

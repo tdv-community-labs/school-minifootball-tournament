@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0B0D10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
   <title>TDV BTL Football — Minifutbol Turniri</title>
   <link rel="icon" type="image/png" href="assets/tdv-logo.png">
@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
   <!-- Design System Stylesheet (v2 Graphite Sports) -->
-  <link rel="stylesheet" href="styles.css?v=20261224_v2">
+  <link rel="stylesheet" href="styles.css?v=20261224_v3">
 
   <script src="env.js" onerror="this.remove()"></script>
   <script>
@@ -124,6 +124,63 @@
   </script>
 </head>
 <body class="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans antialiased">
+
+  <!-- TDV Tech Boot Intro (Once per session, crisp & fast) -->
+  <style id="tdv-boot-styles">
+    #tdv-boot-screen {
+      position: fixed; inset: 0; z-index: 9999999;
+      background: radial-gradient(circle at 50% 35%, #131E33 0%, #090D16 70%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.45s;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+    #tdv-boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .tdv-boot-logo {
+      font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 700; letter-spacing: 0.22em;
+      color: rgba(255,255,255,0.14); position: relative; margin-bottom: 14px;
+    }
+    .tdv-boot-logo::before {
+      content: 'TDV TECH'; position: absolute; left: 0; top: 0;
+      width: 0%; height: 100%; color: #ffffff;
+      overflow: hidden; border-right: 2px solid #22C55E;
+      animation: tdvFillText 0.85s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+    .tdv-boot-log {
+      color: #34D399; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: 0.08em; height: 1.2rem;
+    }
+    @keyframes tdvFillText { 100% { width: 100%; border-right-color: transparent; } }
+  </style>
+  <div id="tdv-boot-screen">
+    <div class="tdv-boot-logo">TDV TECH</div>
+    <div class="tdv-boot-log" id="tdv-boot-text"></div>
+  </div>
+  <script id="tdv-boot-script">
+    (function() {
+      if (sessionStorage.getItem('tdv_booted')) {
+        const boot = document.getElementById('tdv-boot-screen');
+        if (boot) boot.style.display = 'none';
+        return;
+      }
+      const logs = ['TDV TECH • INITIALIZING...', 'LOADING TDVBTLFOOTBALL...', 'READY.'];
+      const textEl = document.getElementById('tdv-boot-text');
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < logs.length) {
+          if (textEl) textEl.innerText = '> ' + logs[i];
+          i++;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            const bootScreen = document.getElementById('tdv-boot-screen');
+            if (bootScreen) bootScreen.classList.add('hidden');
+            sessionStorage.setItem('tdv_booted', 'true');
+          }, 220);
+        }
+      }, 300);
+    })();
+  </script>
 
   <div id="root" data-booting="1" class="min-h-[100dvh] flex flex-col">
     <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg-canvas);color:var(--text-primary)">

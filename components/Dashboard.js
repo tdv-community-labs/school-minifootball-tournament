@@ -292,18 +292,18 @@ export default function Dashboard({
 
         <div className="flex items-center gap-4 sm:gap-6 shrink-0 text-left tabular-nums">
           <div>
-            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">${lang === 'az' ? 'Mövsüm' : 'Seasons'}</div>
-            <div className="font-display text-base font-bold text-[var(--text-primary)]">${stats.totalSeasons}</div>
+            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--sky)]">${lang === 'az' ? 'Mövsüm' : 'Seasons'}</div>
+            <div className="font-display text-lg font-bold text-[var(--text-primary)]">${stats.totalSeasons}</div>
           </div>
-          <span className="h-6 w-px bg-[var(--border-hairline)]" aria-hidden="true"></span>
+          <span className="h-7 w-px bg-[var(--border-hairline)]" aria-hidden="true"></span>
           <div>
-            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">${lang === 'az' ? 'Oyun' : 'Matches'}</div>
-            <div className="font-display text-base font-bold text-[var(--text-primary)]">${stats.totalMatches}</div>
+            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--gold)]">${lang === 'az' ? 'Oyun' : 'Matches'}</div>
+            <div className="font-display text-lg font-bold text-[var(--text-primary)]">${stats.totalMatches}</div>
           </div>
-          <span className="h-6 w-px bg-[var(--border-hairline)]" aria-hidden="true"></span>
+          <span className="h-7 w-px bg-[var(--border-hairline)]" aria-hidden="true"></span>
           <div>
-            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)]">${lang === 'az' ? 'Qol' : 'Goals'}</div>
-            <div className="font-display text-base font-bold text-[var(--accent)]">${stats.totalGoals}</div>
+            <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--accent)]">${lang === 'az' ? 'Qol' : 'Goals'}</div>
+            <div className="font-display text-lg font-bold text-[var(--accent)]">${stats.totalGoals}</div>
           </div>
         </div>
       </div>
@@ -438,7 +438,7 @@ export default function Dashboard({
                       className="tdv-table-row tdv-row-interactive"
                     >
                       <td className="py-2.5 pl-3.5 pr-2 font-semibold text-[var(--text-muted)] sticky-rank w-8">
-                        <span className=${idx === 0 ? 'text-[var(--accent)] font-bold' : ''}>${idx + 1}</span>
+                        <span className=${idx === 0 ? 'rank-badge rank-1' : idx === 1 ? 'rank-badge rank-2' : idx === 2 ? 'rank-badge rank-3' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">
                         <button
@@ -467,7 +467,7 @@ export default function Dashboard({
                           `)}
                         </div>
                       </td>
-                      <td className="py-2.5 pl-2 pr-3.5 text-right font-display font-bold text-[var(--text-primary)]">
+                      <td className="py-2.5 pl-2 pr-3.5 text-right font-display font-bold text-[var(--sky)]">
                         ${row.fifaRating}
                       </td>
                     </tr>
@@ -526,7 +526,7 @@ export default function Dashboard({
                   onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(p.name)}
                   className="w-full px-3.5 py-2.5 flex items-center gap-3 tdv-row-interactive cursor-pointer text-left"
                 >
-                  <span className="w-4 text-xs font-semibold text-[var(--text-muted)] tabular-nums shrink-0">${idx + 1}</span>
+                  <span className=${`shrink-0 ${idx === 0 ? 'rank-badge rank-1' : idx === 1 ? 'rank-badge rank-2' : idx === 2 ? 'rank-badge rank-3' : 'w-5 text-center text-xs font-semibold text-[var(--text-muted)] tabular-nums'}`}>${idx + 1}</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">${p.name}</div>
                     <div className="text-[11px] text-[var(--text-muted)] truncate">${p.class || '—'} · ${p.matchesPlayed} ${lang === 'az' ? 'oyun' : 'mp'}</div>
@@ -558,10 +558,10 @@ export default function Dashboard({
                   className="w-full px-3.5 py-3 flex items-center justify-between gap-2 tdv-row-interactive cursor-pointer text-left"
                 >
                   <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">${lang === 'az' ? 'Ən böyük qələbə' : 'Biggest win'}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--gold)] font-semibold">${lang === 'az' ? 'Ən böyük qələbə' : 'Biggest win'}</div>
                     <div className="font-semibold text-[var(--text-primary)] truncate mt-0.5">${records.biggestWin.match.teamA} – ${records.biggestWin.match.teamB}</div>
                   </div>
-                  <span className="font-display font-bold text-sm tabular-nums text-[var(--accent)] shrink-0">${records.biggestWin.score}</span>
+                  <span className="font-display font-bold text-sm tabular-nums text-[var(--gold)] shrink-0">${records.biggestWin.score}</span>
                 </button>
               `}
               ${records.highestScoring && html`
@@ -571,10 +571,10 @@ export default function Dashboard({
                   className="w-full px-3.5 py-3 flex items-center justify-between gap-2 tdv-row-interactive cursor-pointer text-left"
                 >
                   <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">${lang === 'az' ? 'Ən məhsuldar oyun' : 'Highest scoring'}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--sky)] font-semibold">${lang === 'az' ? 'Ən məhsuldar oyun' : 'Highest scoring'}</div>
                     <div className="font-semibold text-[var(--text-primary)] truncate mt-0.5">${records.highestScoring.match.teamA} – ${records.highestScoring.match.teamB}</div>
                   </div>
-                  <span className="font-display font-bold text-sm tabular-nums text-[var(--text-primary)] shrink-0">${records.highestScoring.score}</span>
+                  <span className="font-display font-bold text-sm tabular-nums text-[var(--sky)] shrink-0">${records.highestScoring.score}</span>
                 </button>
               `}
               ${records.bestAttack && html`
@@ -584,10 +584,10 @@ export default function Dashboard({
                   className="w-full px-3.5 py-3 flex items-center justify-between gap-2 tdv-row-interactive cursor-pointer text-left"
                 >
                   <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">${lang === 'az' ? 'Ən məhsuldar hücum' : 'Best attack'}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--accent)] font-semibold">${lang === 'az' ? 'Ən məhsuldar hücum' : 'Best attack'}</div>
                     <div className="font-semibold text-[var(--text-primary)] truncate mt-0.5">${records.bestAttack.class} (${records.bestAttack.year})</div>
                   </div>
-                  <span className="font-display font-bold text-sm tabular-nums text-[var(--text-primary)] shrink-0">${records.bestAttack.gf} ${lang === 'az' ? 'qol' : 'gls'}</span>
+                  <span className="font-display font-bold text-sm tabular-nums text-[var(--accent)] shrink-0">${records.bestAttack.gf} ${lang === 'az' ? 'qol' : 'gls'}</span>
                 </button>
               `}
             </div>
@@ -615,7 +615,7 @@ export default function Dashboard({
                     onClick=${() => setActiveYoutubeVideo(vid)}
                     className="w-full px-3.5 py-2.5 flex items-center gap-3 tdv-row-interactive cursor-pointer text-left"
                   >
-                    <span className="w-8 h-8 rounded-[7px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-[7px] bg-[var(--crimson-soft)] text-[var(--crimson)] flex items-center justify-center shrink-0">
                       <${IconPlay} className="w-3.5 h-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
