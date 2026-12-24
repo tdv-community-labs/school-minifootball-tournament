@@ -7,6 +7,34 @@
 */
 
 @font-face {
+  font-family: 'Pack Poppins';
+  src: url('./assets/fonts/Poppins-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pack Poppins';
+  src: url('./assets/fonts/Poppins-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pack Poppins';
+  src: url('./assets/fonts/Poppins-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pack Poppins';
+  src: url('./assets/fonts/Poppins-ExtraBold.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: 'PremierLeague-Bold';
   src: url('./assets/fonts/PremierLeagueW01-Bold.woff2') format('woff2');
   font-weight: 700;
@@ -49,6 +77,8 @@ html.light {
   --sky-soft: rgba(2, 132, 199, 0.12);
   --crimson: #E11D48;
   --crimson-soft: rgba(225, 29, 72, 0.12);
+  --brand-purple: #38003C;
+  --brand-purple-deep: #240028;
 
   --status-win: #16A34A;
   --status-draw: #64748B;
@@ -96,6 +126,8 @@ html.dark {
   --sky-soft: rgba(56, 189, 248, 0.16);
   --crimson: #FB7185;
   --crimson-soft: rgba(251, 113, 133, 0.16);
+  --brand-purple: #38003C;
+  --brand-purple-deep: #220026;
 
   --status-win: #22C55E;
   --status-draw: #94A3B8;
@@ -281,9 +313,23 @@ button, a, [role="button"] {
 .animate-scaleIn {
   animation: tdvScaleIn 160ms var(--ease-out) both;
 }
+.view-enter-right {
+  animation: tdvSlideRight 170ms var(--ease-out) both;
+}
+.view-enter-left {
+  animation: tdvSlideLeft 170ms var(--ease-out) both;
+}
 @keyframes tdvFadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tdvSlideRight {
+  from { opacity: 0; transform: translate3d(10px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes tdvSlideLeft {
+  from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes tdvScaleIn {
   from { opacity: 0; transform: scale(0.96); }

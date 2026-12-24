@@ -2,9 +2,9 @@
  * TDV BTL Football — Dashboard (v2 FotMob / Sofascore Graphite Utility)
  * Compact, high-contrast, hairline-divided layout. Zero card-itis, zero glow.
  */
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import htm from 'htm';
-import { db, getSofascoreBadgeStyle } from '../services/database.js';
+import { db } from '../services/database.js';
 import { t as fallbackT } from '../services/i18n.js';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
 import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
@@ -13,6 +13,7 @@ import {
   IconChevronRight,
   IconPlay,
   ClassCrest,
+  getClassPalette,
   cleanPlayerName
 } from './icons.js';
 
@@ -59,6 +60,12 @@ export default function Dashboard({
   const [isArticleOpen, setIsArticleOpen] = useState(false);
   const [leaderTab, setLeaderTab] = useState('rating');
   const [isLoading, setIsLoading] = useState(true);
+  const tickerRef = useRef(null);
+
+  const scrollTicker = (dir) => {
+    if (!tickerRef.current) return;
+    tickerRef.current.scrollBy({ left: dir * 320, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -308,31 +315,144 @@ export default function Dashboard({
         </div>
       </div>
 
-      <!-- Horizontal Matchday Score Strip (FotMob style) -->
+      <!-- Horizontal Matchday Score Strip (with Prev/Next controls + team color bars) -->
       ${recentMatches.length > 0 && html`
         <section aria-label="Recent results" className="tdv-surface">
-          <div className="flex overflow-x-auto no-scrollbar divide-x divide-[var(--border-hairline)]">
-            ${recentMatches.slice(0, 8).map((m, idx) => html`
+          <div className="tdv-section-bar">
+            <span className="inline-flex items-center gap-2">
+              <span className="live-dot"></span>
+              <span>${lang === 'az' ? 'Son Oyunlar' : 'Latest Fixtures'}</span>
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
-                key=${m.id || idx}
                 type="button"
-                onClick=${() => setSelectedMatch(m)}
-                className="min-w-[168px] shrink-0 px-3.5 py-2.5 text-left tdv-row-interactive cursor-pointer pressable flex flex-col gap-1.5"
+                onClick=${() => scrollTicker(-1)}
+                aria-label="Previous matches"
+                className="hidden sm:inline-flex w-7 h-7 rounded-[6px] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--text-secondary)] items-center justify-center cursor-pointer pressable"
               >
-                <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] tabular-nums">
-                  <span className="truncate font-medium">${m.year || activeYear}</span>
-                  <span className="font-semibold text-[var(--text-secondary)]">FT</span>
+                <i className="fas fa-chevron-left text-[10px]" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                onClick=${() => scrollTicker(1)}
+                aria-label="Next matches"
+                className="hidden sm:inline-flex w-7 h-7 rounded-[6px] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--text-secondary)] items-center justify-center cursor-pointer pressable"
+              >
+                <i className="fas fa-chevron-right text-[10px]" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div ref=${tickerRef} className="flex overflow-x-auto no-scrollbar divide-x divide-[var(--border-hairline)] snap-x">
+            ${recentMatches.slice(0, 10).map((m, idx) => {
+              const colA = getClassPalette(m.teamA)?.accent || '#22C55E';
+              const colB = getClassPalette(m.teamB)?.accent || '#38BDF8';
+              return html`
+                <button
+                  key=${m.id || idx}
+                  type="button"
+                  onClick=${() => setSelectedMatch(m)}
+                  className="snap-start min-w-[176px] shrink-0 px-3.5 py-2.5 text-left tdv-row-interactive cursor-pointer pressable flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] tabular-nums">
+                    <span className="truncate font-medium">${m.year || activeYear}</span>
+                    <span className="font-semibold text-[var(--text-secondary)]">FT</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <span className="w-1 h-3 rounded-full shrink-0" style=${{ backgroundColor: colA }}></span>
+                      <span className="font-semibold text-[var(--text-primary)] truncate">${m.teamA}</span>
+                    </span>
+                    <span className=${`font-display font-bold tabular-nums shrink-0 ${Number(m.scoreA) > Number(m.scoreB) ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>${m.scoreA}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <span className="w-1 h-3 rounded-full shrink-0" style=${{ backgroundColor: colB }}></span>
+                      <span className="font-semibold text-[var(--text-primary)] truncate">${m.teamB}</span>
+                    </span>
+                    <span className=${`font-display font-bold tabular-nums shrink-0 ${Number(m.scoreB) > Number(m.scoreA) ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>${m.scoreB}</span>
+                  </div>
+                </button>
+              `;
+            })}
+          </div>
+        </section>
+      `}
+
+      <!-- 65/35 Split Media Hero (Featured Match Video/Article + Top Video Headlines & MVP) -->
+      ${(featuredVideo || FEATURED_MATCH_ARTICLE) && html`
+        <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-4 items-stretch">
+          <!-- Primary Visual Feature -->
+          <button
+            type="button"
+            onClick=${() => featuredVideo ? setActiveYoutubeVideo(featuredVideo) : setIsArticleOpen(true)}
+            className="group relative rounded-[12px] overflow-hidden border border-[var(--border-hairline)] bg-[#140018] text-left cursor-pointer pressable min-h-[220px] sm:min-h-[260px] flex flex-col justify-end"
+          >
+            <img
+              src=${featuredVideo?.thumbnail || FEATURED_MATCH_ARTICLE?.thumbnail}
+              alt=${featuredVideo?.title || FEATURED_MATCH_ARTICLE?.headline}
+              className="absolute inset-0 w-full h-full object-cover opacity-75 transition-transform duration-300 group-hover:scale-[1.03]"
+              loading="eager"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#240028]/65 to-transparent"></div>
+            <div className="relative z-10 p-4 sm:p-5 space-y-1.5">
+              <div className="inline-flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-[5px] bg-[#38003C] border border-white/20 text-[10px] font-bold uppercase tracking-wider text-[#22C55E]">
+                  ${lang === 'az' ? 'Seçilmiş Matç İcmalı' : 'Featured Match'}
+                </span>
+                ${featuredVideo?.duration && html`
+                  <span className="text-[11px] font-semibold tabular-nums text-white/80">
+                    ${featuredVideo.duration} · ${featuredVideo.views} ${lang === 'az' ? 'baxış' : 'views'}
+                  </span>
+                `}
+              </div>
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-white leading-tight">
+                ${featuredVideo?.title || FEATURED_MATCH_ARTICLE?.headline}
+              </h2>
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#22C55E] pt-0.5">
+                <span className="w-6 h-6 rounded-full bg-[#22C55E] text-[#052E16] flex items-center justify-center">
+                  <${IconPlay} className="w-3 h-3" />
+                </span>
+                <span>${lang === 'az' ? 'Tam oyunu izlə' : 'Watch full recap'}</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Stacked Media Headlines + Season MVP -->
+          <div className="tdv-surface flex flex-col justify-between divide-y divide-[var(--border-hairline)]">
+            ${(YOUTUBE_RECAPS || []).slice(1, 3).map((vid, idx) => html`
+              <button
+                key=${vid.id || idx}
+                type="button"
+                onClick=${() => setActiveYoutubeVideo(vid)}
+                className="flex items-center gap-3 p-3 text-left tdv-row-interactive cursor-pointer flex-1"
+              >
+                <div className="relative w-24 h-14 rounded-[7px] overflow-hidden bg-black shrink-0 border border-[var(--border-hairline)]">
+                  <img src=${vid.thumbnail} alt=${vid.title} className="w-full h-full object-cover" loading="lazy" />
+                  <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-[9px] font-bold tabular-nums text-white">${vid.duration}</span>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[var(--text-primary)] truncate">${m.teamA}</span>
-                  <span className=${`font-display font-bold tabular-nums shrink-0 ${Number(m.scoreA) > Number(m.scoreB) ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>${m.scoreA}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[var(--text-primary)] truncate">${m.teamB}</span>
-                  <span className=${`font-display font-bold tabular-nums shrink-0 ${Number(m.scoreB) > Number(m.scoreA) ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>${m.scoreB}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--crimson)]">YouTube</div>
+                  <div className="text-xs font-semibold text-[var(--text-primary)] line-clamp-2 leading-snug mt-0.5">${vid.title}</div>
+                  <div className="text-[10px] text-[var(--text-muted)] tabular-nums mt-0.5">${vid.views} ${lang === 'az' ? 'baxış' : 'views'}</div>
                 </div>
               </button>
             `)}
+            ${topPlayers[0] && html`
+              <button
+                type="button"
+                onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(topPlayers[0].name)}
+                className="flex items-center justify-between gap-3 p-3 text-left tdv-row-interactive cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--gold)]">${lang === 'az' ? 'Bütün dövrlərin MVP-si' : 'All-Time MVP'}</div>
+                  <div className="text-sm font-display font-bold text-[var(--text-primary)] truncate mt-0.5">${topPlayers[0].name}</div>
+                  <div className="text-[11px] text-[var(--text-muted)] tabular-nums">${topPlayers[0].class} · ${topPlayers[0].goals}G / ${topPlayers[0].assists}A</div>
+                </div>
+                <span className="rating-pill shrink-0" style=${{ backgroundColor: ratingBgColor(topPlayers[0].overallRating) }}>
+                  ${Number(topPlayers[0].overallRating || 0).toFixed(1)}
+                </span>
+              </button>
+            `}
           </div>
         </section>
       `}
@@ -593,34 +713,35 @@ export default function Dashboard({
             </div>
           </section>
 
-          <!-- Featured Video / Article -->
+          <!-- Featured Video Gallery (with real YouTube thumbnails) -->
           ${featuredVideo && html`
             <section className="tdv-surface">
               <div className="tdv-section-bar">
                 <span>${lang === 'az' ? 'Video İcmallar' : 'Video Recaps'}</span>
                 <a
-                  href=${TDV_YOUTUBE_CHANNEL}
+                  href=${TDV_YOUTUBE_CHANNEL?.url || 'https://www.youtube.com/@TDV-BTLFootballCup'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[11px] font-semibold text-[var(--accent)] hover:underline normal-case tracking-normal"
                 >
-                  YouTube
+                  ${TDV_YOUTUBE_CHANNEL?.handle || 'YouTube'}
                 </a>
               </div>
               <div className="divide-y divide-[var(--border-hairline)]">
-                ${(YOUTUBE_RECAPS || []).slice(0, 3).map((vid, idx) => html`
+                ${(YOUTUBE_RECAPS || []).slice(0, 4).map((vid, idx) => html`
                   <button
                     key=${vid.id || idx}
                     type="button"
                     onClick=${() => setActiveYoutubeVideo(vid)}
                     className="w-full px-3.5 py-2.5 flex items-center gap-3 tdv-row-interactive cursor-pointer text-left"
                   >
-                    <span className="w-8 h-8 rounded-[7px] bg-[var(--crimson-soft)] text-[var(--crimson)] flex items-center justify-center shrink-0">
-                      <${IconPlay} className="w-3.5 h-3.5" />
-                    </span>
+                    <div className="relative w-16 h-10 rounded-[6px] overflow-hidden bg-black shrink-0 border border-[var(--border-hairline)]">
+                      <img src=${vid.thumbnail} alt=${vid.title} className="w-full h-full object-cover" loading="lazy" />
+                      <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-[8px] font-bold tabular-nums text-white">${vid.duration}</span>
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-[var(--text-primary)] truncate">${vid.title}</div>
-                      <div className="text-[10px] text-[var(--text-muted)] truncate">${vid.subtitle || vid.date || 'TDV Media'}</div>
+                      <div className="text-[10px] text-[var(--text-muted)] tabular-nums">${vid.views} ${lang === 'az' ? 'baxış' : 'views'} · ${vid.duration}</div>
                     </div>
                   </button>
                 `)}
@@ -631,8 +752,8 @@ export default function Dashboard({
                     className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 tdv-row-interactive cursor-pointer text-left"
                   >
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">${lang === 'az' ? 'Reportaj' : 'Match report'}</div>
-                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">${FEATURED_MATCH_ARTICLE.title || 'Featured match analysis'}</div>
+                      <div className="text-[10px] uppercase tracking-wider text-[var(--gold)] font-semibold">${lang === 'az' ? 'Reportaj' : 'Match report'}</div>
+                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">${FEATURED_MATCH_ARTICLE.headline || FEATURED_MATCH_ARTICLE.matchTitle}</div>
                     </div>
                     <${IconChevronRight} className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                   </button>

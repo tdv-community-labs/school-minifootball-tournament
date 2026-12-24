@@ -3,10 +3,10 @@ import { SiteLogo } from './components/ui.js?v=20261224_v2';
 import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_0120';
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261224_v3';
-import Standings from './components/Standings.js?v=20261224_v3';
-import Matches from './components/Matches.js?v=20261224_v3';
-import Players from './components/Players.js?v=20261224_v3';
+import Dashboard from './components/Dashboard.js?v=20261224_v4';
+import Standings from './components/Standings.js?v=20261224_v4';
+import Matches from './components/Matches.js?v=20261224_v4';
+import Players from './components/Players.js?v=20261224_v4';
 import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v21';
 import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
 import PlayerProfileModal from './components/PlayerProfileModal.js?v=20261224_v2';
@@ -87,6 +87,8 @@ export default function App() {
   }, [isCheckingAuth]);
 
   const [activeTab, setActiveTabState] = useState('dashboard');
+  const [tabDirection, setTabDirection] = useState('none');
+  const tabOrder = ['dashboard', 'standings', 'playoffs', 'matches', 'players', 'admin'];
   const [activeYear, setActiveYear] = useState('2022-2023');
   const [availableDivisions, setAvailableDivisions] = useState(() => getDivisionsForYear('2022-2023'));
   const [activeDivision, setActiveDivision] = useState(() => {
@@ -110,6 +112,9 @@ export default function App() {
 
   const handleTabChange = (tab) => {
     if (tab === activeTab) return;
+    const prevIdx = tabOrder.indexOf(activeTab);
+    const nextIdx = tabOrder.indexOf(tab);
+    setTabDirection(nextIdx >= prevIdx ? 'right' : 'left');
     setActiveTabState(tab);
   };
 
@@ -343,8 +348,8 @@ export default function App() {
 
   return html`
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <!-- Top Graphite Utility Header -->
-      <header className="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur-md border-b border-[var(--border-hairline)] no-print">
+      <!-- Top TDV Royal Purple Brand Header (Premier League style chrome over clean data canvas) -->
+      <header className="sticky top-0 z-40 bg-[#28002C]/95 backdrop-blur-md border-b border-white/12 text-white no-print">
         <div className="max-w-[1200px] mx-auto px-3 sm:px-5">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center h-14 gap-2">
 
@@ -356,8 +361,8 @@ export default function App() {
                 className="flex items-center gap-2.5 cursor-pointer pressable min-w-0"
               >
                 <${SiteLogo} className="w-8 h-8" />
-                <span className="font-display font-bold text-[15px] sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">
-                  TDV <span className="text-[var(--accent)]">Football</span>
+                <span className="font-display font-bold text-[15px] sm:text-base tracking-tight text-white whitespace-nowrap">
+                  TDV <span className="text-[#22C55E]">Football</span>
                 </span>
               </button>
             </div>
@@ -375,18 +380,18 @@ export default function App() {
                     onClick=${() => handleTabChange(item.id)}
                     className=${`relative h-full px-3.5 text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                       isActive
-                        ? 'text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        ? 'text-white'
+                        : 'text-white/70 hover:text-white'
                     }`}
                   >
-                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-[var(--accent)]' : 'opacity-70'}`} />
+                    <${NavIcon} className=${`w-4 h-4 ${isActive ? 'text-[#22C55E]' : 'opacity-75'}`} />
                     <span>${item.label}</span>
                   </button>
                 `;
               })}
               <span
                 aria-hidden="true"
-                className="nav-slider-pill absolute bottom-0 left-0 h-[2px] rounded-full bg-[var(--accent)] pointer-events-none"
+                className="nav-slider-pill absolute bottom-0 left-0 h-[2.5px] rounded-full bg-[#22C55E] pointer-events-none"
                 style=${{
                   transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
                   width: `${sliderStyle.width}px`,
@@ -402,11 +407,11 @@ export default function App() {
                 onClick=${() => setIsSearchOpen(true)}
                 aria-label=${lang === 'az' ? 'Axtarış' : 'Search'}
                 title=${lang === 'az' ? 'Axtarış (Ctrl+K)' : 'Search (Ctrl+K)'}
-                className="h-9 min-w-[36px] px-2.5 rounded-[8px] bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-hairline)] flex items-center gap-2 cursor-pointer pressable"
+                className="h-9 min-w-[36px] px-2.5 rounded-[8px] bg-white/10 hover:bg-white/15 text-white/90 hover:text-white border border-white/15 flex items-center gap-2 cursor-pointer pressable"
               >
-                <i className="fas fa-magnifying-glass text-xs" aria-hidden="true"></i>
+                <i className="fas fa-magnifying-glass text-xs text-[#22C55E]" aria-hidden="true"></i>
                 <span className="hidden sm:inline text-xs font-medium">${lang === 'az' ? 'Axtar' : 'Search'}</span>
-                <kbd className="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-muted)]">Ctrl K</kbd>
+                <kbd className="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/30 text-white/70">Ctrl K</kbd>
               </button>
 
               <button
@@ -416,14 +421,14 @@ export default function App() {
                 aria-label=${lang === 'az' ? 'Profil və ayarlar' : 'Profile and settings'}
                 className=${`h-9 px-2 rounded-[8px] flex items-center gap-1.5 cursor-pointer pressable border ${
                   isProfileMenuOpen
-                    ? 'bg-[var(--bg-subtle)] border-[var(--border-strong)] text-[var(--text-primary)]'
-                    : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                    ? 'bg-white/20 border-white/30 text-white'
+                    : 'bg-white/10 border-white/15 text-white hover:bg-white/15'
                 }`}
               >
-                <span className="w-6 h-6 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-display font-bold text-[11px] uppercase">
+                <span className="w-6 h-6 rounded-full bg-[#22C55E]/20 text-[#22C55E] flex items-center justify-center font-display font-bold text-[11px] uppercase">
                   ${userSession ? (userSession.fullName || userSession.username || 'T').slice(0, 1) : 'T'}
                 </span>
-                <i className=${`fas fa-chevron-${isProfileMenuOpen ? 'up' : 'down'} text-[9px] text-[var(--text-muted)]`} aria-hidden="true"></i>
+                <i className=${`fas fa-chevron-${isProfileMenuOpen ? 'up' : 'down'} text-[9px] text-white/70`} aria-hidden="true"></i>
               </button>
 
               ${isProfileMenuOpen && html`
@@ -551,7 +556,10 @@ export default function App() {
 
       <!-- Main Workspace -->
       <main className="flex-1 min-w-0 max-w-[1200px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 lg:pb-10">
-        <div key=${activeTab + '_' + activeDivision + '_' + activeYear} className="animate-fadeIn">
+        <div
+          key=${activeTab + '_' + activeDivision + '_' + activeYear}
+          className=${tabDirection === 'left' ? 'view-enter-left' : tabDirection === 'right' ? 'view-enter-right' : 'animate-fadeIn'}
+        >
           <${ErrorBoundary}>
             ${renderContent()}
           <//>
