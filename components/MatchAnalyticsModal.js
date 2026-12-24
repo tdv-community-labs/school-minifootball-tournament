@@ -1,7 +1,8 @@
 ﻿import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
-import { getMatchAnalytics, loadAnalyticsData, YOUTUBE_CONFIG } from '../services/matchAnalyticsData.js?v=20260912_0120';
+import { getMatchAnalytics, loadAnalyticsData, YOUTUBE_CONFIG } from '../services/matchAnalyticsData.js';
 import { getSofascoreBadgeStyle } from '../services/database.js';
+import { sanitizeEmbedUrl } from '../services/security.js';
 import MatchPlayerProfileModal from './MatchPlayerProfileModal.js';
 import PL2026LineupStage from './PL2026LineupStage.js';
 import { TeamBadge } from './ui.js';
@@ -1465,20 +1466,28 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
           <!-- ================================================================= -->
 
-            <!--  TAB 5: VIDEO & YOUTUBE INTEGRATION  -->
-          ${activeTab === 'video' && html`
+          <!--  TAB 5: VIDEO & YOUTUBE INTEGRATION  -->
+          ${activeTab === 'video' && (() => {
+            const safeVideoUrl = sanitizeEmbedUrl(match.videoUrl || '');
+            return html`
             <div className="space-y-4">
-              <div className="aspect-video w-full rounded-2xl overflow-hidden border border-slate-800 bg-black shadow-2xl">
-                <iframe
-                  src=${(match.videoUrl || "https://www.youtube.com/watch?v=dQw4w9WgXcQ").replace('watch?v=', 'embed/')}
-                  title="Matç Video Yayımı"
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
+              <div className="aspect-video w-full rounded-[12px] overflow-hidden border border-[var(--border-hairline)] bg-black">
+                ${safeVideoUrl ? html`
+                  <iframe
+                    src=${safeVideoUrl}
+                    title="Matç Video Yayımı"
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  ></iframe>
+                ` : html`
+                  <div className="w-full h-full flex items-center justify-center text-xs text-[var(--text-muted)] p-6 text-center">
+                    Bu oyun üçün etibarlı YouTube video linki əlavə edilməyib.
+                  </div>
+                `}
               </div>
 
-              <div className="bg-gradient-to-r from-red-950/80 to-slate-900 border border-red-800/50 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4 rounded-[12px] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-red-600 flex items-center justify-center text-white text-2xl shadow-lg shrink-0">
                     <i className="fab fa-youtube"></i>
@@ -1500,7 +1509,8 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
                 </a>
               </div>
             </div>
-          `}
+            `;
+          })()}
 
           <!--  TAB 6: MATCH INFO & REFEREE  -->
           ${activeTab === 'info' && html`

@@ -1,5 +1,5 @@
 // TDV Minifootball Tournament Service Worker — Offline Support & Fast Cache Strategy
-const CACHE_NAME = 'tdv-tournament-v2';
+const CACHE_NAME = 'tdv-tournament-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -21,13 +21,16 @@
   <meta name="keywords" content="futbol, minifutbol, məktəb turniri, reytinqlər, turnir cədvəli, matçlar">
   <meta name="author" content="TDV Community Labs">
 
-  <!-- Fonts: Space Grotesk (Display & Scores) + Inter (Data & Azerbaijani UI) -->
+  <!-- Preconnect to critical origins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- FontAwesome Icons (legacy compatibility) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <!-- FontAwesome Icons (non-render-blocking) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous"></noscript>
 
   <!-- Design System Stylesheet (v2 Graphite Sports) -->
   <link rel="stylesheet" href="styles.css?v=20261224_v4">
@@ -198,7 +201,7 @@
     import React from 'react';
     import { createRoot } from 'react-dom';
     import htm from 'htm';
-    import App from './app.js?v=20261224_v4';
+    import App from './app.js';
 
     try {
       const html = htm.bind(React.createElement);

@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import htm from 'htm';
-import { authService } from '../services/authService.js?v=20260912_0125';
+import { authService } from '../services/authService.js';
 
 const html = htm.bind(React.createElement);
 

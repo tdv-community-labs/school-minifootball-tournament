@@ -1,21 +1,22 @@
-import { authService } from './services/authService.js?v=20260912_0120';
-import { SiteLogo } from './components/ui.js?v=20261224_v2';
-import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js?v=20260912_0120';
-import React, { useState, useEffect, useRef } from 'react';
+﻿import { authService } from './services/authService.js';
+import { SiteLogo } from './components/ui.js';
+import UnifiedAuthBarrier from './components/UnifiedAuthBarrier.js';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import htm from 'htm';
-import Dashboard from './components/Dashboard.js?v=20261224_v4';
-import Standings from './components/Standings.js?v=20261224_v4';
-import Matches from './components/Matches.js?v=20261224_v4';
-import Players from './components/Players.js?v=20261224_v4';
-import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js?v=20261216_v21';
-import AdminDashboard from './components/AdminDashboard.js?v=20260912_0120';
-import PlayerProfileModal from './components/PlayerProfileModal.js?v=20261224_v2';
-import TeamProfileModal from './components/TeamProfileModal.js?v=20261224_v2';
-import GlobalSearchModal from './components/GlobalSearchModal.js?v=20261224_v2';
-import PublicAiChatbot from './components/PublicAiChatbot.js?v=20261216_v20';
-import { db } from './services/database.js?v=20260912_0120';
-import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js?v=20260912_0120';
-import { verifyAdminPassword, isSessionValid, logoutAdmin } from './services/security.js?v=20260912_0120';
+import Dashboard from './components/Dashboard.js';
+import Standings from './components/Standings.js';
+import Matches from './components/Matches.js';
+import Players from './components/Players.js';
+import { IconHome, IconTable, IconBall, IconUsers, IconAdmin, IconCalendar, IconTrophy } from './components/icons.js';
+import PlayerProfileModal from './components/PlayerProfileModal.js';
+import TeamProfileModal from './components/TeamProfileModal.js';
+import GlobalSearchModal from './components/GlobalSearchModal.js';
+import { db } from './services/database.js';
+import { t, getDivisionLabel, isMatchDivision, getDivisionsForYear } from './services/i18n.js';
+import { verifyAdminPassword, isSessionValid, logoutAdmin } from './services/security.js';
+
+const AdminDashboard = lazy(() => import('./components/AdminDashboard.js'));
+const PublicAiChatbot = lazy(() => import('./components/PublicAiChatbot.js'));
 
 const html = htm.bind(React.createElement);
 
@@ -288,11 +289,15 @@ export default function App() {
       case 'playoffs':
         return html`<${Standings} initialViewMode="bracket" activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'matches':
-        return html`<${Matches} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} />`;
+        return html`<${Matches} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
       case 'players':
         return html`<${Players} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
       case 'admin':
-        return html`<${AdminDashboard} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onYearsChanged=${handleReloadYears} onLogout=${handleAdminLogout} />`;
+        return html`
+          <${Suspense} fallback=${html`<div className="tdv-surface p-8 text-center text-xs text-[var(--text-muted)]">Admin panel yüklənir...</div>`}>
+            <${AdminDashboard} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onYearsChanged=${handleReloadYears} onLogout=${handleAdminLogout} />
+          <//>
+        `;
       default:
         return html`<${Dashboard} setActiveTab=${handleTabChange} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
     }
@@ -310,7 +315,8 @@ export default function App() {
   const [sliderStyle, setSliderStyle] = useState({ left: 0, width: 0, opacity: 0 });
   useEffect(() => {
     const updateSlider = () => {
-      const el = navRefs.current[activeTab];
+      const visualTab = activeTab === 'playoffs' ? 'standings' : activeTab;
+      const el = navRefs.current[visualTab];
       if (el) {
         setSliderStyle({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
       } else {
@@ -557,7 +563,7 @@ export default function App() {
       <!-- Main Workspace -->
       <main className="flex-1 min-w-0 max-w-[1200px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 lg:pb-10">
         <div
-          key=${activeTab + '_' + activeDivision + '_' + activeYear}
+          key=${activeTab}
           className=${tabDirection === 'left' ? 'view-enter-left' : tabDirection === 'right' ? 'view-enter-right' : 'animate-fadeIn'}
         >
           <${ErrorBoundary}>
@@ -744,12 +750,14 @@ export default function App() {
         lang=${lang}
       />
 
-      <!-- Public AI Chatbot -->
-      <${PublicAiChatbot}
-        activeYear=${activeYear}
-        activeDivision=${activeDivision}
-        lang=${lang}
-      />
+      <!-- Public AI Chatbot (Lazy loaded) -->
+      <${Suspense} fallback=${null}>
+        <${PublicAiChatbot}
+          activeYear=${activeYear}
+          activeDivision=${activeDivision}
+          lang=${lang}
+        />
+      <//>
 
       <!-- Mobile Bottom Navigation (4 tabs, >=52px tap targets, safe-area inset) -->
       <nav

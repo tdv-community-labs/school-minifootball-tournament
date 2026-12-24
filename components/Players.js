@@ -172,7 +172,7 @@ export default function Players({
             <table className="w-full text-xs border-collapse tabular-nums">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  <th className="py-2.5 pl-3.5 pr-2 text-left w-8 sticky-rank" style=${{ background: 'var(--bg-elevated)' }}>#</th>
+                  <th className="py-2.5 pl-3.5 pr-2 text-left w-11 sticky-rank" style=${{ background: 'var(--bg-elevated)' }}>#</th>
                   <th className="py-2.5 px-2 text-left sticky-col" style=${{ background: 'var(--bg-elevated)' }}>${lang === 'az' ? 'Oyunçu' : 'Player'}</th>
                   <th className="py-2.5 px-2 text-left hidden sm:table-cell">${lang === 'az' ? 'Sinif' : 'Class'}</th>
                   <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'O' : 'MP'}</th>
@@ -189,7 +189,7 @@ export default function Players({
                       key=${p.id || idx}
                       className="tdv-table-row tdv-row-interactive"
                     >
-                      <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold sticky-rank w-8">
+                      <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold sticky-rank w-11">
                         <span className=${idx === 0 ? 'rank-badge rank-1' : idx === 1 ? 'rank-badge rank-2' : idx === 2 ? 'rank-badge rank-3' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">

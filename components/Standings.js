@@ -12,11 +12,11 @@
  */
 import React, { useState, useEffect } from 'react';
 import htm from 'htm';
-import { Skeleton } from './ui.js?v=2026';
-import { db, getSofascoreBadgeStyle, calculateSofascoreRating } from '../services/database.js?v=20260912_0120';
-import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, getStageLabel as fallbackGetStageLabel, isMatchDivision } from '../services/i18n.js?v=20260912_0120';
-import { sanitizeEmbedUrl } from '../services/security.js?v=20260912_0120';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
+import { Skeleton } from './ui.js';
+import { db, getSofascoreBadgeStyle, calculateSofascoreRating } from '../services/database.js';
+import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, getStageLabel as fallbackGetStageLabel, isMatchDivision } from '../services/i18n.js';
+import { sanitizeEmbedUrl } from '../services/security.js';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js';
 
 const html = htm.bind(React.createElement);
 
@@ -371,8 +371,8 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
         onClick=${() => setSelectedMatch(match)}
         className=${`group rounded-2xl overflow-hidden cursor-pointer flex flex-col w-[216px] sm:w-[232px] relative select-none transition-all duration-150 hover:-translate-y-0.5 ${
           isFinalStage
-            ? 'bg-white dark:bg-[#211E4D] border border-amber-400/55 shadow-[0_8px_28px_rgba(251,191,36,0.16)] hover:border-amber-300'
-            : 'bg-white dark:bg-[#1E1B44] border border-zinc-200 dark:border-[var(--border-hairline)] hover:border-[var(--border-hairline)] shadow-sm'
+            ? 'bg-white dark:bg-[var(--bg-elevated)] border border-amber-400/55 shadow-[0_8px_28px_rgba(251,191,36,0.16)] hover:border-amber-300'
+            : 'bg-white dark:bg-[var(--bg-elevated)] border border-zinc-200 dark:border-[var(--border-hairline)] hover:border-[var(--border-hairline)] shadow-sm'
         }`}
       >
         <!-- Minimal Header Strip -->
@@ -641,7 +641,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <div className="overflow-x-auto no-scrollbar">
                     <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[var(--bg-surface)] text-zinc-800 dark:text-zinc-100">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-[var(--text-secondary)] text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-[var(--border-hairline)]">
+                        <tr className="bg-zinc-50 dark:bg-[var(--bg-surface)] text-zinc-600 dark:text-[var(--text-secondary)] text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-[var(--border-hairline)]">
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-6 text-center w-7 sm:w-14 tabular-nums">#</th>
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
@@ -792,7 +792,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             
             <!-- Champion & Runner-Up Showcase (Refined Royal Purple + Gold Rim) -->
-            <div className="lg:col-span-5 tdv-surface bg-[var(--bg-elevated)] text-[var(--text-primary)] text-white p-6 relative overflow-hidden flex flex-col justify-between border border-amber-400/35">
+            <div className="lg:col-span-5 tdv-surface bg-[#28002C] text-white p-6 relative overflow-hidden flex flex-col justify-between border border-amber-400/35">
               <div className="absolute -right-6 -bottom-6 text-amber-400/10 text-9xl font-black select-none pointer-events-none">
                 <i className="fas fa-trophy"></i>
               </div>

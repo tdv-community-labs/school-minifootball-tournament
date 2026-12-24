@@ -1,16 +1,16 @@
-/**
+﻿/**
  * TDV BTL Football — Matches (v2 FotMob / Sofascore Graphite Utility)
  * Compact fixture list grouped by Round/Stage with hairline dividers & search.
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
-import { db } from '../services/database.js?v=20260912_0120';
+import { db } from '../services/database.js';
 import {
   t as fallbackT,
   getDivisionLabel as fallbackGetDivisionLabel,
   isMatchDivision
-} from '../services/i18n.js?v=20260912_0120';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
+} from '../services/i18n.js';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js';
 import { IconPlay, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);

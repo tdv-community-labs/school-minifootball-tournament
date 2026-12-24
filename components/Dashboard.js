@@ -1,4 +1,4 @@
-/**
+﻿/**
  * TDV BTL Football — Dashboard (v2 FotMob / Sofascore Graphite Utility)
  * Compact, high-contrast, hairline-divided layout. Zero card-itis, zero glow.
  */
@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import htm from 'htm';
 import { db } from '../services/database.js';
 import { t as fallbackT } from '../services/i18n.js';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js';
 import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
 import { FEATURED_MATCH_ARTICLE } from '../data/matchArticle.js';
 import {
@@ -54,6 +54,7 @@ export default function Dashboard({
   const [topPlayers, setTopPlayers] = useState([]);
   const [topScorers, setTopScorers] = useState([]);
   const [topAssists, setTopAssists] = useState([]);
+  const [allPlayersList, setAllPlayersList] = useState([]);
   const [recentMatches, setRecentMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [activeYoutubeVideo, setActiveYoutubeVideo] = useState(null);
@@ -61,6 +62,17 @@ export default function Dashboard({
   const [leaderTab, setLeaderTab] = useState('rating');
   const [isLoading, setIsLoading] = useState(true);
   const tickerRef = useRef(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setActiveYoutubeVideo(null);
+        setIsArticleOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const scrollTicker = (dir) => {
     if (!tickerRef.current) return;
@@ -84,6 +96,7 @@ export default function Dashboard({
       const rawPlayers = perSeason
         .flatMap((s) => s.players)
         .filter((p) => !p.isOwnGoal && !/avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || ''));
+      setAllPlayersList(rawPlayers);
 
       const finishedMatches = allMatches.filter((m) => {
         const sA = Number(m.scoreA);
@@ -392,6 +405,8 @@ export default function Dashboard({
               alt=${featuredVideo?.title || FEATURED_MATCH_ARTICLE?.headline}
               className="absolute inset-0 w-full h-full object-cover opacity-75 transition-transform duration-300 group-hover:scale-[1.03]"
               loading="eager"
+              fetchpriority="high"
+              decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#240028]/65 to-transparent"></div>
             <div className="relative z-10 p-4 sm:p-5 space-y-1.5">
@@ -542,7 +557,7 @@ export default function Dashboard({
               <table className="w-full text-xs border-collapse tabular-nums">
                 <thead>
                   <tr className="border-b border-[var(--border-hairline)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    <th className="py-2.5 pl-3.5 pr-2 text-left w-8 sticky-rank" style=${{ background: 'var(--bg-surface)' }}>#</th>
+                    <th className="py-2.5 pl-3.5 pr-2 text-left w-11 sticky-rank" style=${{ background: 'var(--bg-surface)' }}>#</th>
                     <th className="py-2.5 px-2 text-left sticky-col" style=${{ background: 'var(--bg-surface)' }}>${lang === 'az' ? 'Komanda' : 'Team'}</th>
                     <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'O' : 'P'}</th>
                     <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'Q-H-M' : 'W-D-L'}</th>
@@ -557,7 +572,7 @@ export default function Dashboard({
                       key=${row.key}
                       className="tdv-table-row tdv-row-interactive"
                     >
-                      <td className="py-2.5 pl-3.5 pr-2 font-semibold text-[var(--text-muted)] sticky-rank w-8">
+                      <td className="py-2.5 pl-3.5 pr-2 font-semibold text-[var(--text-muted)] sticky-rank w-11">
                         <span className=${idx === 0 ? 'rank-badge rank-1' : idx === 1 ? 'rank-badge rank-2' : idx === 2 ? 'rank-badge rank-3' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">
@@ -713,11 +728,11 @@ export default function Dashboard({
             </div>
           </section>
 
-          <!-- Featured Video Gallery (with real YouTube thumbnails) -->
-          ${featuredVideo && html`
+          <!-- More Video Recaps (deduplicated from Hero: starts at index 3) -->
+          ${(YOUTUBE_RECAPS || []).length > 3 && html`
             <section className="tdv-surface">
               <div className="tdv-section-bar">
-                <span>${lang === 'az' ? 'Video İcmallar' : 'Video Recaps'}</span>
+                <span>${lang === 'az' ? 'Digər Video İcmallar' : 'More Video Recaps'}</span>
                 <a
                   href=${TDV_YOUTUBE_CHANNEL?.url || 'https://www.youtube.com/@TDV-BTLFootballCup'}
                   target="_blank"
@@ -728,7 +743,7 @@ export default function Dashboard({
                 </a>
               </div>
               <div className="divide-y divide-[var(--border-hairline)]">
-                ${(YOUTUBE_RECAPS || []).slice(0, 4).map((vid, idx) => html`
+                ${(YOUTUBE_RECAPS || []).slice(3, 7).map((vid, idx) => html`
                   <button
                     key=${vid.id || idx}
                     type="button"
@@ -736,7 +751,7 @@ export default function Dashboard({
                     className="w-full px-3.5 py-2.5 flex items-center gap-3 tdv-row-interactive cursor-pointer text-left"
                   >
                     <div className="relative w-16 h-10 rounded-[6px] overflow-hidden bg-black shrink-0 border border-[var(--border-hairline)]">
-                      <img src=${vid.thumbnail} alt=${vid.title} className="w-full h-full object-cover" loading="lazy" />
+                      <img src=${vid.thumbnail} alt=${vid.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                       <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-[8px] font-bold tabular-nums text-white">${vid.duration}</span>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -745,7 +760,7 @@ export default function Dashboard({
                     </div>
                   </button>
                 `)}
-                ${FEATURED_MATCH_ARTICLE && html`
+                ${FEATURED_MATCH_ARTICLE?.isPublished && html`
                   <button
                     type="button"
                     onClick=${() => setIsArticleOpen(true)}
@@ -768,14 +783,15 @@ export default function Dashboard({
       ${selectedMatch && html`
         <${MatchAnalyticsModal}
           match=${selectedMatch}
+          allPlayers=${allPlayersList}
           onClose=${() => setSelectedMatch(null)}
           onOpenPlayerProfile=${onOpenPlayerProfile}
           lang=${lang}
         />
       `}
 
-      <!-- YouTube Player Modal -->
-      ${activeYoutubeVideo && html`
+      <!-- YouTube Player Modal (strict 11-char ID validation) -->
+      ${activeYoutubeVideo && /^[a-zA-Z0-9_-]{11}$/.test(String(activeYoutubeVideo.youtubeId || activeYoutubeVideo.id || '')) && html`
         <div
           className="fixed inset-0 z-50 tdv-modal-backdrop flex items-center justify-center p-4 animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setActiveYoutubeVideo(null); }}
@@ -806,14 +822,14 @@ export default function Dashboard({
       `}
 
       <!-- Featured Match Article Modal -->
-      ${isArticleOpen && FEATURED_MATCH_ARTICLE && html`
+      ${isArticleOpen && FEATURED_MATCH_ARTICLE?.isPublished && html`
         <div
           className="fixed inset-0 z-50 tdv-modal-backdrop flex items-center justify-center p-4 animate-fadeIn"
           onClick=${(e) => { if (e.target === e.currentTarget) setIsArticleOpen(false); }}
         >
           <div role="dialog" aria-modal="true" className="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-[12px] max-w-2xl w-full max-h-[85dvh] flex flex-col overflow-hidden animate-scaleIn">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-hairline)]">
-              <h3 className="font-display text-base font-bold text-[var(--text-primary)] truncate pr-4">${FEATURED_MATCH_ARTICLE.title || 'Match report'}</h3>
+              <h3 className="font-display text-base font-bold text-[var(--text-primary)] truncate pr-4">${FEATURED_MATCH_ARTICLE.headline || FEATURED_MATCH_ARTICLE.matchTitle}</h3>
               <button
                 type="button"
                 onClick=${() => setIsArticleOpen(false)}

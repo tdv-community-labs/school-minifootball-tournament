@@ -266,7 +266,7 @@ button, a, [role="button"] {
 }
 .sticky-col {
   position: sticky;
-  left: 32px;
+  left: 44px;
   z-index: 2;
   background: var(--bg-surface);
   box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.35);

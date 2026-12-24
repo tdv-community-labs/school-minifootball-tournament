@@ -70,8 +70,14 @@ function getOrCreateBroker() {
     brokerIframe.setAttribute('aria-hidden', 'true');
     document.body.appendChild(brokerIframe);
 
+    const allowedBrokerOrigins = new Set([
+      new URL(BROKER_URL).origin,
+      window.location.origin,
+      'https://tdv-community-labs.github.io'
+    ]);
+
     window.addEventListener('message', (e) => {
-      if (!e.origin.includes('vercel.app') && !e.origin.includes('localhost')) return;
+      if (!allowedBrokerOrigins.has(e.origin)) return;
       if (e.data && e.data.type === 'TDV_SSO_BROKER_READY') {
         brokerReady = true;
         while (brokerQueue.length) {
@@ -91,7 +97,8 @@ function sendToBroker(msg) {
   getOrCreateBroker();
   const send = () => {
     if (brokerIframe && brokerIframe.contentWindow) {
-      brokerIframe.contentWindow.postMessage(msg, '*');
+      const targetOrigin = new URL(BROKER_URL).origin;
+      brokerIframe.contentWindow.postMessage(msg, targetOrigin);
     }
   };
   if (brokerReady) {

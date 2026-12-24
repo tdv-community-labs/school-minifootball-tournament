@@ -12,8 +12,8 @@
  */
 import React, { useState, useEffect, useRef } from 'react';
 import htm from 'htm';
-import { db } from '../services/database.js?v=20260910_0080';
-import { askPublicChatbot } from '../services/geminiAssistant.js?v=20260910_0080';
+import { db } from '../services/database.js';
+import { askPublicChatbot } from '../services/geminiAssistant.js';
 
 const html = htm.bind(React.createElement);
 
