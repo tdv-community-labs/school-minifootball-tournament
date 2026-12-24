@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/Standings.js
  * MƏQSƏDİ: Turnir Cədvəli, Qrup Mərhələsi və Pley-Off (Knockout) Şəbəkəsi
@@ -16,7 +16,7 @@ import { Skeleton } from './ui.js?v=2026';
 import { db, getSofascoreBadgeStyle, calculateSofascoreRating } from '../services/database.js?v=20260912_0120';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, getStageLabel as fallbackGetStageLabel, isMatchDivision } from '../services/i18n.js?v=20260912_0120';
 import { sanitizeEmbedUrl } from '../services/security.js?v=20260912_0120';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20260912_0120';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
 
 const html = htm.bind(React.createElement);
 
@@ -338,7 +338,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
   const renderBracketMatchCard = (match, label, index, isGrandFinal = false) => {
     if (!match) {
       return html`
-        <div className="border border-dashed border-zinc-300 dark:border-purple-400/25 bg-zinc-50/60 dark:bg-[#19173A]/50 rounded-2xl p-3 flex flex-col justify-center items-center h-[100px] w-[216px] sm:w-[232px] text-center select-none tabular-nums">
+        <div className="border border-dashed border-zinc-300 dark:border-[var(--border-hairline)] bg-zinc-50/60 dark:bg-[#19173A]/50 rounded-2xl p-3 flex flex-col justify-center items-center h-[100px] w-[216px] sm:w-[232px] text-center select-none tabular-nums">
           <span className="text-[9px] text-zinc-400 dark:text-purple-200/50 font-bold uppercase tracking-widest">
             ${label} #${index + 1}
           </span>
@@ -364,7 +364,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
         className=${`group rounded-2xl overflow-hidden cursor-pointer flex flex-col w-[216px] sm:w-[232px] relative select-none transition-all duration-150 hover:-translate-y-0.5 ${
           isFinalStage
             ? 'bg-white dark:bg-[#211E4D] border border-amber-400/55 shadow-[0_8px_28px_rgba(251,191,36,0.16)] hover:border-amber-300'
-            : 'bg-white dark:bg-[#1E1B44] border border-zinc-200 dark:border-purple-400/25 hover:border-purple-400/60 shadow-sm'
+            : 'bg-white dark:bg-[#1E1B44] border border-zinc-200 dark:border-[var(--border-hairline)] hover:border-[var(--border-hairline)] shadow-sm'
         }`}
       >
         <!-- Minimal Header Strip -->
@@ -396,7 +396,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           }`}>
             <div className="flex items-center gap-2 min-w-0 pr-2">
               <span className=${`w-1.5 h-1.5 rounded-full shrink-0 ${
-                isTeamAWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-purple-300/25'
+                isTeamAWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-[var(--bg-elevated)]'
               }`}></span>
               <span className=${`text-xs truncate tracking-tight ${
                 isTeamAWinner
@@ -434,7 +434,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           }`}>
             <div className="flex items-center gap-2 min-w-0 pr-2">
               <span className=${`w-1.5 h-1.5 rounded-full shrink-0 ${
-                isTeamBWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-purple-300/25'
+                isTeamBWinner ? (isFinalStage ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-zinc-300 dark:bg-[var(--bg-elevated)]'
               }`}></span>
               <span className=${`text-xs truncate tracking-tight ${
                 isTeamBWinner
@@ -496,7 +496,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
             <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-black text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-zinc-200 dark:border-zinc-700">
               ${getDivisionLabel(activeDivision)}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-[var(--accent)] tabular-nums">
               5v5 Minifutbol
             </span>
             <span className="text-zinc-300 dark:text-zinc-700 text-xs">•</span>
@@ -513,12 +513,12 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
         </div>
         
         <!-- View Switcher Tabs (Full-width 2-col on mobile for easy thumb tap) -->
-        <div className="grid grid-cols-2 sm:flex w-full sm:w-auto bg-zinc-100 dark:bg-[#161336] p-1 rounded-xl border border-zinc-200 dark:border-purple-400/20 shadow-xs">
+        <div className="grid grid-cols-2 sm:flex w-full sm:w-auto bg-zinc-100 dark:bg-[#161336] p-1 rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] shadow-xs">
           <button
             onClick=${() => setViewMode('table')}
             className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'table' 
-                ? 'bg-purple-600 text-white shadow-xs' 
+                ? 'bg-[var(--accent)] text-white shadow-xs' 
                 : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -530,7 +530,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
             onClick=${() => setViewMode('bracket')}
             className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'bracket' 
-                ? 'bg-purple-600 text-white shadow-xs' 
+                ? 'bg-[var(--accent)] text-white shadow-xs' 
                 : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -553,7 +553,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 onClick=${() => setSelectedGroup('ALL')}
                 className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
                   selectedGroup === 'ALL'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-white shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
                 }`}
               >
@@ -565,13 +565,13 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   onClick=${() => setSelectedGroup(grp)}
                   className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer pressable ${
                     selectedGroup === grp
-                      ? 'bg-purple-600 text-white shadow-xs'
+                      ? 'bg-[var(--accent)] text-white shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <span className=${`w-2 h-2 rounded-full ${
                     grp === 'A' ? 'bg-emerald-500' :
-                    grp === 'B' ? 'bg-purple-400' :
+                    grp === 'B' ? 'bg-[var(--bg-elevated)]' :
                     grp === 'C' ? 'bg-amber-400' :
                     'bg-sky-400'
                   }`}></span>
@@ -594,13 +594,13 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   
                   <!-- Group Card Header -->
                   ${hasMultipleGroups && html`
-                    <div className="bg-zinc-900 dark:bg-[#161336] text-white px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-zinc-800 dark:border-purple-400/20">
+                    <div className="bg-zinc-900 dark:bg-[#161336] text-white px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-zinc-800 dark:border-[var(--border-hairline)]">
                       <div className="flex items-center gap-2.5">
                         <span className=${`w-3.5 h-3.5 rounded-full ring-4 ring-white/20 ${
                           grp === 'A' ? 'bg-emerald-400' :
                           grp === 'B' ? 'bg-sky-400' :
                           grp === 'C' ? 'bg-amber-400' :
-                          'bg-purple-400'
+                          'bg-[var(--bg-elevated)]'
                         }`}></span>
                         <h3 className="text-base font-black tracking-wide">
                           ${groupTitle}
@@ -622,7 +622,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <div className="overflow-x-auto no-scrollbar">
                     <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#19173A] text-zinc-800 dark:text-zinc-100">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-purple-400/20">
+                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-[var(--border-hairline)]">
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-6 text-center w-7 sm:w-14 tabular-nums">#</th>
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
@@ -675,7 +675,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                                 : 'srow-other';
 
                               return html`
-                                <tr key=${row.class} className=${`transition-colors duration-150 even:bg-zinc-50/40 dark:even:bg-white/[0.025] hover:bg-purple-50/40 dark:hover:bg-purple-500/10 ${rowClass}`}>
+                                <tr key=${row.class} className=${`transition-colors duration-150 even:bg-zinc-50/40 dark:even:bg-white/[0.025] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--accent-soft)] ${rowClass}`}>
                                   <td className="py-2.5 px-1.5 sm:py-3.5 sm:px-4 text-center font-black tabular-nums">
                                     ${isFirst 
                                       ? html`<span className="bg-emerald-500 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs font-black shadow-xs">1</span>`
@@ -688,7 +688,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                                     <button
                                       type="button"
                                       onClick=${() => onOpenTeamProfile && onOpenTeamProfile(row.class)}
-                                      className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white hover:text-purple-500 dark:hover:text-purple-400 transition-colors whitespace-nowrap cursor-pointer text-left"
+                                      className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white hover:text-[var(--accent)] dark:hover:text-[var(--accent)] transition-colors whitespace-nowrap cursor-pointer text-left"
                                     >
                                       ${row.class}<span className="hidden min-[400px]:inline"> Sinfi</span>
                                     </button>
@@ -835,7 +835,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   </div>
                   <h4
                     onClick=${() => mvpPlayer && onOpenPlayerProfile && onOpenPlayerProfile(mvpPlayer.name)}
-                    className=${`text-sm font-extrabold text-zinc-900 dark:text-white truncate ${mvpPlayer ? 'cursor-pointer hover:text-purple-400 transition-colors' : ''}`}
+                    className=${`text-sm font-extrabold text-zinc-900 dark:text-white truncate ${mvpPlayer ? 'cursor-pointer hover:text-[var(--accent)] transition-colors' : ''}`}
                     title=${mvpPlayer ? (lang === 'az' ? 'Karyera profilinə bax' : 'View career profile') : ''}
                   >
                     ${mvpPlayer ? mvpPlayer.name : 'Təyin edilməyib'}
@@ -971,7 +971,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           ${playoffMatches.length === 0 && !showEmptyPreview 
             ? html`
                 <div className="broadcast-card p-8 sm:p-10 text-center space-y-4 tabular-nums">
-                  <div className="w-14 h-14 bg-purple-500/15 text-purple-600 dark:text-purple-300 rounded-2xl flex items-center justify-center mx-auto text-xl border border-purple-500/25">
+                  <div className="w-14 h-14 bg-[var(--accent-soft)] text-[var(--accent)] dark:text-[var(--accent)] rounded-2xl flex items-center justify-center mx-auto text-xl border border-[var(--border-hairline)]">
                     <i className="fas fa-sitemap"></i>
                   </div>
                   <div className="max-w-md mx-auto">
@@ -983,7 +983,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <div>
                     <button
                       onClick=${() => setShowEmptyPreview(true)}
-                      className="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer pressable"
+                      className="bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer pressable"
                     >
                       <i className="fas fa-eye"></i> Pley-off Torunun Boş Şablonuna Bax
                     </button>
@@ -995,12 +995,12 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   
                   <!-- Tournament Track Switcher (For seasons with multiple playoff tournaments like 2017-2018) -->
                   ${activeYear === '2017-2018' && html`
-                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-zinc-100 dark:bg-[#161336] rounded-xl border border-zinc-200 dark:border-purple-400/20 w-fit">
+                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-zinc-100 dark:bg-[#161336] rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] w-fit">
                       <button
                         onClick=${() => setTournamentTrack('main')}
                         className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'main'
-                            ? 'bg-purple-600 text-white shadow-xs'
+                            ? 'bg-[var(--accent)] text-white shadow-xs'
                             : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
@@ -1011,7 +1011,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                         onClick=${() => setTournamentTrack('group_cup')}
                         className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'group_cup'
-                            ? 'bg-purple-600 text-white shadow-xs'
+                            ? 'bg-[var(--accent)] text-white shadow-xs'
                             : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
@@ -1022,12 +1022,12 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   `}
 
                   <!-- Instruction banner -->
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-200 dark:border-purple-400/15 mb-5 text-xs text-zinc-500 dark:text-purple-200/70 font-medium">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-200 dark:border-[var(--border-hairline)] mb-5 text-xs text-zinc-500 dark:text-purple-200/70 font-medium">
                     <span className="flex items-center gap-2 text-zinc-800 dark:text-white font-semibold">
                       <i className="fas fa-info-circle text-emerald-500"></i>
                       <span>İstənilən oyuna klikləyərək matç detallarına və reytinqlərə baxa bilərsiniz.</span>
                     </span>
-                    <span className="text-[10px] text-purple-700 dark:text-purple-200 font-bold flex items-center gap-1.5 bg-purple-500/10 border border-purple-500/25 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[10px] text-purple-700 dark:text-purple-200 font-bold flex items-center gap-1.5 bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2.5 py-1 rounded-full shrink-0">
                       <i className="fas fa-arrows-alt-h text-[10px]"></i>
                       <span>${lang === 'az' ? 'Sürüşdürün' : 'Scroll'}</span>
                     </span>

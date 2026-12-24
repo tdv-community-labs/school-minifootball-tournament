@@ -1,4 +1,4 @@
-/**
+﻿/**
  * TDV Community Labs - Vahid Giriş və Qeydiyyat Baryeri (Unified Auth Gate Barrier)
  * TDV Sports (Futbol Turniri) üçün Qoruyucu Giriş və Qeydiyyat Ekranı
  * Aktiv vahid sessiya olmadan turnirə girişi tamamilə bloklayır.
@@ -114,48 +114,44 @@ export default function UnifiedAuthBarrier({ onLogin, lang = 'az' }) {
   };
 
   return html`
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950 text-zinc-100 overflow-y-auto font-sans">
-      
-      <!-- Stadium Ambient Glow -->
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div lang=${lang} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden font-sans">
 
-      <!-- Auth Card -->
-      <div className="relative z-10 w-full max-w-md p-6 sm:p-8 rounded-3xl bg-zinc-900/95 backdrop-blur-2xl border border-zinc-800 shadow-2xl space-y-5 my-auto">
-        
+      <!-- Auth Surface -->
+      <div className="relative z-10 w-full max-w-md p-6 sm:p-7 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] space-y-5 my-auto">
+
         <!-- Header & Emblem -->
         <div className="text-center space-y-2.5">
-          <div className="inline-flex items-center justify-center p-2 rounded-2xl bg-zinc-800/80 border border-zinc-700/80 shadow-xs">
-            <img 
-              src="assets/tdv-logo.jpg" 
-              alt="TDV Crest" 
-              className="w-11 h-11 rounded-full object-cover border border-amber-500/60 shadow-xs" 
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white border border-[var(--border-hairline)] p-1">
+            <img
+              src="assets/tdv-logo.jpg"
+              alt="TDV Crest"
+              className="w-full h-full rounded-full object-cover"
             />
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-[10px] font-black uppercase tracking-wider mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              ${lang === 'az' ? 'Vahid Ekosistem Profili • 1 Hesab = Bütün Ekosistem' : 'Unified Ecosystem Profile • 1 Account for All'}
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold uppercase tracking-wider mb-2">
+              <span className="live-dot"></span>
+              ${lang === 'az' ? 'Vahid Ekosistem Profili • 1 Hesab' : 'Unified Ecosystem Profile • 1 Account'}
             </div>
-            <h1 className="text-2xl font-black text-white tracking-tight">TDV SPORTS</h1>
-            <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
-              ${lang === 'az' 
-                ? 'Tək 1 profil Futbol Turniri, E-School, Games və Mafia portallarının hamısına bəs edir! Vahid profilinizlə daxil olun və ya yeni vahid profil yaradın.' 
+            <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] tracking-tight">TDV SPORTS</h1>
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed mt-1">
+              ${lang === 'az'
+                ? 'Tək 1 profil Futbol Turniri, E-School, Games və Mafia portallarının hamısına bəs edir! Vahid profilinizlə daxil olun və ya yeni profil yaradın.'
                 : 'One single profile is enough for Football, E-School, Games and Mafia! Sign in with your unified profile or create one.'}
             </p>
           </div>
         </div>
 
         <!-- Daxil Ol / Qeydiyyatdan Keç Segmented Tablar -->
-        <div className="flex p-1 rounded-2xl bg-zinc-800/80 border border-zinc-700/80">
+        <div className="flex p-1 rounded-[10px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
           <button
             type="button"
             onClick=${() => { setTab('login'); setError(''); setSuccessMsg(''); }}
-            className=${`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
+            className=${`flex-1 py-2 rounded-[7px] text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 cursor-pointer pressable ${
               tab === 'login'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <i className="fas fa-arrow-right-to-bracket text-xs"></i>
@@ -166,7 +162,7 @@ export default function UnifiedAuthBarrier({ onLogin, lang = 'az' }) {
             onClick=${() => { setTab('register'); setError(''); setSuccessMsg(''); }}
             className=${`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
               tab === 'register'
-                ? 'bg-purple-600 text-white shadow-xs'
+                ? 'bg-[var(--accent)] text-white shadow-xs'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -261,7 +257,7 @@ export default function UnifiedAuthBarrier({ onLogin, lang = 'az' }) {
             <button
               type="submit"
               disabled=${isLoading}
-              className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center space-x-2 cursor-pointer mt-1"
+              className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center space-x-2 cursor-pointer mt-1"
             >
               ${isLoading ? html`<i className="fas fa-circle-notch fa-spin text-xs"></i>` : html`<i className="fas fa-arrow-right-to-bracket text-xs"></i>`}
               <span>${isLoading ? (lang === 'az' ? 'Yoxlanılır...' : 'Verifying...') : (lang === 'az' ? 'Turnirə Daxil Ol' : 'Enter Tournament')}</span>

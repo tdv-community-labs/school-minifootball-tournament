@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/GlobalSearchModal.js
  * MƏQSƏDİ: Sofascore Tipli Bölməli Qlobal Axtarış (Hamısı | Siniflər | Oyunçular | Matçlar)
@@ -130,7 +130,7 @@ export default function GlobalSearchModal({
       <div className="view-transition-enter bg-white dark:bg-[#11131B] rounded-2xl max-w-2xl w-full shadow-2xl border border-zinc-200 dark:border-white/[0.12] overflow-hidden flex flex-col max-h-[84vh]">
         <!-- Search Input Bar -->
         <div className="p-4 border-b border-zinc-200 dark:border-white/[0.08] flex items-center gap-3 bg-zinc-50 dark:bg-[#0B0D13]">
-          <${IconSearch} className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
+          <${IconSearch} className="w-5 h-5 text-[var(--accent)] dark:text-[var(--accent)] shrink-0" />
           <input
             ref=${inputRef}
             type="text"
@@ -143,7 +143,7 @@ export default function GlobalSearchModal({
             className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
           />
           ${loading && html`
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-purple-500 border-t-transparent shrink-0"></div>
+            <div className="animate-spin rounded-full h-4 w-4 border-2 border-[var(--border-hairline)] border-t-transparent shrink-0"></div>
           `}
           ${query && html`
             <button
@@ -174,7 +174,7 @@ export default function GlobalSearchModal({
                 onClick=${() => setActiveFilter(tab.id)}
                 className=${`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer pressable ${
                   activeFilter === tab.id
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-white shadow-xs'
                     : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -201,7 +201,7 @@ export default function GlobalSearchModal({
               ${showClasses && browseData.classes.length > 0 && html`
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                    <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent)] dark:text-[var(--accent)]">
                       <${IconShield} className="w-3.5 h-3.5" />
                       ${lang === 'az' ? `Siniflər (${activeYear})` : `Classes (${activeYear})`}
                     </span>
@@ -219,10 +219,10 @@ export default function GlobalSearchModal({
                             onClose();
                             onSelectClass && onSelectClass(cls.name, activeYear, cls.division);
                           }}
-                          className="px-3 py-2.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-purple-500/15 border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40 font-display text-base font-extrabold text-zinc-900 dark:text-white flex items-center justify-between cursor-pointer pressable group"
+                          className="px-3 py-2.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-[var(--accent-soft)] border border-zinc-200/80 dark:border-white/[0.08] hover:border-[var(--border-hairline)] font-display text-base font-extrabold text-zinc-900 dark:text-white flex items-center justify-between cursor-pointer pressable group"
                         >
                           <span className="truncate">${cls.name}</span>
-                          <${IconChevronRight} className="w-3.5 h-3.5 text-zinc-400 group-hover:text-purple-400 shrink-0" />
+                          <${IconChevronRight} className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[var(--accent)] shrink-0" />
                         </button>
                       `
                     )}
@@ -293,7 +293,7 @@ export default function GlobalSearchModal({
           ${hasQuery && showClasses && results.classes.length > 0 && html`
             <div className="space-y-2">
               <div className="flex items-center justify-between pb-1 border-b border-zinc-200/80 dark:border-white/[0.07]">
-                <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-[var(--accent)] dark:text-[var(--accent)]">
                   <${IconShield} className="w-3.5 h-3.5" />
                   ${lang === 'az' ? 'Siniflər / Komandalar' : 'Classes / Teams'}
                 </span>
@@ -310,14 +310,14 @@ export default function GlobalSearchModal({
                         onClose();
                         onSelectClass && onSelectClass(c.name, c.year || activeYear, c.division);
                       }}
-                      className="p-3 rounded-xl bg-zinc-50 dark:bg-white/[0.03] hover:bg-purple-500/12 border border-zinc-200/80 dark:border-white/[0.08] hover:border-purple-500/40 flex items-center justify-between gap-2 text-left cursor-pointer pressable group"
+                      className="p-3 rounded-xl bg-zinc-50 dark:bg-white/[0.03] hover:bg-[var(--accent-soft)] border border-zinc-200/80 dark:border-white/[0.08] hover:border-[var(--border-hairline)] flex items-center justify-between gap-2 text-left cursor-pointer pressable group"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-purple-600/15 border border-purple-500/30 text-purple-600 dark:text-purple-300 font-display text-sm font-extrabold flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[var(--accent-soft)] border border-[var(--border-hairline)] text-[var(--accent)] dark:text-[var(--accent)] font-display text-sm font-extrabold flex items-center justify-center shrink-0">
                           ${String(c.name || '?').slice(0, 3)}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-display text-base font-extrabold text-zinc-900 dark:text-white group-hover:text-purple-500 truncate">
+                          <div className="font-display text-base font-extrabold text-zinc-900 dark:text-white group-hover:text-[var(--accent)] truncate">
                             ${c.name} ${lang === 'az' ? 'Sinfi' : ''}
                           </div>
                           <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 truncate">
@@ -325,7 +325,7 @@ export default function GlobalSearchModal({
                           </div>
                         </div>
                       </div>
-                      <${IconChevronRight} className="w-4 h-4 text-zinc-400 group-hover:text-purple-400 shrink-0" />
+                      <${IconChevronRight} className="w-4 h-4 text-zinc-400 group-hover:text-[var(--accent)] shrink-0" />
                     </button>
                   `
                 )}

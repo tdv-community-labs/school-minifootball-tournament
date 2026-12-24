@@ -1,37 +1,36 @@
 <!DOCTYPE html>
-<html lang="az" class="max-w-[100vw] overflow-x-clip">
+<html lang="az" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="supported-color-schemes" content="light dark">
-  <title>TDV BTL Sports • Minifutbol Turniri</title>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0B0D10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+  <title>TDV BTL Football — Minifutbol Turniri</title>
   <link rel="icon" type="image/png" href="assets/tdv-logo.png">
   <link rel="apple-touch-icon" href="assets/tdv-logo.png">
   <link rel="manifest" href="manifest.json">
-  
-  <!-- Cybersecurity: Content Security Policy (CSP) & Hardening Headers -->
+
+  <!-- Content Security Policy & Hardening Headers -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://esm.sh https://www.gstatic.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; connect-src 'self' https://esm.sh https://generativelanguage.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://*.workers.dev https://*.vercel.app; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https: blob:; frame-src 'self' https://tdv-community-labs.github.io https://tdv-boardgames.vercel.app https://*.vercel.app https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self';">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="TDV BTL Futbol Turniri - Canlı turnir cədvəli, oyunların arxiv videoları və Sofascore tipli fərdi oyunçu reytinqləri.">
+  <meta name="description" content="TDV BTL Məktəb Minifutbol Turniri — Canlı hesablar, turnir cədvəli, pley-off şəbəkəsi, oyunçu reytinqləri və arxiv videolar.">
   <meta name="keywords" content="futbol, minifutbol, məktəb turniri, reytinqlər, turnir cədvəli, matçlar">
   <meta name="author" content="TDV Community Labs">
 
-  <!-- Google Fonts: Space Grotesk (Distinctive Geometric Display) + Inter (Clean Data & Azerbaijani UI) -->
+  <!-- Fonts: Space Grotesk (Display & Scores) + Inter (Data & Azerbaijani UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  
-  <meta name="color-scheme" content="light dark">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- FontAwesome for Football & System Icons -->
+  <!-- FontAwesome Icons (legacy compatibility) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  
-  <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261216_v26">
+
+  <!-- Design System Stylesheet (v2 Graphite Sports) -->
+  <link rel="stylesheet" href="styles.css?v=20261224_v2">
 
   <script src="env.js" onerror="this.remove()"></script>
   <script>
@@ -41,23 +40,7 @@
       });
     }
 
-    // Safety net: catch any uncaught script or module errors and replace spinning loader
-    window.addEventListener('error', function(e) {
-      console.error('TDV Sports System Error:', e);
-      const root = document.getElementById('root');
-      if (root && root.innerHTML.includes('animate-spin')) {
-        root.innerHTML = `
-          <div class="min-h-screen flex flex-col items-center justify-center bg-zinc-950 text-white p-6 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-500 flex items-center justify-center text-2xl mb-4">⚠️</div>
-            <h1 class="text-lg font-bold mb-1">Məlumat Yüklənmə Bildirişi</h1>
-            <p class="text-xs text-zinc-400 max-w-md mb-4">${escapeHTML(e.message || 'Səhifə yenilənir...')}</p>
-            <button onclick="location.reload()" class="px-4 py-2 bg-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-500 transition cursor-pointer">Yenidən Yüklə</button>
-          </div>
-        `;
-      }
-    });
-
-    // 1. Instant theme hydration to prevent FOUC
+    // Instant theme hydration (prevents flash of wrong theme)
     (function() {
       try {
         const meta = document.querySelector('meta[name="color-scheme"]');
@@ -65,22 +48,28 @@
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
         if (meta) meta.content = isDark ? 'dark' : 'light';
-        if (isDark) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.classList.remove('light');
-          document.documentElement.style.colorScheme = 'dark';
-        } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.classList.add('light');
-          document.documentElement.style.colorScheme = 'light';
-        }
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.classList.toggle('light', !isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       } catch (e) {}
     })();
+
+    // Error safety net during initial module boot
+    window.addEventListener('error', function(e) {
+      const root = document.getElementById('root');
+      if (root && root.getAttribute('data-booting') === '1') {
+        root.innerHTML =
+          '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0B0D10;color:#F3F5F7;font-family:Inter,system-ui,sans-serif">' +
+          '<h1 style="font-size:18px;font-weight:700;margin-bottom:6px">Məlumat yüklənmədi</h1>' +
+          '<p style="font-size:13px;color:#9AA4B2;max-width:360px;margin-bottom:16px">' + escapeHTML(e.message || 'Şəbəkə xətası baş verdi.') + '</p>' +
+          '<button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:0;background:#22C55E;color:#052E16;font-weight:700;font-size:13px;cursor:pointer">Yenidən yüklə</button>' +
+          '</div>';
+      }
+    });
   </script>
 
   <!-- Tailwind CSS Play CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -91,44 +80,28 @@
             sans: ['Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
-            brand: {
-              50: '#faf5ff',
-              100: '#f3e8ff',
-              200: '#e9d5ff',
-              300: '#d8b4fe',
-              400: '#c084fc',
-              500: '#a855f7',
-              600: '#9333ea',
-              700: '#7e22ce',
-              800: '#6b21a8',
-              900: '#581c87',
-              950: '#3b0764',
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            elevated: 'var(--bg-elevated)',
+            subtle: 'var(--bg-subtle)',
+            accent: {
+              DEFAULT: '#22C55E',
+              hover: '#16A34A',
+              ink: '#052E16',
             },
-            purple: {
-              50: '#faf5ff',
-              100: '#f3e8ff',
-              200: '#e9d5ff',
-              300: '#d8b4fe',
-              400: '#c084fc',
-              500: '#a855f7',
-              600: '#9333ea',
-              700: '#7e22ce',
-              800: '#6b21a8',
-              900: '#581c87',
-              950: '#3b0764',
-            },
-            zinc: {
-              950: '#09090b',
-              900: '#18181b',
-              800: '#27272a',
-              700: '#3f3f46',
-              600: '#52525b',
-              500: '#71717a',
-              400: '#a1a1aa',
-              300: '#d4d4d8',
-              200: '#e4e4e7',
-              100: '#f4f4f5',
-              50: '#fafafa',
+            graphite: {
+              950: '#0B0D10',
+              900: '#111418',
+              850: '#181C22',
+              800: '#1F242C',
+              700: '#2A313C',
+              600: '#3D4654',
+              500: '#6B7482',
+              400: '#9AA4B2',
+              300: '#CBD2DC',
+              200: '#E4E8EE',
+              100: '#ECEFF3',
+              50: '#F4F6F8',
             }
           }
         }
@@ -136,7 +109,7 @@
     };
   </script>
 
-  <!-- ESM Import Maps for compile-free React & HTM -->
+  <!-- ESM Import Maps (compile-free React 18 + HTM) -->
   <script type="importmap">
     {
       "imports": {
@@ -146,117 +119,48 @@
       }
     }
   </script>
-  <style id="tdv-clean-ui-base">
-    html {
-      scroll-behavior: smooth;
-    }
-    ::selection {
-      background: rgba(124, 58, 237, 0.45);
-      color: #fff;
-    }
-  </style>
 </head>
-<body class="min-h-[100dvh] max-w-[100vw] overflow-x-clip bg-zinc-50 dark:bg-[#0B0E17] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-purple-600 selection:text-white font-sans">
+<body class="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans antialiased">
 
-  <!-- TDV Tech Boot Intro (Once per session, clean & snappy) -->
-  <style id="tdv-boot-styles">
-    #tdv-boot-screen {
-      position: fixed; inset: 0; z-index: 9999999;
-      background: #0B0E17; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
-      font-family: 'Space Grotesk', system-ui, sans-serif;
-    }
-    #tdv-boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .tdv-boot-logo {
-      font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 700; letter-spacing: 0.22em;
-      color: rgba(255,255,255,0.12); position: relative; margin-bottom: 14px;
-    }
-    .tdv-boot-logo::before {
-      content: 'TDV TECH'; position: absolute; left: 0; top: 0;
-      width: 0%; height: 100%; color: #ffffff;
-      overflow: hidden; border-right: 2px solid #10b981;
-      animation: tdvFillText 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .tdv-boot-log {
-      color: #34d399; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, monospace;
-      letter-spacing: 0.08em; height: 1.2rem;
-    }
-    @keyframes tdvFillText { 100% { width: 100%; border-right-color: transparent; } }
-  </style>
-  <div id="tdv-boot-screen">
-    <div class="tdv-boot-logo">TDV TECH</div>
-    <div class="tdv-boot-log" id="tdv-boot-text"></div>
-  </div>
-  <script id="tdv-boot-script">
-    (function() {
-      if (sessionStorage.getItem('tdv_booted')) {
-        const boot = document.getElementById('tdv-boot-screen');
-        if (boot) boot.style.display = 'none';
-        return;
-      }
-      const logs = ['TDV TECH • INITIALIZING...', 'LOADING TDVBTLFOOTBALL...', 'READY.'];
-      const textEl = document.getElementById('tdv-boot-text');
-      let i = 0;
-      const interval = setInterval(() => {
-        if (i < logs.length) {
-          if (textEl) textEl.innerText = '> ' + logs[i];
-          i++;
-        } else {
-          clearInterval(interval);
-          setTimeout(() => {
-            const bootScreen = document.getElementById('tdv-boot-screen');
-            if (bootScreen) bootScreen.classList.add('hidden');
-            sessionStorage.setItem('tdv_booted', 'true');
-          }, 220);
-        }
-      }, 320);
-    })();
-  </script>
-
-  <div id="root" class="min-h-[100dvh] max-w-[100vw] overflow-x-clip flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-    <!-- Initial Spinner while modules load -->
-    <div class="min-h-[100dvh] flex flex-col items-center justify-center bg-[#100014] text-white space-y-4">
-      <div class="relative flex items-center justify-center">
-        <div class="animate-spin rounded-full h-14 w-14 border-4 border-[#00FF85]/25 border-t-[#00FF85]"></div>
-        <i class="fas fa-futbol absolute text-xl text-[#00FF85]"></i>
-      </div>
-      <div class="text-center">
-        <div class="font-black tracking-wider text-sm uppercase text-[#00FF85]">TDVBTLFOOTBALL</div>
-        <p class="text-[10px] text-zinc-400 mt-0.5">Turnir məlumatları və cədvəllər hazırlanır...</p>
+  <div id="root" data-booting="1" class="min-h-[100dvh] flex flex-col">
+    <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg-canvas);color:var(--text-primary)">
+      <img src="assets/tdv-logo.png" alt="TDV Football" style="width:40px;height:40px;object-fit:contain;border-radius:999px;border:1px solid var(--border-hairline);background:#fff;padding:3px" />
+      <div style="font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:-0.01em">TDV BTL Football</div>
+      <div style="width:120px;height:2px;background:var(--bg-subtle);border-radius:999px;overflow:hidden">
+        <div style="width:40%;height:100%;background:#22C55E;animation:bootProgress 900ms cubic-bezier(0.23,1,0.32,1) infinite alternate"></div>
       </div>
     </div>
   </div>
+  <style>@keyframes bootProgress{from{transform:translateX(-10%)}to{transform:translateX(160%)}}</style>
 
-  <!-- Bootstrapping Module -->
+  <!-- Module Bootstrap -->
   <script type="module">
     import React from 'react';
     import { createRoot } from 'react-dom';
     import htm from 'htm';
-    import App from './app.js';
+    import App from './app.js?v=20261224_v2';
 
     try {
       const html = htm.bind(React.createElement);
       const container = document.getElementById('root');
+      container.removeAttribute('data-booting');
       const root = createRoot(container);
       root.render(html`<${App} />`);
     } catch (err) {
       console.error('Fatal initialization error:', err);
       const root = document.getElementById('root');
       if (root) {
-        root.innerHTML = `
-          <div class="min-h-screen flex flex-col items-center justify-center bg-zinc-950 text-white p-6 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-500 flex items-center justify-center text-2xl mb-4">⚠️</div>
-            <h1 class="text-lg font-bold mb-1">Turnir Yüklənmə Bildirişi</h1>
-            <p class="text-xs text-zinc-400 max-w-md mb-4">${escapeHTML(err.message || 'Xəta baş verdi.')}</p>
-            <button onclick="location.reload()" class="px-4 py-2 bg-emerald-600 rounded-xl text-xs font-bold hover:bg-emerald-500 transition cursor-pointer">Yenidən Yüklə</button>
-          </div>
-        `;
+        root.innerHTML =
+          '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0B0D10;color:#F3F5F7;font-family:Inter,system-ui,sans-serif">' +
+          '<h1 style="font-size:18px;font-weight:700;margin-bottom:6px">Turnir yüklənmədi</h1>' +
+          '<p style="font-size:13px;color:#9AA4B2;max-width:360px;margin-bottom:16px">' + escapeHTML(err.message || 'Xəta baş verdi.') + '</p>' +
+          '<button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:0;background:#22C55E;color:#052E16;font-weight:700;font-size:13px;cursor:pointer">Yenidən yüklə</button>' +
+          '</div>';
       }
     }
   </script>
 
-  <!-- Service Worker Registration for PWA Offline Caching -->
+  <!-- Service Worker (PWA Offline Caching) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

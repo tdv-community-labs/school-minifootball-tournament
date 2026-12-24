@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/PublicAiChatbot.js
  * MƏQSƏDİ: Sayt Ziyarətçiləri Üçün Üzən Süni İntellekt Çatbotu
@@ -109,7 +109,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
         <button
           type="button"
           onClick=${() => setIsOpen(true)}
-          className="pointer-events-auto group flex items-center justify-center gap-2 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-2xl border border-purple-400/40 cursor-pointer pressable"
+          className="pointer-events-auto group flex items-center justify-center gap-2 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full shadow-2xl border border-[var(--border-hairline)] cursor-pointer pressable"
           title="Turnir AI Köməkçisi"
           aria-label="Turnir AI Köməkçisi"
         >
@@ -128,7 +128,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
           <!-- Header -->
           <div className="bg-gradient-to-r from-[#1E1145] via-[#15192B] to-[#0E1E24] text-white p-4 flex items-center justify-between border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-300 border border-purple-400/30">
+              <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent)] border border-[var(--border-hairline)]">
                 <i className="fas fa-robot text-base"></i>
               </div>
               <div>
@@ -155,7 +155,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
             <button
               type="button"
               onClick=${(e) => handleSendMessage(e, 'Bu il kimlər liderdir və cədvəldə vəziyyət necədir?')}
-              className="bg-white dark:bg-[#1A2033] hover:border-purple-400/50 text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
+              className="bg-white dark:bg-[#1A2033] hover:border-[var(--border-hairline)] text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
             >
               Liderlər
             </button>
@@ -169,7 +169,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
             <button
               type="button"
               onClick=${(e) => handleSendMessage(e, 'Son keçirilən oyunların nəticələri necə olub?')}
-              className="bg-white dark:bg-[#1A2033] hover:border-purple-400/50 text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
+              className="bg-white dark:bg-[#1A2033] hover:border-[var(--border-hairline)] text-zinc-800 dark:text-zinc-200 font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap border border-zinc-200 dark:border-white/[0.09] cursor-pointer pressable"
             >
               Son Matçlar
             </button>
@@ -181,7 +181,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
               <div key=${idx} className=${`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className=${`max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-purple-600 text-white rounded-br-sm'
+                    ? 'bg-[var(--accent)] text-white rounded-br-sm'
                     : 'bg-white dark:bg-[#1A2033] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 rounded-bl-sm whitespace-pre-line'
                 }`}>
                   ${m.role === 'model' && html`
@@ -197,7 +197,7 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
             ${isLoading && html`
               <div className="flex justify-start">
                 <div className="bg-white dark:bg-[#1A2033] border border-zinc-200 dark:border-white/[0.08] rounded-2xl p-3 text-xs rounded-bl-sm flex items-center gap-2 text-zinc-700 dark:text-zinc-300 font-semibold">
-                  <i className="fas fa-spinner fa-spin text-purple-400"></i>
+                  <i className="fas fa-spinner fa-spin text-[var(--accent)]"></i>
                   <span>Analiz edilir...</span>
                 </div>
               </div>
@@ -212,13 +212,13 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
               value=${query}
               onChange=${(e) => setQuery(e.target.value)}
               placeholder=${lang === 'en' ? 'Ask a question...' : 'Turnir barədə sual yazın...'}
-              className="flex-1 bg-zinc-100 dark:bg-[#1A2033] border border-zinc-300 dark:border-white/[0.1] text-zinc-900 dark:text-zinc-100 text-xs rounded-xl px-3 py-2.5 font-medium focus:outline-none focus:border-purple-500 placeholder-zinc-400"
+              className="flex-1 bg-zinc-100 dark:bg-[#1A2033] border border-zinc-300 dark:border-white/[0.1] text-zinc-900 dark:text-zinc-100 text-xs rounded-xl px-3 py-2.5 font-medium focus:outline-none focus:border-[var(--border-hairline)] placeholder-zinc-400"
               disabled=${isLoading}
             />
             <button
               type="submit"
               disabled=${isLoading || !query.trim()}
-              className="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-xs disabled:opacity-40 cursor-pointer pressable shrink-0"
+              className="w-9 h-9 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent)] text-white flex items-center justify-center text-xs disabled:opacity-40 cursor-pointer pressable shrink-0"
             >
               <i className="fas fa-paper-plane"></i>
             </button>

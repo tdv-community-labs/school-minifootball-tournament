@@ -1,16 +1,25 @@
 /**
- * ============================================================================
- * FAYL ADI: components/Players.js
- * MƏQSƏDİ: Təmiz, Sıralana Bilən Sofascore Oyunçu Reytinq Cədvəli & Kataloqu
- * ============================================================================
+ * TDV BTL Football — Players Directory (v2 FotMob / Sofascore Graphite Utility)
+ * Dense sortable rating table with hairline dividers, sticky name column & tabular stats.
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
-import { db, getSofascoreBadgeStyle } from '../services/database.js';
+import { db } from '../services/database.js';
 import { t as fallbackT, getDivisionLabel as fallbackGetDivisionLabel, isMatchDivision } from '../services/i18n.js';
-import { IconUsers, IconChevronRight, ClassCrest, getClassPalette, cleanPlayerName } from './icons.js';
+import { ClassCrest, cleanPlayerName } from './icons.js';
 
 const html = htm.bind(React.createElement);
+
+function ratingBgColor(rating) {
+  const r = Number(rating || 0);
+  if (r >= 9) return '#0284C7';
+  if (r >= 8) return '#0EA5E9';
+  if (r >= 7) return '#16A34A';
+  if (r >= 6.5) return '#CA8A04';
+  if (r >= 6) return '#EA580C';
+  if (r > 0) return '#DC2626';
+  return '#475569';
+}
 
 export default function Players({
   activeDivision,
@@ -23,7 +32,7 @@ export default function Players({
   const [classes, setClasses] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClass, setSelectedClass] = useState('All');
-  const [sortBy, setSortBy] = useState('rating'); // 'rating' | 'goals' | 'assists' | 'matches'
+  const [sortBy, setSortBy] = useState('rating');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,9 +49,7 @@ export default function Players({
       setLoading(false);
     };
     loadPlayersData();
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, [activeDivision, activeYear]);
 
   useEffect(() => {
@@ -62,9 +69,7 @@ export default function Players({
         !isMatchDivision(p.division, activeDivision) ||
         p.isOwnGoal ||
         /avtoqol|özünə qol|ö\.q|ozune qol/i.test(p.name || '')
-      ) {
-        return;
-      }
+      ) return;
       const key = p.id || `${p.name}_${p.class}_${p.year}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -80,253 +85,139 @@ export default function Players({
         return matchesSearch && matchesClass;
       })
       .sort((a, b) => {
-        if (sortBy === 'goals') {
-          return (Number(b.goals || 0) - Number(a.goals || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
-        }
-        if (sortBy === 'assists') {
-          return (Number(b.assists || 0) - Number(a.assists || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
-        }
-        if (sortBy === 'matches') {
-          return (Number(b.matchesPlayed || 0) - Number(a.matchesPlayed || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
-        }
+        if (sortBy === 'goals') return (Number(b.goals || 0) - Number(a.goals || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
+        if (sortBy === 'assists') return (Number(b.assists || 0) - Number(a.assists || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
+        if (sortBy === 'matches') return (Number(b.matchesPlayed || 0) - Number(a.matchesPlayed || 0)) || (Number(b.overallRating || 0) - Number(a.overallRating || 0));
         return (Number(b.overallRating || 0) - Number(a.overallRating || 0)) || (Number(b.goals || 0) - Number(a.goals || 0));
       });
   }, [players, activeDivision, searchTerm, selectedClass, sortBy]);
 
   const sortOptions = [
     { id: 'rating', label: lang === 'az' ? 'Reytinq' : 'Rating' },
-    { id: 'goals', label: lang === 'az' ? 'Qollar' : 'Goals' },
+    { id: 'goals', label: lang === 'az' ? 'Qol' : 'Goals' },
     { id: 'assists', label: lang === 'az' ? 'Assist' : 'Assists' },
-    { id: 'matches', label: lang === 'az' ? 'Oyunlar' : 'Matches' }
+    { id: 'matches', label: lang === 'az' ? 'Oyun' : 'Matches' }
   ];
 
   return html`
-    <div className="space-y-5">
-      <!-- Header -->
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h2 className="font-broadcast text-2xl sm:text-3xl uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
-            ${t('playersTitle')} — <span className="text-[#38003C] dark:text-[#00FF85]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-white/60 mt-0.5">
-            ${lang === 'az'
-              ? `${sortedPlayers.length} oyunçu • Karyera profili üçün istənilən oyunçuya klikləyin`
-              : `${sortedPlayers.length} players • Click any player to open career profile`}
+    <div className="space-y-4">
+      <!-- Page Header + Search -->
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            ${t('navPlayers')} · <span className="text-[var(--accent)]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
+          </h1>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
+            ${sortedPlayers.length} ${lang === 'az' ? 'oyunçu · Karyera statistikası üçün sətirə klikləyin' : 'players · Click any row for career profile'}
           </p>
         </div>
 
-        <!-- Sort Segmented Pills -->
-        <div className="flex items-center gap-1 bg-zinc-100 dark:bg-[#19001B] border border-zinc-200 dark:border-white/12 p-1 rounded-lg overflow-x-auto no-scrollbar shrink-0">
-          ${sortOptions.map(
-            (opt) => html`
-              <button
-                key=${opt.id}
-                type="button"
-                onClick=${() => setSortBy(opt.id)}
-                className=${`px-3 py-1.5 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer pressable ${
-                  sortBy === opt.id
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                }`}
-              >
-                ${opt.label}
-              </button>
-            `
-          )}
-        </div>
-      </div>
-
-      <!-- Search & Class Filter Bar -->
-      <div className="flex flex-col sm:flex-row gap-2.5">
-        <div className="relative flex-1">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-zinc-400">
-            <i className="fas fa-search text-xs"></i>
-          </span>
+        <div className="relative w-full sm:w-64 shrink-0">
+          <i className="fas fa-search text-xs text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
           <input
             type="text"
             value=${searchTerm}
             onChange=${(e) => setSearchTerm(e.target.value)}
-            placeholder=${t('searchPlayerPlaceholder')}
-            className="w-full bg-white dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.1] text-zinc-900 dark:text-white placeholder-zinc-400 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500 pl-9 pr-3 py-2.5"
+            placeholder=${lang === 'az' ? 'Oyunçu və ya sinif axtar...' : 'Search player or class...'}
+            aria-label=${lang === 'az' ? 'Oyunçu axtar' : 'Search player'}
+            className="w-full h-9 pl-8 pr-3 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] focus:border-[var(--accent)] focus:outline-none text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)]"
           />
         </div>
-        <select
-          value=${selectedClass}
-          onChange=${(e) => setSelectedClass(e.target.value)}
-          className="w-full sm:w-48 bg-white dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.1] text-zinc-900 dark:text-white text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500 px-3 py-2.5 font-semibold cursor-pointer"
-        >
-          <option value="All" className="bg-white dark:bg-[#12141C]">${t('filterClassAll')}</option>
-          ${activeClasses.map(
-            (cls) => html`
-              <option key=${cls.id} value=${cls.name} className="bg-white dark:bg-[#12141C]">
-                ${cls.name} ${lang === 'az' ? 'Sinfi' : 'Grade'}
-              </option>
-            `
-          )}
-        </select>
       </div>
 
-      <!-- Top 3 Podium Showcase (Gives Players tab real visual weight & hierarchy) -->
-      ${!loading && sortedPlayers.length >= 3 && !searchTerm && selectedClass === 'All' && html`
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          ${sortedPlayers.slice(0, 3).map((p, idx) => {
-            const rating = p.overallRating || 6.5;
-            const rankStyles = [
-              'border-amber-400/40 bg-gradient-to-br from-amber-500/12 via-[#121624] to-[#121624]',
-              'border-emerald-400/35 bg-gradient-to-br from-emerald-500/10 via-[#121624] to-[#121624]',
-              'border-purple-400/35 bg-gradient-to-br from-purple-500/10 via-[#121624] to-[#121624]'
-            ];
-            return html`
-              <button
-                key=${p.id || p.name}
-                type="button"
-                onClick=${() => onOpenPlayerProfile?.(p.name)}
-                className=${`broadcast-card broadcast-card-interactive p-4 text-left cursor-pointer group ${rankStyles[idx]}`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className=${`w-6 h-6 rounded-md font-display text-xs font-extrabold flex items-center justify-center ${
-                      idx === 0 ? 'bg-amber-400 text-zinc-950' : idx === 1 ? 'bg-emerald-400 text-zinc-950' : 'bg-purple-500 text-white'
-                    }`}>
-                      #${idx + 1}
-                    </span>
-                    <${ClassCrest} name=${p.class} size="sm" rank=${idx + 1} />
-                  </div>
-                  <span className=${`px-2.5 py-1 rounded-lg font-display text-base font-extrabold tabular-nums ${getSofascoreBadgeStyle(rating)}`}>
-                    ${rating}
-                  </span>
-                </div>
-                <div className="font-display text-lg font-bold text-zinc-900 dark:text-white group-hover:text-purple-400 transition-colors truncate">
-                  ${cleanPlayerName(p.name)}
-                </div>
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-white/[0.07] text-center tabular-nums">
-                  <div>
-                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Oyun' : 'MP'}</span>
-                    <span className="font-display text-sm font-bold text-zinc-900 dark:text-white">${p.matchesPlayed || 0}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Qol' : 'G'}</span>
-                    <span className="font-display text-sm font-bold text-emerald-400">${p.goals || 0}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-zinc-400 uppercase block">${lang === 'az' ? 'Ast' : 'A'}</span>
-                    <span className="font-display text-sm font-bold text-purple-400">${p.assists || 0}</span>
-                  </div>
-                </div>
-              </button>
-            `;
-          })}
+      <!-- Sort + Class Filters -->
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-0.5 gap-0.5 overflow-x-auto no-scrollbar">
+          ${sortOptions.map((opt) => html`
+            <button
+              key=${opt.id}
+              type="button"
+              onClick=${() => setSortBy(opt.id)}
+              className=${`px-3 py-1.5 rounded-[6px] text-xs font-semibold whitespace-nowrap cursor-pointer pressable ${
+                sortBy === opt.id
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              ${opt.label}
+            </button>
+          `)}
         </div>
-      `}
 
-      <!-- Clean Sofascore Leaderboard Table -->
-      <section key=${sortBy + '_' + selectedClass} className="view-transition-enter broadcast-card overflow-hidden">
-        ${loading
-          ? html`
-              <div className="p-5 space-y-3">
-                ${Array.from({ length: 6 }).map(
-                  (_, i) => html`<div key=${i} className="h-11 rounded-xl skeleton-pulse"></div>`
-                )}
-              </div>
-            `
-          : sortedPlayers.length === 0
-            ? html`
-                <div className="py-12 px-4 text-center">
-                  <${IconUsers} className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto mb-2" />
-                  <p className="text-sm font-bold text-zinc-600 dark:text-zinc-300">${t('noPlayersFound')}</p>
-                </div>
-              `
-            : html`
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-zinc-200/70 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        <th className="py-3 pl-4 pr-2 w-10">#</th>
-                        <th className="py-3 px-2">${lang === 'az' ? 'Oyunçu' : 'Player'}</th>
-                        <th className="py-3 px-2 text-center w-14 hidden sm:table-cell">${lang === 'az' ? 'Oyun' : 'MP'}</th>
-                        <th className="py-3 px-2 text-center w-14">${lang === 'az' ? 'Qol' : 'G'}</th>
-                        <th className="py-3 px-2 text-center w-14">${lang === 'az' ? 'Ast' : 'A'}</th>
-                        <th className="py-3 pl-2 pr-4 text-right w-20">${t('rating')}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200/60 dark:divide-white/[0.05] text-xs sm:text-sm">
-                      ${sortedPlayers.map((player, idx) => {
-                        const rating = player.overallRating || 6.5;
-                        const badgeClass = getSofascoreBadgeStyle(rating);
-                        const isKeeper =
-                          player.isKeeper || (player.position || '').toLowerCase().includes('qap');
+        ${activeClasses.length > 0 && html`
+          <select
+            value=${selectedClass}
+            onChange=${(e) => setSelectedClass(e.target.value)}
+            aria-label=${lang === 'az' ? 'Sinif üzrə filtr' : 'Filter by class'}
+            className="h-9 px-3 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+          >
+            <option value="All">${lang === 'az' ? 'Bütün siniflər' : 'All classes'}</option>
+            ${activeClasses.map(c => html`<option key=${c.id || c.name} value=${c.name}>${c.name}</option>`)}
+          </select>
+        `}
+      </div>
 
-                        return html`
-                          <tr
-                            key=${player.id || player.name}
-                            onClick=${() => onOpenPlayerProfile?.(player.name)}
-                            className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
-                          >
-                            <td className="py-3 pl-4 pr-2">
-                              <span
-                                className=${`inline-flex items-center justify-center w-6 h-6 rounded-md font-display text-xs font-extrabold tabular-nums ${
-                                  idx === 0
-                                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35'
-                                    : idx === 1
-                                      ? 'bg-purple-500/20 text-purple-600 dark:text-purple-300 border border-purple-500/35'
-                                      : idx === 2
-                                        ? 'bg-zinc-200 dark:bg-white/[0.08] text-zinc-700 dark:text-zinc-200'
-                                        : 'text-zinc-500 dark:text-zinc-400'
-                                }`}
-                              >
-                                ${idx + 1}
-                              </span>
-                            </td>
-
-                            <td className="py-3 px-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <div className="min-w-0">
-                                  <div className="font-bold text-zinc-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate">
-                                    ${cleanPlayerName(player.name)}
-                                  </div>
-                                  <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className=${`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${getClassPalette(player.class).pill}`}>
-                                      ${player.class}
-                                    </span>
-                                    ${isKeeper && html`
-                                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                                        ${lang === 'az' ? 'Qapıçı' : 'GK'}
-                                      </span>
-                                    `}
-                                    ${player.position && !isKeeper && html`
-                                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate hidden min-[420px]:inline">
-                                        ${player.position}
-                                      </span>
-                                    `}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className="py-3 px-2 text-center tabular-nums text-zinc-600 dark:text-zinc-400 hidden sm:table-cell">
-                              ${player.matchesPlayed || 0}
-                            </td>
-                            <td className="py-3 px-2 text-center font-display text-base font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-                              ${player.goals || 0}
-                            </td>
-                            <td className="py-3 px-2 text-center font-display text-base font-extrabold tabular-nums text-purple-600 dark:text-purple-400">
-                              ${player.assists || 0}
-                            </td>
-                            <td className="py-3 pl-2 pr-4 text-right">
-                              <div className="inline-flex items-center gap-1.5">
-                                <span className=${`px-2.5 py-1 rounded-lg font-display text-sm font-extrabold tabular-nums ${badgeClass}`}>
-                                  ${rating}
-                                </span>
-                                <${IconChevronRight} className="w-3.5 h-3.5 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block" />
-                              </div>
-                            </td>
-                          </tr>
-                        `;
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              `}
+      <!-- Players Data Table -->
+      <section className="tdv-surface">
+        ${loading ? html`
+          <div className="divide-y divide-[var(--border-hairline)]">
+            ${[1, 2, 3, 4, 5, 6].map(i => html`<div key=${i} className="skeleton-pulse h-11"></div>`)}
+          </div>
+        ` : sortedPlayers.length === 0 ? html`
+          <div className="p-10 text-center text-xs text-[var(--text-muted)]">
+            ${lang === 'az' ? 'Bu filtrə uyğun oyunçu tapılmadı.' : 'No players match this filter.'}
+          </div>
+        ` : html`
+          <div className="overflow-x-auto no-scrollbar">
+            <table className="w-full text-xs border-collapse tabular-nums">
+              <thead>
+                <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-2.5 pl-3.5 pr-2 text-left w-8">#</th>
+                  <th className="py-2.5 px-2 text-left sticky-col" style=${{ background: 'var(--bg-elevated)' }}>${lang === 'az' ? 'Oyunçu' : 'Player'}</th>
+                  <th className="py-2.5 px-2 text-left hidden sm:table-cell">${lang === 'az' ? 'Sinif' : 'Class'}</th>
+                  <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'O' : 'MP'}</th>
+                  <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'Q' : 'G'}</th>
+                  <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'A' : 'A'}</th>
+                  <th className="py-2.5 pl-2 pr-3.5 text-right">${lang === 'az' ? 'Reytinq' : 'Rating'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                ${sortedPlayers.map((p, idx) => {
+                  const displayName = cleanPlayerName(p.name || '—');
+                  return html`
+                    <tr
+                      key=${p.id || idx}
+                      onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(displayName)}
+                      className="tdv-table-row tdv-row-interactive cursor-pointer"
+                    >
+                      <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold">
+                        <span className=${idx < 3 ? 'text-[var(--accent)] font-bold' : ''}>${idx + 1}</span>
+                      </td>
+                      <td className="py-2.5 px-2 sticky-col">
+                        <div className="flex items-center gap-2 min-w-0 max-w-[190px] sm:max-w-none">
+                          <${ClassCrest} name=${p.class} size="sm" />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[var(--text-primary)] truncate">${displayName}</div>
+                            <div className="text-[10px] text-[var(--text-muted)] sm:hidden truncate">${p.class || '—'}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 text-[var(--text-secondary)] hidden sm:table-cell">${p.class || '—'}</td>
+                      <td className="py-2.5 px-2 text-right text-[var(--text-secondary)]">${Number(p.matchesPlayed || 0)}</td>
+                      <td className=${`py-2.5 px-2 text-right font-semibold ${sortBy === 'goals' ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>${Number(p.goals || 0)}</td>
+                      <td className=${`py-2.5 px-2 text-right font-semibold ${sortBy === 'assists' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`}>${Number(p.assists || 0)}</td>
+                      <td className="py-2.5 pl-2 pr-3.5 text-right">
+                        <span className="rating-pill" style=${{ backgroundColor: ratingBgColor(p.overallRating) }}>
+                          ${Number(p.overallRating || 0).toFixed(1)}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                })}
+              </tbody>
+            </table>
+          </div>
+        `}
       </section>
     </div>
   `;
