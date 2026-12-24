@@ -38,7 +38,7 @@ class ErrorBoundary extends React.Component {
             <i className="fas fa-exclamation-triangle text-base" aria-hidden="true"></i>
           </div>
           <h3 className="text-base font-bold text-[var(--text-primary)] mb-1.5">Bölmə yüklənərkən xəta baş verdi</h3>
-          <p className="text-xs text-rose-400 font-mono bg-rose-500/10 p-3 rounded-[8px] border border-rose-500/20 break-words text-left mb-4">
+          <p className="text-xs text-[var(--status-loss)] font-mono bg-rose-500/10 p-3 rounded-[8px] border border-rose-500/20 break-words text-left mb-4">
             ${String(this.state.error?.message || this.state.error || 'Naməlum xəta')}
           </p>
           <div className="flex gap-2 justify-center flex-wrap">
@@ -214,10 +214,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsSearchOpen(prev => !prev);
+      } else if (e.key === 'Escape') {
+        setShowRulesModal(false);
+        setShowContactModal(false);
+        setShowPasswordPrompt(false);
+        setIsProfileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -472,7 +481,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick=${() => { authService.logout(); setUserSession(null); setIsProfileMenuOpen(false); }}
-                          className="w-full px-2.5 py-2 rounded-[8px] hover:bg-rose-500/15 text-left text-xs font-semibold text-rose-400 flex items-center gap-2 cursor-pointer"
+                          className="w-full px-2.5 py-2 rounded-[8px] hover:bg-rose-500/15 text-left text-xs font-semibold text-[var(--status-loss)] flex items-center gap-2 cursor-pointer"
                         >
                           <i className="fas fa-sign-out-alt text-xs" aria-hidden="true"></i>
                           <span>${lang === 'az' ? 'Çıxış et' : 'Sign out'}</span>
@@ -669,7 +678,7 @@ export default function App() {
                 className="w-full bg-[var(--bg-canvas)] border border-[var(--border-strong)] text-sm rounded-[8px] px-3 py-2.5 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
               />
               ${authError && html`
-                <div className="p-2.5 rounded-[8px] bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs font-medium">
+                <div className="p-2.5 rounded-[8px] bg-rose-500/10 border border-rose-500/25 text-[var(--status-loss)] text-xs font-medium">
                   ${authError}
                 </div>
               `}

@@ -107,7 +107,7 @@ export default function Players({
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             ${t('navPlayers')} · <span className="text-[var(--accent)]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
+          <p aria-live="polite" className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
             ${sortedPlayers.length} ${lang === 'az' ? 'oyunçu · Karyera statistikası üçün sətirə klikləyin' : 'players · Click any row for career profile'}
           </p>
         </div>
@@ -172,7 +172,7 @@ export default function Players({
             <table className="w-full text-xs border-collapse tabular-nums">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  <th className="py-2.5 pl-3.5 pr-2 text-left w-8">#</th>
+                  <th className="py-2.5 pl-3.5 pr-2 text-left w-8 sticky-rank" style=${{ background: 'var(--bg-elevated)' }}>#</th>
                   <th className="py-2.5 px-2 text-left sticky-col" style=${{ background: 'var(--bg-elevated)' }}>${lang === 'az' ? 'Oyunçu' : 'Player'}</th>
                   <th className="py-2.5 px-2 text-left hidden sm:table-cell">${lang === 'az' ? 'Sinif' : 'Class'}</th>
                   <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'O' : 'MP'}</th>
@@ -187,20 +187,23 @@ export default function Players({
                   return html`
                     <tr
                       key=${p.id || idx}
-                      onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(displayName)}
-                      className="tdv-table-row tdv-row-interactive cursor-pointer"
+                      className="tdv-table-row tdv-row-interactive"
                     >
-                      <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold">
+                      <td className="py-2.5 pl-3.5 pr-2 text-[var(--text-muted)] font-semibold sticky-rank w-8">
                         <span className=${idx < 3 ? 'text-[var(--accent)] font-bold' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">
-                        <div className="flex items-center gap-2 min-w-0 max-w-[190px] sm:max-w-none">
+                        <button
+                          type="button"
+                          onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(displayName)}
+                          className="flex items-center gap-2 min-w-0 max-w-[190px] sm:max-w-none w-full text-left cursor-pointer focus-visible:underline"
+                        >
                           <${ClassCrest} name=${p.class} size="sm" />
                           <div className="min-w-0">
                             <div className="font-semibold text-[var(--text-primary)] truncate">${displayName}</div>
                             <div className="text-[10px] text-[var(--text-muted)] sm:hidden truncate">${p.class || '—'}</div>
                           </div>
-                        </div>
+                        </button>
                       </td>
                       <td className="py-2.5 px-2 text-[var(--text-secondary)] hidden sm:table-cell">${p.class || '—'}</td>
                       <td className="py-2.5 px-2 text-right text-[var(--text-secondary)]">${Number(p.matchesPlayed || 0)}</td>

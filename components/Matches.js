@@ -10,7 +10,7 @@ import {
   getDivisionLabel as fallbackGetDivisionLabel,
   isMatchDivision
 } from '../services/i18n.js?v=20260912_0120';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20260912_0120';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
 import { IconPlay, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);
@@ -168,7 +168,7 @@ export default function Matches({
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             ${t('matchesTitle')} · <span className="text-[var(--accent)]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
+          <p aria-live="polite" className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
             ${filteredMatches.length} ${lang === 'az' ? 'oyun · Matç analizi və video üçün istənilən sətirə klikləyin' : 'fixtures · Click any row for analytics and video'}
           </p>
         </div>

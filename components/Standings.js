@@ -44,17 +44,25 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
   const [sortAsc, setSortAsc] = useState(false);
   const [showEmptyPreview, setShowEmptyPreview] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState('ALL');
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+    setIsLoading(true);
     const loadStandingsData = async () => {
-      const standingsData = await db.getStandings(activeDivision, activeYear);
-      const matchesData = await db.getMatches(activeYear);
-      const playersData = await db.getPlayers(activeYear);
-      setTable(standingsData);
-      setMatches(matchesData);
-      setPlayers(playersData);
+      const [standingsData, matchesData, playersData] = await Promise.all([
+        db.getStandings(activeDivision, activeYear),
+        db.getMatches(activeYear),
+        db.getPlayers(activeYear)
+      ]);
+      if (!isMounted) return;
+      setTable(standingsData || []);
+      setMatches(matchesData || []);
+      setPlayers(playersData || []);
+      setIsLoading(false);
     };
     loadStandingsData();
+    return () => { isMounted = false; };
   }, [activeDivision, activeYear]);
 
   // Sync view mode when navigating directly to Playoffs tab vs Standings tab
@@ -338,11 +346,11 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
   const renderBracketMatchCard = (match, label, index, isGrandFinal = false) => {
     if (!match) {
       return html`
-        <div className="border border-dashed border-zinc-300 dark:border-[var(--border-hairline)] bg-zinc-50/60 dark:bg-[#19173A]/50 rounded-2xl p-3 flex flex-col justify-center items-center h-[100px] w-[216px] sm:w-[232px] text-center select-none tabular-nums">
-          <span className="text-[9px] text-zinc-400 dark:text-purple-200/50 font-bold uppercase tracking-widest">
+        <div className="border border-dashed border-zinc-300 dark:border-[var(--border-hairline)] bg-zinc-50/60 dark:bg-[var(--bg-surface)]/50 rounded-2xl p-3 flex flex-col justify-center items-center h-[100px] w-[216px] sm:w-[232px] text-center select-none tabular-nums">
+          <span className="text-[9px] text-zinc-400 dark:text-[var(--text-secondary)] font-bold uppercase tracking-widest">
             ${label} #${index + 1}
           </span>
-          <span className="text-[11px] text-zinc-400 dark:text-purple-200/40 font-semibold mt-1 flex items-center gap-1.5">
+          <span className="text-[11px] text-zinc-400 dark:text-[var(--text-secondary)] font-semibold mt-1 flex items-center gap-1.5">
             <i className="fas fa-clock text-[10px]"></i> ${lang === 'az' ? 'Təyin edilməyib' : 'TBD'}
           </span>
         </div>
@@ -371,7 +379,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
         <div className=${`flex items-center justify-between px-3 py-1.5 text-[9px] font-bold tracking-wider border-b ${
           isFinalStage
             ? 'bg-amber-500/10 border-amber-400/20 text-amber-700 dark:text-amber-300'
-            : 'bg-zinc-50 dark:bg-[#161336]/80 border-zinc-100 dark:border-white/[0.06] text-zinc-500 dark:text-purple-200/65'
+            : 'bg-zinc-50 dark:bg-[var(--bg-elevated)]/80 border-zinc-100 dark:border-white/[0.06] text-zinc-500 dark:text-[var(--text-secondary)]'
         }`}>
           <span className="uppercase">${label}${isFinalStage ? '' : ` #${index + 1}`}</span>
           <div className="flex items-center gap-1.5">
@@ -402,7 +410,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 isTeamAWinner
                   ? 'font-extrabold text-zinc-900 dark:text-white'
                   : isTeamALoser
-                  ? 'font-medium text-zinc-400 dark:text-purple-200/45'
+                  ? 'font-medium text-zinc-400 dark:text-[var(--text-secondary)]'
                   : 'font-bold text-zinc-800 dark:text-zinc-200'
               }`}>
                 ${match.teamA || '—'}
@@ -416,7 +424,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 isTeamAWinner
                   ? (isFinalStage ? 'font-black text-amber-500 dark:text-amber-300' : 'font-black text-emerald-600 dark:text-emerald-400')
                   : isTeamALoser
-                  ? 'font-semibold text-zinc-400 dark:text-purple-200/45'
+                  ? 'font-semibold text-zinc-400 dark:text-[var(--text-secondary)]'
                   : 'font-bold text-zinc-700 dark:text-zinc-200'
               }`}>
                 ${match.scoreA ?? 0}
@@ -440,7 +448,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 isTeamBWinner
                   ? 'font-extrabold text-zinc-900 dark:text-white'
                   : isTeamBLoser
-                  ? 'font-medium text-zinc-400 dark:text-purple-200/45'
+                  ? 'font-medium text-zinc-400 dark:text-[var(--text-secondary)]'
                   : 'font-bold text-zinc-800 dark:text-zinc-200'
               }`}>
                 ${match.teamB || '—'}
@@ -454,7 +462,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 isTeamBWinner
                   ? (isFinalStage ? 'font-black text-amber-500 dark:text-amber-300' : 'font-black text-emerald-600 dark:text-emerald-400')
                   : isTeamBLoser
-                  ? 'font-semibold text-zinc-400 dark:text-purple-200/45'
+                  ? 'font-semibold text-zinc-400 dark:text-[var(--text-secondary)]'
                   : 'font-bold text-zinc-700 dark:text-zinc-200'
               }`}>
                 ${match.scoreB ?? 0}
@@ -486,6 +494,17 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
     `;
   };
 
+  if (isLoading) {
+    return html`
+      <div className="space-y-4 animate-fadeIn">
+        <div className="skeleton-pulse h-14 rounded-[12px]"></div>
+        <div className="tdv-surface divide-y divide-[var(--border-hairline)]">
+          ${[1, 2, 3, 4, 5, 6].map(i => html`<div key=${i} className="skeleton-pulse h-11"></div>`)}
+        </div>
+      </div>
+    `;
+  }
+
   return html`
     <div className="space-y-6 animate-fadeIn">
       
@@ -496,7 +515,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
             <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-black text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-zinc-200 dark:border-zinc-700">
               ${getDivisionLabel(activeDivision)}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-[var(--accent)] tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)] tabular-nums">
               5v5 Minifutbol
             </span>
             <span className="text-zinc-300 dark:text-zinc-700 text-xs">•</span>
@@ -513,13 +532,13 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
         </div>
         
         <!-- View Switcher Tabs (Full-width 2-col on mobile for easy thumb tap) -->
-        <div className="grid grid-cols-2 sm:flex w-full sm:w-auto bg-zinc-100 dark:bg-[#161336] p-1 rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] shadow-xs">
+        <div className="grid grid-cols-2 sm:flex w-full sm:w-auto bg-zinc-100 dark:bg-[var(--bg-elevated)] p-1 rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] shadow-xs">
           <button
             onClick=${() => setViewMode('table')}
             className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'table' 
-                ? 'bg-[var(--accent)] text-white shadow-xs' 
-                : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs' 
+                : 'text-zinc-600 dark:text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
             <i className="fas fa-list-ol text-xs"></i>
@@ -530,8 +549,8 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
             onClick=${() => setViewMode('bracket')}
             className=${`px-4 py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer pressable ${
               viewMode === 'bracket' 
-                ? 'bg-[var(--accent)] text-white shadow-xs' 
-                : 'text-zinc-600 dark:text-purple-200/70 hover:text-zinc-900 dark:hover:text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs' 
+                : 'text-zinc-600 dark:text-[var(--text-secondary)] hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
             <i className="fas fa-sitemap text-xs"></i>
@@ -553,7 +572,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 onClick=${() => setSelectedGroup('ALL')}
                 className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider cursor-pointer pressable ${
                   selectedGroup === 'ALL'
-                    ? 'bg-[var(--accent)] text-white shadow-xs'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
                 }`}
               >
@@ -565,7 +584,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   onClick=${() => setSelectedGroup(grp)}
                   className=${`px-3.5 py-1.5 rounded-md font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer pressable ${
                     selectedGroup === grp
-                      ? 'bg-[var(--accent)] text-white shadow-xs'
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800'
                   }`}
                 >
@@ -582,7 +601,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           `}
 
           ${table.length === 0 ? html`
-            <div className="broadcast-card p-8 text-center text-zinc-500 dark:text-zinc-400 tabular-nums text-sm font-semibold">
+            <div className="tdv-surface p-8 text-center text-zinc-500 dark:text-zinc-400 tabular-nums text-sm font-semibold">
               ${t('tableEmptyNotice')}
             </div>
           ` : groupsToDisplay.map(grp => {
@@ -590,11 +609,11 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
               const groupTitle = t('group' + grp) || (lang === 'az' ? `Qrup ${grp}` : `Group ${grp}`);
 
               return html`
-                <div key=${grp} className="broadcast-card overflow-hidden">
+                <div key=${grp} className="tdv-surface overflow-hidden">
                   
                   <!-- Group Card Header -->
                   ${hasMultipleGroups && html`
-                    <div className="bg-zinc-900 dark:bg-[#161336] text-white px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-zinc-800 dark:border-[var(--border-hairline)]">
+                    <div className="bg-zinc-900 dark:bg-[var(--bg-elevated)] text-white px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-zinc-800 dark:border-[var(--border-hairline)]">
                       <div className="flex items-center gap-2.5">
                         <span className=${`w-3.5 h-3.5 rounded-full ring-4 ring-white/20 ${
                           grp === 'A' ? 'bg-emerald-400' :
@@ -620,9 +639,9 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   `}
 
                   <div className="overflow-x-auto no-scrollbar">
-                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[#19173A] text-zinc-800 dark:text-zinc-100">
+                    <table className="w-full text-left border-collapse standings-table bg-white dark:bg-[var(--bg-surface)] text-zinc-800 dark:text-zinc-100">
                       <thead>
-                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-purple-200/80 text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-[var(--border-hairline)]">
+                        <tr className="bg-zinc-50 dark:bg-[#232052]/80 text-zinc-600 dark:text-[var(--text-secondary)] text-[10px] sm:text-xs font-bold tracking-wider uppercase border-b border-zinc-200 dark:border-[var(--border-hairline)]">
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-6 text-center w-7 sm:w-14 tabular-nums">#</th>
                           <th className="py-2.5 px-1.5 sm:py-4 sm:px-4 cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" onClick=${() => handleSort('class')}>
                             ${t('colTeam')} ${sortField === 'class' ? (sortAsc ? '▲' : '▼') : ''}
@@ -748,7 +767,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           }
 
           <!-- Abbreviations Legend -->
-          <div className="broadcast-card grid grid-cols-2 md:grid-cols-6 gap-3 text-[11px] font-semibold text-zinc-500 dark:text-purple-200/70 p-4">
+          <div className="tdv-surface grid grid-cols-2 md:grid-cols-6 gap-3 text-[11px] font-semibold text-zinc-500 dark:text-[var(--text-secondary)] p-4">
             <div><span className="text-zinc-900 dark:text-zinc-200 font-extrabold mr-1">O:</span> ${lang === 'az' ? 'Oyun Sayı' : 'Played'}</div>
             <div><span className="text-emerald-600 dark:text-emerald-400 font-extrabold mr-1">Q:</span> ${lang === 'az' ? 'Qələbə' : 'Won'}</div>
             <div><span className="text-zinc-700 dark:text-zinc-300 font-extrabold mr-1">H:</span> ${lang === 'az' ? 'Heç-heçə' : 'Drawn'}</div>
@@ -773,7 +792,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             
             <!-- Champion & Runner-Up Showcase (Refined Royal Purple + Gold Rim) -->
-            <div className="lg:col-span-5 tdv-hero-surface text-white p-6 relative overflow-hidden flex flex-col justify-between border border-amber-400/35">
+            <div className="lg:col-span-5 tdv-surface bg-[var(--bg-elevated)] text-[var(--text-primary)] text-white p-6 relative overflow-hidden flex flex-col justify-between border border-amber-400/35">
               <div className="absolute -right-6 -bottom-6 text-amber-400/10 text-9xl font-black select-none pointer-events-none">
                 <i className="fas fa-trophy"></i>
               </div>
@@ -783,7 +802,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35 px-3 py-1 rounded-full flex items-center gap-1.5">
                     <i className="fas fa-crown text-amber-400 text-xs"></i> TURNİR ÇEMPİONU
                   </span>
-                  <span className="text-[10px] font-bold uppercase text-purple-200 bg-white/10 px-2.5 py-0.5 rounded-md">
+                  <span className="text-[10px] font-bold uppercase text-[var(--text-secondary)] bg-white/10 px-2.5 py-0.5 rounded-md">
                     ${activeYear}
                   </span>
                 </div>
@@ -792,7 +811,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   ${championTeam ? `${championTeam} Sinfi` : 'Müəyyənləşdirilir'}
                 </h3>
                 
-                <p className="text-xs font-medium text-purple-200/80 mt-1.5 tabular-nums">
+                <p className="text-xs font-medium text-[var(--text-secondary)] mt-1.5 tabular-nums">
                   ${championTeam 
                     ? `${getDivisionLabel(activeDivision)} Çempionu və Qızıl Medal Sahibi` 
                     : 'Pley-off final oyunu tamamlandıqdan sonra çempion burada elan ediləcək'}
@@ -825,7 +844,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               
               <!-- MVP Card -->
-              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
+              <div className="tdv-surface tdv-surface-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-bold text-amber-600 dark:text-amber-300 uppercase tracking-widest bg-amber-500/12 border border-amber-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -854,7 +873,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
               </div>
 
               <!-- Golden Boot (Bombardir) Card -->
-              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
+              <div className="tdv-surface tdv-surface-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest bg-emerald-500/12 border border-emerald-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -883,7 +902,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
               </div>
 
               <!-- Golden Glove (Qızıl Əlcək) Card -->
-              <div className="broadcast-card broadcast-card-interactive p-4 flex flex-col justify-between">
+              <div className="tdv-surface tdv-surface-interactive p-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-widest bg-sky-500/12 border border-sky-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -915,7 +934,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           </div>
 
           <!-- DREAM TEAM (RƏMZİ 5-LİK) EXPANDER -->
-          <div className="broadcast-card p-4">
+          <div className="tdv-surface p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className="w-7 h-7 bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-lg flex items-center justify-center font-black text-xs border border-amber-500/20">
@@ -942,7 +961,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                     <div
                       key=${player.id || i}
                       onClick=${() => onOpenPlayerProfile && onOpenPlayerProfile(player.name)}
-                      className="bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 p-3 rounded-[20px] border border-zinc-200/80 dark:border-white/20 transition-all flex items-center justify-between space-x-2 cursor-pointer"
+                      className="bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 p-3 rounded-[12px] border border-zinc-200/80 dark:border-white/20 transition-all flex items-center justify-between space-x-2 cursor-pointer"
                       title=${lang === 'az' ? 'Karyera profilinə bax' : 'View career profile'}
                     >
                       <div className="flex items-center space-x-2 truncate">
@@ -970,20 +989,20 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
           <!-- ════════════════════════════════════════════════════════════════════ -->
           ${playoffMatches.length === 0 && !showEmptyPreview 
             ? html`
-                <div className="broadcast-card p-8 sm:p-10 text-center space-y-4 tabular-nums">
+                <div className="tdv-surface p-8 sm:p-10 text-center space-y-4 tabular-nums">
                   <div className="w-14 h-14 bg-[var(--accent-soft)] text-[var(--accent)] dark:text-[var(--accent)] rounded-2xl flex items-center justify-center mx-auto text-xl border border-[var(--border-hairline)]">
                     <i className="fas fa-sitemap"></i>
                   </div>
                   <div className="max-w-md mx-auto">
                     <h3 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white">Bu qrupda pley-off oyunları hələ qeydə alınmayıb</h3>
-                    <p className="text-xs text-zinc-500 dark:text-purple-200/65 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-[var(--text-secondary)] mt-1.5 leading-relaxed">
                       Qrup mərhələsi yekunlaşdıqdan sonra Admin panelindən daxil edilən pley-off qarşılaşmaları (16/1, 8/1, 4/1, Yarımfinal və Final) avtomatik olaraq bu ağac üzərində canlı görünəcəkdir.
                     </p>
                   </div>
                   <div>
                     <button
                       onClick=${() => setShowEmptyPreview(true)}
-                      className="bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer pressable"
+                      className="bg-[var(--accent)] hover:bg-[var(--accent)] text-[var(--accent-ink)] font-bold text-xs px-5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer pressable"
                     >
                       <i className="fas fa-eye"></i> Pley-off Torunun Boş Şablonuna Bax
                     </button>
@@ -991,17 +1010,17 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                 </div>
               `
             : html`
-                <div className="broadcast-card relative p-4 sm:p-6 overflow-x-auto no-scrollbar">
+                <div className="tdv-surface relative p-4 sm:p-6 overflow-x-auto no-scrollbar">
                   
                   <!-- Tournament Track Switcher (For seasons with multiple playoff tournaments like 2017-2018) -->
                   ${activeYear === '2017-2018' && html`
-                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-zinc-100 dark:bg-[#161336] rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] w-fit">
+                    <div className="flex flex-wrap items-center gap-2 mb-4 p-1.5 bg-zinc-100 dark:bg-[var(--bg-elevated)] rounded-xl border border-zinc-200 dark:border-[var(--border-hairline)] w-fit">
                       <button
                         onClick=${() => setTournamentTrack('main')}
                         className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'main'
-                            ? 'bg-[var(--accent)] text-white shadow-xs'
-                            : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                            : 'text-zinc-600 dark:text-[var(--text-secondary)] hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
                         <i className="fas fa-sitemap text-xs"></i>
@@ -1011,8 +1030,8 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                         onClick=${() => setTournamentTrack('group_cup')}
                         className=${`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
                           tournamentTrack === 'group_cup'
-                            ? 'bg-[var(--accent)] text-white shadow-xs'
-                            : 'text-zinc-600 dark:text-purple-200/70 hover:bg-zinc-200/60 dark:hover:bg-white/5'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                            : 'text-zinc-600 dark:text-[var(--text-secondary)] hover:bg-zinc-200/60 dark:hover:bg-white/5'
                         }`}
                       >
                         <i className="fas fa-trophy text-xs text-amber-400"></i>
@@ -1022,12 +1041,12 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   `}
 
                   <!-- Instruction banner -->
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-200 dark:border-[var(--border-hairline)] mb-5 text-xs text-zinc-500 dark:text-purple-200/70 font-medium">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-200 dark:border-[var(--border-hairline)] mb-5 text-xs text-zinc-500 dark:text-[var(--text-secondary)] font-medium">
                     <span className="flex items-center gap-2 text-zinc-800 dark:text-white font-semibold">
                       <i className="fas fa-info-circle text-emerald-500"></i>
                       <span>İstənilən oyuna klikləyərək matç detallarına və reytinqlərə baxa bilərsiniz.</span>
                     </span>
-                    <span className="text-[10px] text-purple-700 dark:text-purple-200 font-bold flex items-center gap-1.5 bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[10px] text-purple-700 dark:text-[var(--text-secondary)] font-bold flex items-center gap-1.5 bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2.5 py-1 rounded-full shrink-0">
                       <i className="fas fa-arrows-alt-h text-[10px]"></i>
                       <span>${lang === 'az' ? 'Sürüşdürün' : 'Scroll'}</span>
                     </span>

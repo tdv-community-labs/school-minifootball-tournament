@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
 import { db, getSofascoreBadgeStyle } from '../services/database.js';
 import { t as fallbackT } from '../services/i18n.js';
-import MatchAnalyticsModal from './MatchAnalyticsModal.js';
+import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20261224_v2';
 import { YOUTUBE_RECAPS, TDV_YOUTUBE_CHANNEL } from '../data/youtubeRecaps.js';
 import { FEATURED_MATCH_ARTICLE } from '../data/matchArticle.js';
 import {
@@ -422,8 +422,8 @@ export default function Dashboard({
               <table className="w-full text-xs border-collapse tabular-nums">
                 <thead>
                   <tr className="border-b border-[var(--border-hairline)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    <th className="py-2.5 pl-3.5 pr-2 text-left w-8">#</th>
-                    <th className="py-2.5 px-2 text-left sticky-col">${lang === 'az' ? 'Komanda' : 'Team'}</th>
+                    <th className="py-2.5 pl-3.5 pr-2 text-left w-8 sticky-rank" style=${{ background: 'var(--bg-surface)' }}>#</th>
+                    <th className="py-2.5 px-2 text-left sticky-col" style=${{ background: 'var(--bg-surface)' }}>${lang === 'az' ? 'Komanda' : 'Team'}</th>
                     <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'O' : 'P'}</th>
                     <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'Q-H-M' : 'W-D-L'}</th>
                     <th className="py-2.5 px-2 text-right">${lang === 'az' ? 'TF' : 'GD'}</th>
@@ -435,24 +435,27 @@ export default function Dashboard({
                   ${allStandings.map((row, idx) => html`
                     <tr
                       key=${row.key}
-                      onClick=${() => onOpenTeamProfile && onOpenTeamProfile(row.class)}
-                      className="tdv-table-row tdv-row-interactive cursor-pointer"
+                      className="tdv-table-row tdv-row-interactive"
                     >
-                      <td className="py-2.5 pl-3.5 pr-2 font-semibold text-[var(--text-muted)]">
+                      <td className="py-2.5 pl-3.5 pr-2 font-semibold text-[var(--text-muted)] sticky-rank w-8">
                         <span className=${idx === 0 ? 'text-[var(--accent)] font-bold' : ''}>${idx + 1}</span>
                       </td>
                       <td className="py-2.5 px-2 sticky-col">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <button
+                          type="button"
+                          onClick=${() => onOpenTeamProfile && onOpenTeamProfile(row.class)}
+                          className="flex items-center gap-2 min-w-0 w-full text-left cursor-pointer focus-visible:underline"
+                        >
                           <${ClassCrest} name=${row.class} size="sm" />
                           <div className="min-w-0">
                             <div className="font-semibold text-[var(--text-primary)] truncate">${row.class}</div>
                             <div className="text-[10px] text-[var(--text-muted)]">${row.year}</div>
                           </div>
-                        </div>
+                        </button>
                       </td>
                       <td className="py-2.5 px-2 text-right text-[var(--text-secondary)]">${row.played}</td>
                       <td className="py-2.5 px-2 text-right text-[var(--text-secondary)] whitespace-nowrap">${row.won}-${row.drawn}-${row.lost}</td>
-                      <td className=${`py-2.5 px-2 text-right font-semibold ${row.gd > 0 ? 'text-[var(--accent)]' : row.gd < 0 ? 'text-rose-400' : 'text-[var(--text-secondary)]'}`}>
+                      <td className=${`py-2.5 px-2 text-right font-semibold ${row.gd > 0 ? 'text-[var(--accent)]' : row.gd < 0 ? 'text-[var(--status-loss)]' : 'text-[var(--text-secondary)]'}`}>
                         ${row.gd > 0 ? `+${row.gd}` : row.gd}
                       </td>
                       <td className="py-2.5 px-2 hidden sm:table-cell">

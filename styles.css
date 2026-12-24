@@ -75,7 +75,7 @@ html.dark {
 
   --text-primary: #F3F5F7;
   --text-secondary: #9AA4B2;
-  --text-muted: #6B7482;
+  --text-muted: #8B95A5;
 
   --accent: #22C55E;
   --accent-bright: #22C55E;
@@ -118,7 +118,7 @@ button, a, [role="button"] {
 
 @media (pointer: coarse) {
   input, textarea, select {
-    font-size: 16px;
+    font-size: 16px !important;
   }
 }
 
@@ -210,15 +210,42 @@ button, a, [role="button"] {
   scrollbar-width: none;
 }
 
-/* Sticky club column for dense mobile standings tables */
-.sticky-col {
+/* Sticky rank + club/player columns for dense mobile tables */
+.sticky-rank {
   position: sticky;
   left: 0;
   z-index: 2;
   background: var(--bg-surface);
 }
-.tdv-table-row:hover .sticky-col {
-  background: var(--bg-row-hover);
+.sticky-col {
+  position: sticky;
+  left: 32px;
+  z-index: 2;
+  background: var(--bg-surface);
+  box-shadow: 6px 0 10px -6px rgba(0, 0, 0, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tdv-table-row:hover .sticky-rank,
+  .tdv-table-row:hover .sticky-col {
+    background: var(--bg-row-hover);
+  }
+}
+
+/* Playoff Bracket Connectors */
+.bracket-connector-branch {
+  position: relative;
+}
+.bracket-connector-branch::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  width: 12px;
+  height: 1px;
+  background: var(--border-strong);
+}
+.bracket-connector-stem {
+  border-left: 1px solid var(--border-strong);
 }
 
 /* Skeleton loading */
