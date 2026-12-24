@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/icons.js
  * MƏQSƏDİ: Vahid, kəskin SVG ikon dəsti (0 Emoji — Athletic Broadcast UI)
@@ -183,7 +183,7 @@ export function getClassPalette(name = '') {
   const accent = BROADCAST_TEAM_COLORS[hash % BROADCAST_TEAM_COLORS.length];
   return {
     accent,
-    dot: 'bg-purple-400',
+    dot: 'bg-[var(--bg-elevated)]',
     pill: 'bg-zinc-100 dark:bg-[#1A2033] text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-white/[0.1]'
   };
 }
@@ -204,7 +204,7 @@ export const ClassCrest = ({ name, size = 'sm', rank = null }) => {
   } else if (rank === 2) {
     tierClass = 'bg-emerald-500/16 border-emerald-400/45 text-emerald-600 dark:text-emerald-300';
   } else if (rank === 3) {
-    tierClass = 'bg-purple-500/18 border-purple-400/45 text-purple-600 dark:text-purple-300';
+    tierClass = 'bg-[var(--bg-elevated)] border-purple-400/45 text-purple-600 dark:text-purple-300';
   }
 
   return html`

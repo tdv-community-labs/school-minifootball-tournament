@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/Compare.js
  * MƏQSƏDİ: Head-to-Head (H2H) oyunçu və ya komanda müqayisəsi. Sofascore stili.
@@ -311,7 +311,7 @@ export default function Compare({ activeYear, onOpenPlayerProfile }) {
                    <div className="mt-6 bg-[#1e2333] border border-purple-500/30 rounded-2xl p-6 shadow-2xl relative overflow-hidden text-left max-w-xl mx-auto">
                      <div className="flex justify-between items-center mb-4">
                         <span className="text-xs font-black text-purple-400 uppercase tracking-widest">${simulation.status === 'finished' ? 'Maç Bitdi' : 'Canlı Yayım'}</span>
-                        <span className="text-sm font-black text-white bg-purple-600/20 px-3 py-1 rounded-lg">${simulation.status === 'finished' ? 'FT' : simulation.min + "'"}</span>
+                        <span className="text-sm font-black text-white bg-[var(--bg-elevated)] px-3 py-1 rounded-lg">${simulation.status === 'finished' ? 'FT' : simulation.min + "'"}</span>
                      </div>
                      <div className="flex justify-between items-center mb-6 text-2xl sm:text-3xl font-black text-white px-4">
                         <span className="w-1/3 text-right truncate" title=${item1.name}>${item1.name.substring(0,8)}</span>

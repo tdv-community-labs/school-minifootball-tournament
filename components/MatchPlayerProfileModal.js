@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/MatchPlayerProfileModal.js
  * MƏQSƏDİ: Oyunçuya kliklədikdə açılan və konkret 1 MATÇ üçün Sofascore tipli detallı statistikanı göstərən pəncərə.
@@ -102,7 +102,7 @@ export default function MatchPlayerProfileModal({ player, match, onClose }) {
       >
         <!-- Header -->
         <div className="bg-[#1e2333] p-4 flex items-center justify-between border-b border-white/5 relative overflow-hidden">
-          <div className="absolute -right-10 -top-10 w-40 h-40 bg-purple-500/10 blur-3xl rounded-full"></div>
+          <div className="absolute -right-10 -top-10 w-40 h-40 bg-[var(--bg-elevated)] blur-3xl rounded-full"></div>
           
           <div className="flex items-center gap-3 relative z-10">
             <div className="w-14 h-14 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center overflow-hidden shrink-0 shadow-lg relative group">

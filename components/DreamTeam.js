@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/DreamTeam.js
  * MƏQSƏDİ: "Xəyalındakı 5-liyi Qur" (Dream Team Builder)
@@ -120,11 +120,11 @@ export default function DreamTeam({ activeYear }) {
       
       <!-- HEADER -->
       <div className="flex flex-col sm:flex-row items-center justify-between bg-[#161a25] border border-white/10 rounded-3xl p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-purple-600/20 blur-[50px] rounded-full pointer-events-none"></div>
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-[var(--bg-elevated)] blur-[50px] rounded-full pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-emerald-600/20 blur-[50px] rounded-full pointer-events-none"></div>
         
         <div className="flex items-center gap-4 relative z-10 mb-6 sm:mb-0">
-          <div className="w-14 h-14 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center text-2xl border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+          <div className="w-14 h-14 bg-[var(--bg-elevated)] text-purple-400 rounded-2xl flex items-center justify-center text-2xl border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.3)]">
             <i className="fas fa-star"></i>
           </div>
           <div>

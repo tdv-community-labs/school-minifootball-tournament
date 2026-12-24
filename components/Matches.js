@@ -1,8 +1,6 @@
 /**
- * ============================================================================
- * FAYL ADI: components/Matches.js
- * MƏQSƏDİ: Təmiz Sofascore Matç Siyahısı, Mərhələ Süzgəci və 5v5 Analiz
- * ============================================================================
+ * TDV BTL Football — Matches (v2 FotMob / Sofascore Graphite Utility)
+ * Compact fixture list grouped by Round/Stage with hairline dividers & search.
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import htm from 'htm';
@@ -12,9 +10,8 @@ import {
   getDivisionLabel as fallbackGetDivisionLabel,
   isMatchDivision
 } from '../services/i18n.js?v=20260912_0120';
-import { normalizeStage } from '../services/matchUtils.js?v=20260912_0120';
 import MatchAnalyticsModal from './MatchAnalyticsModal.js?v=20260912_0120';
-import { IconBall, IconPlay, IconChevronRight, IconSearch, ClassCrest } from './icons.js';
+import { IconPlay, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);
 
@@ -37,9 +34,9 @@ export default function Matches({
     { id: 'Qrup Mərhələsi', label: lang === 'az' ? 'Qrup' : 'Group' },
     { id: '16/1 Final', label: '16/1' },
     { id: '8/1 Final', label: '8/1' },
-    { id: '4/1 Final', label: lang === 'az' ? '1/4 Final' : 'QF' },
+    { id: '4/1 Final', label: lang === 'az' ? '1/4' : 'QF' },
     { id: 'Yarımfinal', label: lang === 'az' ? 'Yarımfinal' : 'SF' },
-    { id: '3-cü Yer', label: lang === 'az' ? '3-cü Yer' : '3rd' },
+    { id: '3-cü Yer', label: lang === 'az' ? '3-cü yer' : '3rd' },
     { id: 'Final', label: 'Final' }
   ];
 
@@ -64,12 +61,9 @@ export default function Matches({
       }
     };
     loadMatchesData();
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, [activeDivision, activeYear]);
 
-  // Handle direct URL #match/:id
   useEffect(() => {
     const handleHashCheck = () => {
       const hash = window.location.hash;
@@ -107,45 +101,30 @@ export default function Matches({
       const isTeamRelevant =
         (activeDivision === '11' && (m.teamA?.startsWith('11') || m.teamB?.startsWith('11'))) ||
         (activeDivision === '9-10' &&
-          (m.teamA?.startsWith('10') ||
-            m.teamB?.startsWith('10') ||
-            m.teamA?.startsWith('9') ||
-            m.teamB?.startsWith('9')));
+          (m.teamA?.startsWith('10') || m.teamB?.startsWith('10') ||
+           m.teamA?.startsWith('9') || m.teamB?.startsWith('9')));
       return isDivDirect || isTeamRelevant;
     });
   }, [matches, activeDivision]);
 
-  // Only show stage pills that actually have matches (plus ALL)
   const visibleStages = useMemo(() => {
-    return stageDefs.filter((st) => {
-      if (st.id === 'ALL') return true;
-      return divisionMatches.some((m) => isStageMatch(m.stage, st.id));
-    });
+    return stageDefs.filter((st) => st.id === 'ALL' || divisionMatches.some((m) => isStageMatch(m.stage, st.id)));
   }, [divisionMatches, lang]);
 
   const filteredMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return divisionMatches
       .filter((m) => isStageMatch(m.stage, selectedStage))
-      .filter((m) => {
-        if (!q) return true;
-        return (
-          (m.teamA || '').toLowerCase().includes(q) ||
-          (m.teamB || '').toLowerCase().includes(q) ||
-          (m.stage || '').toLowerCase().includes(q)
-        );
-      })
+      .filter((m) => !q ||
+        (m.teamA || '').toLowerCase().includes(q) ||
+        (m.teamB || '').toLowerCase().includes(q) ||
+        (m.stage || '').toLowerCase().includes(q))
       .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   }, [divisionMatches, selectedStage, searchQuery]);
 
-  // Build chronological Matchday / Tur map from all group-stage dates in this division
   const groupDateToRound = useMemo(() => {
     const groupDates = Array.from(
-      new Set(
-        divisionMatches
-          .filter((m) => isStageMatch(m.stage, 'Qrup Mərhələsi') && m.date)
-          .map((m) => m.date)
-      )
+      new Set(divisionMatches.filter((m) => isStageMatch(m.stage, 'Qrup Mərhələsi') && m.date).map((m) => m.date))
     ).sort((a, b) => a.localeCompare(b));
     const map = new Map();
     groupDates.forEach((dt, idx) => map.set(dt, idx + 1));
@@ -155,14 +134,13 @@ export default function Matches({
   const formatRoundDate = (isoDate) => {
     if (!isoDate) return '';
     const d = new Date(isoDate + 'T00:00:00');
-    if (isNaN(d.getTime())) return isoDate;
+    if (Number.isNaN(d.getTime())) return isoDate;
     const monthsAz = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'İyn', 'İyl', 'Avq', 'Sen', 'Okt', 'Noy', 'Dek'];
     const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const months = lang === 'az' ? monthsAz : monthsEn;
     return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   };
 
-  // Group filtered matches: Playoff stages first, then Group Stage split chronologically by date into Turlar (Matchdays)
   const groupedMatches = useMemo(() => {
     const groups = new Map();
     filteredMatches.forEach((m) => {
@@ -170,11 +148,9 @@ export default function Matches({
       let key;
       if (isGroup && m.date && groupDateToRound.total > 1) {
         const roundNum = groupDateToRound.map.get(m.date) || 1;
-        const label = lang === 'az' ? `Tur ${roundNum}` : `Round ${roundNum}`;
-        key = `${label} • ${formatRoundDate(m.date)}`;
+        key = `${lang === 'az' ? `Tur ${roundNum}` : `Round ${roundNum}`} · ${formatRoundDate(m.date)}`;
       } else if (isGroup && m.date) {
-        const label = lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage';
-        key = `${label} • ${formatRoundDate(m.date)}`;
+        key = `${lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage'} · ${formatRoundDate(m.date)}`;
       } else {
         key = m.stage || (lang === 'az' ? 'Qrup Mərhələsi' : 'Group Stage');
       }
@@ -185,205 +161,134 @@ export default function Matches({
   }, [filteredMatches, groupDateToRound, lang]);
 
   return html`
-    <div className="space-y-5">
-      <!-- Clean Header & Inline Search -->
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white leading-tight">
-            ${t('matchesTitle')} — <span className="text-purple-600 dark:text-purple-400">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            ${lang === 'az'
-              ? `${filteredMatches.length} oyun • 5v5 matç analizi və video icmallar üçün istənilən oyuna klikləyin`
-              : `${filteredMatches.length} fixtures • Click any match for 5v5 analytics and video highlights`}
+    <div className="space-y-4">
+      <!-- Page Header + Search -->
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            ${t('matchesTitle')} · <span className="text-[var(--accent)]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
+          </h1>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5 tabular-nums">
+            ${filteredMatches.length} ${lang === 'az' ? 'oyun · Matç analizi və video üçün istənilən sətirə klikləyin' : 'fixtures · Click any row for analytics and video'}
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-zinc-400">
-            <i className="fas fa-search text-xs"></i>
-          </span>
+        <div className="relative w-full sm:w-64 shrink-0">
+          <i className="fas fa-search text-xs text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
           <input
             type="text"
             value=${searchQuery}
             onChange=${(e) => setSearchQuery(e.target.value)}
             placeholder=${lang === 'az' ? 'Komanda axtar (məs: 11A)...' : 'Filter by team...'}
-            className="w-full bg-white dark:bg-[#12141C] border border-zinc-200 dark:border-white/[0.1] text-zinc-900 dark:text-white placeholder-zinc-400 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-500 pl-9 pr-3 py-2.5"
+            aria-label=${lang === 'az' ? 'Komanda axtar' : 'Filter by team'}
+            className="w-full h-9 pl-8 pr-3 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] focus:border-[var(--accent)] focus:outline-none text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)]"
           />
         </div>
       </div>
 
-      <!-- Stage Filter Pills (Only relevant stages shown) -->
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        ${visibleStages.map(
-          (st) => html`
-            <button
-              key=${st.id}
-              type="button"
-              onClick=${() => setSelectedStage(st.id)}
-              className=${`px-3.5 py-1.5 rounded-xl font-display text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer pressable border ${
-                selectedStage === st.id
-                  ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
-                  : 'bg-white dark:bg-[#121624] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08] hover:border-purple-500/40 hover:text-zinc-900 dark:hover:text-white'
-              }`}
-            >
-              ${st.label}
-            </button>
-          `
-        )}
-      </div>
+      <!-- Stage Filter Pills -->
+      ${visibleStages.length > 1 && html`
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${visibleStages.map((st) => {
+            const active = selectedStage === st.id;
+            return html`
+              <button
+                key=${st.id}
+                type="button"
+                onClick=${() => setSelectedStage(st.id)}
+                className=${`px-3 py-1.5 rounded-[7px] text-xs font-semibold whitespace-nowrap cursor-pointer pressable border ${
+                  active
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-strong)]'
+                    : 'bg-transparent text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+                }`}
+              >
+                ${st.label}
+              </button>
+            `;
+          })}
+        </div>
+      `}
 
-      <!-- Real Matchday Summary Strip (Fixes empty feel with real division stats) -->
-      ${!isLoading && filteredMatches.length > 0 && (() => {
-        const totalGoals = filteredMatches.reduce((s, m) => s + (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0), 0);
-        const avgGoals = (totalGoals / filteredMatches.length).toFixed(1);
-        const videoCount = filteredMatches.filter((m) => m.videoUrl || m.youtubeUrl).length;
-        return html`
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="broadcast-card px-4 py-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Matç Sayı' : 'Fixtures'}</div>
-              <div className="font-display text-2xl font-extrabold text-zinc-900 dark:text-white tabular-nums mt-0.5">${filteredMatches.length}</div>
-            </div>
-            <div className="broadcast-card px-4 py-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Ümumi Qol' : 'Total Goals'}</div>
-              <div className="font-display text-2xl font-extrabold text-emerald-500 tabular-nums mt-0.5">${totalGoals}</div>
-            </div>
-            <div className="broadcast-card px-4 py-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Oyun Başına Qol' : 'Goals / Match'}</div>
-              <div className="font-display text-2xl font-extrabold text-purple-400 tabular-nums mt-0.5">${avgGoals}</div>
-            </div>
-            <div className="broadcast-card px-4 py-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">${lang === 'az' ? 'Video İcmallar' : 'Video Replays'}</div>
-              <div className="font-display text-2xl font-extrabold text-amber-400 tabular-nums mt-0.5">${videoCount}</div>
-            </div>
-          </div>
-        `;
-      })()}
-
-      <!-- Clean Sofascore Grouped Fixture List -->
-      <div key=${selectedStage + '_' + searchQuery} className="view-transition-enter space-y-4">
-        ${isLoading
-          ? html`
-              <div className="broadcast-card p-5 space-y-3">
-                ${Array.from({ length: 5 }).map(
-                  (_, i) => html`<div key=${i} className="h-12 rounded-xl skeleton-pulse"></div>`
-                )}
+      <!-- Match Groups -->
+      ${isLoading ? html`
+        <div className="tdv-surface divide-y divide-[var(--border-hairline)]">
+          ${[1, 2, 3, 4, 5].map(i => html`<div key=${i} className="skeleton-pulse h-14"></div>`)}
+        </div>
+      ` : groupedMatches.length === 0 ? html`
+        <div className="tdv-surface p-10 text-center text-xs text-[var(--text-muted)]">
+          ${lang === 'az' ? 'Bu filtrə uyğun oyun tapılmadı.' : 'No fixtures match this filter.'}
+        </div>
+      ` : html`
+        <div className="space-y-4">
+          ${groupedMatches.map(([groupTitle, list]) => html`
+            <section key=${groupTitle} className="tdv-surface">
+              <div className="tdv-section-bar">
+                <span className="truncate">${groupTitle}</span>
+                <span className="tabular-nums text-[var(--text-muted)] shrink-0">${list.length}</span>
               </div>
-            `
-          : groupedMatches.length === 0
-            ? html`
-                <div className="broadcast-card py-12 px-4 text-center">
-                  <${IconBall} className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto mb-2" />
-                  <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">${t('noMatchesFound')}</p>
-                </div>
-              `
-            : groupedMatches.map(
-                ([stageName, stageMatches]) => html`
-                  <section key=${stageName} className="broadcast-card overflow-hidden">
-                    <div className="pl-card-header flex items-center justify-between px-4 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className=${`w-2 h-2 rounded-full ${normalizeStage(stageName) === 'final' ? 'bg-amber-400' : 'bg-[#00FF85]'}`}></span>
-                        <h3 className="font-broadcast text-sm uppercase tracking-wider text-white">
-                          ${stageName}
-                        </h3>
+              <div>
+                ${list.map((m, idx) => {
+                  const hasScore = m.scoreA !== null && m.scoreA !== undefined && m.scoreA !== '' &&
+                                   m.scoreB !== null && m.scoreB !== undefined && m.scoreB !== '';
+                  const aWon = hasScore && Number(m.scoreA) > Number(m.scoreB);
+                  const bWon = hasScore && Number(m.scoreB) > Number(m.scoreA);
+                  const hasVideo = Boolean(m.youtubeUrl || m.videoUrl);
+                  return html`
+                    <button
+                      key=${m.id || idx}
+                      type="button"
+                      onClick=${() => setSelectedMatch(m)}
+                      className="w-full tdv-row tdv-row-interactive cursor-pointer text-left"
+                    >
+                      <div className="w-11 shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
+                        ${hasScore ? 'FT' : (m.time || '—')}
                       </div>
-                      <span className="px-2 py-0.5 rounded bg-black/50 text-[10px] font-broadcast text-[#00FF85] tabular-nums uppercase">
-                        ${stageMatches.length} ${lang === 'az' ? 'matç' : 'matches'}
-                      </span>
-                    </div>
 
-                    <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.05]">
-                      ${stageMatches.map((match) => {
-                        const sA = Number(match.scoreA);
-                        const sB = Number(match.scoreB);
-                        const hasScore = Number.isFinite(sA) && Number.isFinite(sB);
-                        const aWon = hasScore && sA > sB;
-                        const bWon = hasScore && sB > sA;
-                        const hasPen =
-                          match.penaltyScoreA !== null &&
-                          match.penaltyScoreA !== undefined &&
-                          match.penaltyScoreA !== '' &&
-                          match.penaltyScoreB !== null &&
-                          match.penaltyScoreB !== undefined &&
-                          match.penaltyScoreB !== '';
-                        const hasVideo = Boolean(match.videoUrl || match.youtubeUrl);
+                      <div className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+                        <div className="flex items-center justify-end gap-2 min-w-0">
+                          <span className=${`text-[13px] truncate ${aWon ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]'}`}>
+                            ${m.teamA || '—'}
+                          </span>
+                          <${ClassCrest} name=${m.teamA} size="sm" />
+                        </div>
 
-                        return html`
-                          <button
-                            key=${match.id}
-                            type="button"
-                            onClick=${() => setSelectedMatch(match)}
-                            className="stagger-item w-full text-left px-3.5 sm:px-5 py-3 hover:bg-zinc-50 dark:hover:bg-white/[0.03] flex items-center justify-between gap-2 sm:gap-4 cursor-pointer pressable group"
-                          >
-                            <!-- Date / FT -->
-                            <div className="hidden sm:flex flex-col w-20 shrink-0">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                                FT
-                              </span>
-                              <span className="text-[11px] text-zinc-500 tabular-nums">
-                                ${match.date || activeYear}
-                              </span>
-                            </div>
+                        <div className=${`min-w-[54px] px-2.5 py-1 rounded-[6px] text-center font-display font-bold text-[13px] tabular-nums shrink-0 ${
+                          hasScore ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                        }`}>
+                          ${hasScore ? `${m.scoreA} – ${m.scoreB}` : 'vs'}
+                        </div>
 
-                            <!-- Scoreboard Center (No duplicate class labels) -->
-                            <div className="flex items-center justify-center flex-1 min-w-0 gap-2.5 sm:gap-4">
-                              <div className="flex items-center justify-end flex-1 min-w-0">
-                                <${ClassCrest} name=${match.teamA} size="lg" rank=${aWon ? 2 : null} />
-                              </div>
+                        <div className="flex items-center justify-start gap-2 min-w-0">
+                          <${ClassCrest} name=${m.teamB} size="sm" />
+                          <span className=${`text-[13px] truncate ${bWon ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]'}`}>
+                            ${m.teamB || '—'}
+                          </span>
+                        </div>
+                      </div>
 
-                              <div className="flex flex-col items-center shrink-0">
-                                <div className="px-3.5 py-1 rounded-md bg-[#19001B] border border-white/15 font-broadcast text-lg tabular-nums flex items-center gap-2 shadow-sm">
-                                  <span className=${aWon ? 'text-[#00FF85]' : 'text-white/80'}>
-                                    ${match.scoreA}
-                                  </span>
-                                  <span className="text-white/30 text-xs">-</span>
-                                  <span className=${bWon ? 'text-[#00FF85]' : 'text-white/80'}>
-                                    ${match.scoreB}
-                                  </span>
-                                </div>
-                                ${hasPen && html`
-                                  <span className="text-[9px] font-bold text-purple-500 dark:text-purple-400 tabular-nums mt-0.5">
-                                    (${match.penaltyScoreA}–${match.penaltyScoreB} pen)
-                                  </span>
-                                `}
-                              </div>
-
-                              <div className="flex items-center justify-start flex-1 min-w-0">
-                                <${ClassCrest} name=${match.teamB} size="lg" rank=${bWon ? 2 : null} />
-                              </div>
-                            </div>
-
-                            <!-- Video & Open Action -->
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              ${hasVideo && html`
-                                <span
-                                  title=${lang === 'az' ? 'Video icmal' : 'Video highlight'}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase"
-                                >
-                                  <${IconPlay} className="w-3 h-3" />
-                                  <span className="hidden md:inline">Video</span>
-                                </span>
-                              `}
-                              <span className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.04] text-zinc-400 group-hover:text-purple-500 group-hover:bg-purple-500/10 flex items-center justify-center transition-colors">
-                                <${IconChevronRight} className="w-4 h-4" />
-                              </span>
-                            </div>
-                          </button>
-                        `;
-                      })}
-                    </div>
-                  </section>
-                `
-              )}
-      </div>
+                      <div className="w-7 flex items-center justify-end shrink-0">
+                        ${hasVideo && html`
+                          <span className="w-6 h-6 rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center" title=${lang === 'az' ? 'Video icmal' : 'Video recap'}>
+                            <${IconPlay} className="w-3 h-3" />
+                          </span>
+                        `}
+                      </div>
+                    </button>
+                  `;
+                })}
+              </div>
+            </section>
+          `)}
+        </div>
+      `}
 
       ${selectedMatch && html`
         <${MatchAnalyticsModal}
           match=${selectedMatch}
           allPlayers=${players}
-          lang=${lang}
           onClose=${() => setSelectedMatch(null)}
           onOpenPlayerProfile=${onOpenPlayerProfile}
+          lang=${lang}
         />
       `}
     </div>

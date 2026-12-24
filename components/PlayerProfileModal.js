@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * FAYL ADI: components/PlayerProfileModal.js
  * MƏQSƏDİ: Oyunçunun Fərdi Karyera Pəncərəsi (Player Career Modal)
@@ -64,10 +64,10 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
       }}
       onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="view-transition-enter bg-white dark:bg-[#19001B] rounded-xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/15 relative flex flex-col">
+      <div className="view-transition-enter bg-white dark:bg-[#111418] rounded-xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-white/15 relative flex flex-col">
         
         <!-- Modal Top Header Banner -->
-        <div className="relative bg-gradient-to-r from-[#38003C] via-[#26002a] to-[#19001B] text-white p-4 sm:p-6 rounded-t-xl border-b border-[#00FF85]/25 overflow-hidden">
+        <div className="relative bg-gradient-to-r from-[#181C22] via-[#26002a] to-[#111418] text-white p-4 sm:p-6 rounded-t-xl border-b border-[#22C55E]/25 overflow-hidden">
           <div className="flex items-start justify-between relative z-10 gap-2">
             <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
               <!-- Jersey / Avatar Badge (SVG, Zero Emoji) -->
@@ -297,7 +297,7 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                       <i className="fas fa-fire-flame-curved text-red-500"></i>
                       <span>${lang === 'az' ? '5v5 Meydança İştirakı və Mövqe Xəritəsi' : '5v5 Positional Territory & Career Heatmap'}</span>
                     </h4>
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider self-start sm:self-auto">
+                    <span className="text-[10px] font-bold text-[var(--accent)] dark:text-[var(--accent)] bg-[var(--accent-soft)] border border-[var(--border-hairline)] px-2 py-0.5 rounded-full uppercase tracking-wider self-start sm:self-auto">
                       40m × 20m 5v5 Arena
                     </span>
                   </div>
@@ -329,7 +329,7 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                     `}
 
                     ${isMid && html`
-                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-28 rounded-full bg-purple-500/50 blur-xl animate-pulse pointer-events-none"></div>
+                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-28 rounded-full bg-[var(--accent-soft)] blur-xl animate-pulse pointer-events-none"></div>
                       <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-24 h-16 rounded-full bg-amber-400/60 blur-md pointer-events-none"></div>
                     `}
 
@@ -364,7 +364,7 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                       <span className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase block">
                         ${lang === 'az' ? 'Taktiki Sistem' : 'Tactical System'}
                       </span>
-                      <span className="text-xs font-black text-purple-600 dark:text-purple-400 mt-0.5 block truncate">
+                      <span className="text-xs font-black text-[var(--accent)] dark:text-[var(--accent)] mt-0.5 block truncate">
                         5v5 (1-2-1 Romb / Futsal Qaydaları)
                       </span>
                     </div>
@@ -398,7 +398,7 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                         <td className="py-2.5 px-3 font-bold text-zinc-900 dark:text-zinc-100">${s.year}</td>
                         <td className="py-2.5 px-3 font-semibold text-zinc-600 dark:text-zinc-300">${s.class} Sinfi</td>
                         <td className="py-2.5 px-3 text-center font-bold text-zinc-600 dark:text-zinc-400">${s.matchesPlayed}</td>
-                        <td className="py-2.5 px-3 text-center font-black text-emerald-600 dark:text-[#00FF85]"><i className="fas fa-futbol text-[10px] mr-1"></i>${s.goals}</td>
+                        <td className="py-2.5 px-3 text-center font-black text-emerald-600 dark:text-[#22C55E]"><i className="fas fa-futbol text-[10px] mr-1"></i>${s.goals}</td>
                         <td className="py-2.5 px-3 text-center font-bold text-zinc-900 dark:text-cyan-300"><i className="fas fa-shoe-prints text-[10px] mr-1"></i>${s.assists}</td>
                         <td className="py-2.5 px-3 text-center">
                           <span className=${`text-[11px] font-black px-2 py-0.5 rounded-md ${getSofascoreBadgeStyle(s.rating)}`}>
@@ -427,10 +427,10 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
               ` : html`
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                   ${profile.matches.map(m => html`
-                    <div key=${m.id} className="bg-white dark:bg-[#220026] border border-zinc-200 dark:border-white/12 p-3 rounded-lg flex items-center justify-between shadow-2xs hover:border-[#00FF85]/45 transition">
+                    <div key=${m.id} className="bg-white dark:bg-[#220026] border border-zinc-200 dark:border-white/12 p-3 rounded-lg flex items-center justify-between shadow-2xs hover:border-[#22C55E]/45 transition">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[9px] font-broadcast text-white bg-[#38003C] px-1.5 py-0.5 rounded uppercase tracking-wider">
+                          <span className="text-[9px] font-broadcast text-white bg-[#181C22] px-1.5 py-0.5 rounded uppercase tracking-wider">
                             ${m.stage || 'Qrup'}
                           </span>
                           <span className="text-[10px] text-zinc-400 font-semibold">${m.year}</span>
@@ -444,13 +444,13 @@ export default function PlayerProfileModal({ playerName, onClose, lang = 'en', t
                           `}
                         </div>
                         <p className="text-xs font-broadcast text-zinc-900 dark:text-white mt-1 tracking-wide">
-                          ${m.teamA} <span className="text-[#00FF85]">${m.scoreA} - ${m.scoreB}</span> ${m.teamB}
+                          ${m.teamA} <span className="text-[#22C55E]">${m.scoreA} - ${m.scoreB}</span> ${m.teamB}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 text-right">
                         ${m.goals > 0 && html`
-                          <span className="px-2 py-0.5 rounded bg-[#00FF85]/15 border border-[#00FF85]/40 text-[#00FF85] text-xs font-broadcast flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded bg-[#22C55E]/15 border border-[#22C55E]/40 text-[#22C55E] text-xs font-broadcast flex items-center gap-1">
                             <i className="fas fa-futbol text-[10px]"></i>
                             <span>${m.isEstimated ? '~' : ''}${m.goals} ${lang === 'az' ? 'Qol' : 'G'}</span>
                           </span>
