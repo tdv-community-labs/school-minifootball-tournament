@@ -802,7 +802,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/35 px-3 py-1 rounded-full flex items-center gap-1.5">
                     <i className="fas fa-crown text-amber-400 text-xs"></i> TURNİR ÇEMPİONU
                   </span>
-                  <span className="text-[10px] font-bold uppercase text-[var(--text-secondary)] bg-white/10 px-2.5 py-0.5 rounded-md">
+                  <span className="text-[10px] font-bold uppercase text-white/80 bg-white/10 px-2.5 py-0.5 rounded-md">
                     ${activeYear}
                   </span>
                 </div>
@@ -811,7 +811,7 @@ export default function Standings({ initialViewMode = 'table', activeDivision, a
                   ${championTeam ? `${championTeam} Sinfi` : 'Müəyyənləşdirilir'}
                 </h3>
                 
-                <p className="text-xs font-medium text-[var(--text-secondary)] mt-1.5 tabular-nums">
+                <p className="text-xs font-medium text-white/80 mt-1.5 tabular-nums">
                   ${championTeam 
                     ? `${getDivisionLabel(activeDivision)} Çempionu və Qızıl Medal Sahibi` 
                     : 'Pley-off final oyunu tamamlandıqdan sonra çempion burada elan ediləcək'}

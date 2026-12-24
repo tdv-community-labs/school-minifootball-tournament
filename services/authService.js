@@ -219,8 +219,14 @@ export const authService = {
     if (typeof window === 'undefined') return;
     const reqId = 'sync_sport_' + Math.random().toString(36).slice(2);
 
+    const allowedOrigins = new Set([
+      new URL(BROKER_URL).origin,
+      window.location.origin,
+      'https://tdv-community-labs.github.io'
+    ]);
+
     const handler = (e) => {
-      if (!e.origin.includes('vercel.app') && !e.origin.includes('localhost')) return;
+      if (!allowedOrigins.has(e.origin)) return;
       if (e.data && e.data.type === 'TDV_SSO_DATA' && e.data.requestId === reqId) {
         window.removeEventListener('message', handler);
         // İstifadəçi siyahısını birləşdir
