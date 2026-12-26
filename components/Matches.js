@@ -2,7 +2,7 @@
  * TDV BTL Football — Matches (v2 FotMob / Sofascore Graphite Utility)
  * Compact fixture list grouped by Round/Stage with hairline dividers & search.
  */
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import htm from 'htm';
 import { db } from '../services/database.js';
 import {
@@ -14,6 +14,21 @@ import MatchAnalyticsModal from './MatchAnalyticsModal.js';
 import { IconPlay, ClassCrest } from './icons.js';
 
 const html = htm.bind(React.createElement);
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const PANE_GAP = 12;
+
+const useIsDesktop = () => {
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return isDesktop;
+};
 
 export default function Matches({
   activeDivision,
@@ -28,6 +43,42 @@ export default function Matches({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [headerHeight, setHeaderHeight] = useState(104);
+  const isDesktop = useIsDesktop();
+  const isSplit = isDesktop && Boolean(selectedMatch);
+  const listScrollRef = useRef(null);
+  const lastRowRef = useRef(null);
+  const wasSplitRef = useRef(false);
+
+  // Both panes sit right below the sticky site header, whatever its height
+  useEffect(() => {
+    if (!isSplit) return;
+    const siteHeader = document.querySelector('header');
+    if (!siteHeader) return;
+    const measure = () => setHeaderHeight(siteHeader.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(siteHeader);
+    return () => ro.disconnect();
+  }, [isSplit]);
+
+  // Keep the chosen match in view when the list compresses and when it expands again
+  useLayoutEffect(() => {
+    if (isSplit) {
+      const list = listScrollRef.current;
+      const row = list?.querySelector('[aria-current="true"]');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (row) {
+        lastRowRef.current = row;
+        const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2;
+      }
+    } else if (wasSplitRef.current && !selectedMatch && lastRowRef.current?.isConnected) {
+      lastRowRef.current.scrollIntoView({ block: 'center', behavior: 'instant' });
+      lastRowRef.current.focus({ preventScroll: true });
+    }
+    wasSplitRef.current = isSplit;
+  }, [isSplit]);
 
   const stageDefs = [
     { id: 'ALL', label: lang === 'az' ? 'Hamısı' : 'All' },
@@ -44,6 +95,7 @@ export default function Matches({
     let isMounted = true;
     setIsLoading(true);
     setSelectedStage('ALL');
+    setSelectedMatch(null);
     const loadMatchesData = async () => {
       try {
         const [allMatches, allPlayers] = await Promise.all([
@@ -160,10 +212,21 @@ export default function Matches({
     return Array.from(groups.entries());
   }, [filteredMatches, groupDateToRound, lang]);
 
+  const paneStyle = {
+    top: `${headerHeight + PANE_GAP}px`,
+    // Fits the viewport; the small floor only keeps the panes from collapsing to nothing
+    height: `max(200px, calc(100dvh - ${headerHeight + PANE_GAP * 2}px))`
+  };
+
   return html`
-    <div className="space-y-4">
+    <div className=${isSplit ? 'grid grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] gap-4 items-stretch' : ''}>
+    <div className="min-w-0">
+    <div
+      className=${isSplit ? 'sticky flex flex-col gap-3' : 'space-y-4'}
+      style=${isSplit ? paneStyle : undefined}
+    >
       <!-- Page Header + Search -->
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border-hairline)]">
+      <div className=${`flex flex-col justify-between gap-3 pb-3 border-b border-[var(--border-hairline)] shrink-0 ${isSplit ? '' : 'sm:flex-row sm:items-end'}`}>
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             ${t('matchesTitle')} · <span className="text-[var(--accent)]">${fallbackGetDivisionLabel(activeDivision, lang)}</span>
@@ -173,7 +236,7 @@ export default function Matches({
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64 shrink-0">
+        <div className=${`relative w-full shrink-0 ${isSplit ? '' : 'sm:w-64'}`}>
           <i className="fas fa-search text-xs text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
           <input
             type="text"
@@ -188,7 +251,7 @@ export default function Matches({
 
       <!-- Stage Filter Pills -->
       ${visibleStages.length > 1 && html`
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
           ${visibleStages.map((st) => {
             const active = selectedStage === st.id;
             return html`
@@ -209,7 +272,8 @@ export default function Matches({
         </div>
       `}
 
-      <!-- Match Groups -->
+      <!-- Match Groups (scrolls on its own in split view) -->
+      <div ref=${listScrollRef} className=${isSplit ? 'flex-1 min-h-0 overflow-y-auto' : ''}>
       ${isLoading ? html`
         <div className="tdv-surface divide-y divide-[var(--border-hairline)]">
           ${[1, 2, 3, 4, 5].map(i => html`<div key=${i} className="skeleton-pulse h-14"></div>`)}
@@ -232,13 +296,16 @@ export default function Matches({
                                    m.scoreB !== null && m.scoreB !== undefined && m.scoreB !== '';
                   const aWon = hasScore && Number(m.scoreA) > Number(m.scoreB);
                   const bWon = hasScore && Number(m.scoreB) > Number(m.scoreA);
+                  const isSelected = Boolean(selectedMatch) && (m.id ? m.id === selectedMatch.id : m === selectedMatch);
                   const hasVideo = Boolean(m.youtubeUrl || m.videoUrl);
                   return html`
                     <button
                       key=${m.id || idx}
                       type="button"
-                      onClick=${() => setSelectedMatch(m)}
+                      aria-current=${isSelected ? 'true' : undefined}
+                      onClick=${(e) => { lastRowRef.current = e.currentTarget; setSelectedMatch(m); }}
                       className="w-full tdv-row tdv-row-interactive cursor-pointer text-left"
+                      style=${isSelected ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)' } : undefined}
                     >
                       <div className="w-11 shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
                         ${hasScore ? 'FT' : (m.time || '—')}
@@ -282,14 +349,23 @@ export default function Matches({
         </div>
       `}
 
+      </div>
+    </div>
+    </div>
+
+      <!-- Desktop: panel in the right column. Below lg: full-screen modal. -->
       ${selectedMatch && html`
-        <${MatchAnalyticsModal}
-          match=${selectedMatch}
-          allPlayers=${players}
-          onClose=${() => setSelectedMatch(null)}
-          onOpenPlayerProfile=${onOpenPlayerProfile}
-          lang=${lang}
-        />
+        <div className="min-w-0">
+          <${MatchAnalyticsModal}
+            match=${selectedMatch}
+            allPlayers=${players}
+            onClose=${() => setSelectedMatch(null)}
+            onOpenPlayerProfile=${onOpenPlayerProfile}
+            lang=${lang}
+            embedded=${isSplit}
+            panelStyle=${paneStyle}
+          />
+        </div>
       `}
     </div>
   `;

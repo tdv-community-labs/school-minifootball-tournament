@@ -306,18 +306,20 @@ button, a, [role="button"] {
   100% { background-position: -200% 0; }
 }
 
-/* Fast GPU-only enter animations */
+/* Fast GPU-only enter animations.
+   Fill is `backwards`: a forwards-filled transform would keep trapping position:fixed
+   modals and z-index inside the animated wrapper after the animation ends. */
 .animate-fadeIn {
-  animation: tdvFadeIn 180ms var(--ease-out) both;
+  animation: tdvFadeIn 180ms var(--ease-out) backwards;
 }
 .animate-scaleIn {
   animation: tdvScaleIn 160ms var(--ease-out) both;
 }
 .view-enter-right {
-  animation: tdvSlideRight 170ms var(--ease-out) both;
+  animation: tdvSlideRight 170ms var(--ease-out) backwards;
 }
 .view-enter-left {
-  animation: tdvSlideLeft 170ms var(--ease-out) both;
+  animation: tdvSlideLeft 170ms var(--ease-out) backwards;
 }
 @keyframes tdvFadeIn {
   from { opacity: 0; transform: translateY(4px); }

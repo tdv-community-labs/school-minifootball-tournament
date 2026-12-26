@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
+﻿import React, { useState, useEffect, useId, useMemo, useRef } from 'react';
 import htm from 'htm';
 import { getMatchAnalytics, loadAnalyticsData, YOUTUBE_CONFIG } from '../services/matchAnalyticsData.js';
 import { getSofascoreBadgeStyle } from '../services/database.js';
@@ -29,54 +29,374 @@ const generateGoalMinutes = (count, teamPrefix, playerName) => {
   return `(${mins.map(m => m + "'").join(', ')})`;
 };
 
-const getAllGoalEvents = (analytics, match) => {
-  const events = [];
-  if (!analytics) return events;
-  (analytics.lineupA || []).forEach(p => {
-    if (p.goals > 0) {
-      getGoalMinutesArray(p.goals, match.teamA, p.name).forEach(m => events.push({ min: m, team: 'A', type: 'goal' }));
-    }
-  });
-  (analytics.lineupB || []).forEach(p => {
-    if (p.goals > 0) {
-      getGoalMinutesArray(p.goals, match.teamB, p.name).forEach(m => events.push({ min: m, team: 'B', type: 'goal' }));
-    }
-  });
-  return events;
+// Minute grid used by the auto-generated analytics (no real event log behind it)
+const TEMPLATE_MOMENTUM_MINUTES = '1,5,10,15,20,25,32';
+
+const getGoalEvents = (analytics, match, isTemplate) => {
+  const logged = (analytics?.commentary || [])
+    .filter(c => c.type === 'goal' && (c.team === match.teamA || c.team === match.teamB))
+    .map(c => ({ min: Number(c.min), team: c.team === match.teamA ? 'A' : 'B', player: c.player }));
+  const loggedA = logged.filter(g => g.team === 'A').length;
+  const isComplete = loggedA === Number(match.scoreA) && logged.length - loggedA === Number(match.scoreB);
+  if (!isTemplate && isComplete) return { goals: logged, isEstimated: false };
+
+  const fromLineup = (lineup, teamName, team) => (lineup || []).flatMap(p =>
+    getGoalMinutesArray(p.goals || 0, teamName, p.name).map(min => ({ min, team, player: p.name }))
+  );
+  return {
+    goals: [
+      ...fromLineup(analytics?.lineupA, match.teamA, 'A'),
+      ...fromLineup(analytics?.lineupB, match.teamB, 'B')
+    ],
+    isEstimated: true
+  };
 };
 
-const getDenseMomentum = (sparse, analytics, match) => {
-  if (!sparse || sparse.length < 2) return [];
-  const dense = [];
-  const STEPS = 105; 
-  const goalEvents = getAllGoalEvents(analytics, match);
-  
-  for (let i = 1; i <= STEPS; i++) {
-    let min = i / 3;
-    let prev = sparse.filter(s => s.min <= min).pop() || sparse[0];
-    let next = sparse.find(s => s.min > min) || sparse[sparse.length - 1];
-    let ratio = (next.min === prev.min) ? 0.5 : (min - prev.min) / (next.min - prev.min);
-    let noise = (Math.sin(i * 0.4) * 10) + (Math.cos(i * 0.15) * 15);
-    
-    let vA = prev.valA + (next.valA - prev.valA) * ratio + noise;
-    let vB = prev.valB + (next.valB - prev.valB) * ratio - noise;
-    
-    let eventObj = null;
-    let matchingEvent = goalEvents.find(e => e.min === Math.ceil(min));
-    if (matchingEvent && i % 3 === 1) { 
-      eventObj = matchingEvent;
-    }
+// Monotone cubic interpolation (Fritsch–Carlson): smooth, but never overshoots the data
+const getMonotoneSlopes = (pts) => {
+  const d = pts.slice(1).map((p, i) => (p.v - pts[i].v) / (p.min - pts[i].min));
+  return pts.map((_, i) => {
+    if (i === 0) return d[0];
+    if (i === pts.length - 1) return d[d.length - 1];
+    if (d[i - 1] * d[i] <= 0) return 0;
+    const h0 = pts[i].min - pts[i - 1].min;
+    const h1 = pts[i + 1].min - pts[i].min;
+    return (3 * (h0 + h1)) / ((2 * h1 + h0) / d[i - 1] + (h1 + 2 * h0) / d[i]);
+  });
+};
 
-    dense.push({ 
-      step: i, 
-      min: min, 
-      valA: Math.max(5, Math.min(95, vA)), 
-      valB: Math.max(5, Math.min(95, vB)),
-      event: eventObj
-    });
+const buildMomentumModel = (analytics, match) => {
+  const byMinute = new Map();
+  (analytics?.momentum || []).forEach(s => {
+    const min = Number(s.min);
+    if (Number.isFinite(min) && min >= 0) {
+      byMinute.set(min, { min, a: Number(s.valA) || 0, b: Number(s.valB) || 0 });
+    }
+  });
+  const samples = Array.from(byMinute.values()).sort((p, q) => p.min - q.min);
+  if (samples.length < 2) return null;
+
+  const isTemplate = samples.map(s => s.min).join(',') === TEMPLATE_MOMENTUM_MINUTES;
+  const { goals, isEstimated } = getGoalEvents(analytics, match, isTemplate);
+  const whistles = (analytics?.commentary || []).filter(c => c.type === 'whistle').map(c => Number(c.min) || 0);
+  const last = samples[samples.length - 1];
+  const fullTime = Math.max(last.min, ...whistles, ...goals.map(g => g.min));
+
+  if (samples[0].min > 0) samples.unshift({ min: 0, a: 50, b: 50 });
+  if (last.min < fullTime) samples.push({ ...last, min: fullTime });
+
+  const pts = samples.map(s => ({ min: s.min, v: s.a - s.b }));
+  const slopes = getMonotoneSlopes(pts);
+
+  // Pressure share: area under each team's pressure over the whole match
+  let areaA = 0;
+  let areaB = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const dt = samples[i].min - samples[i - 1].min;
+    areaA += ((samples[i].a + samples[i - 1].a) / 2) * dt;
+    areaB += ((samples[i].b + samples[i - 1].b) / 2) * dt;
   }
-  return dense;
+  const shareA = areaA + areaB > 0 ? Math.round((areaA / (areaA + areaB)) * 100) : 50;
+
+  // Samples the same cubic the chart draws, so the tooltip always agrees with the line
+  const at = (minute) => {
+    const next = samples.findIndex(s => s.min >= minute);
+    if (next <= 0) return samples[0];
+    const p = samples[next - 1];
+    const q = samples[next];
+    const dt = q.min - p.min;
+    const r = (minute - p.min) / dt;
+    const u = 1 - r;
+    const v0 = pts[next - 1].v;
+    const v1 = pts[next].v;
+    const c0 = v0 + (slopes[next - 1] * dt) / 3;
+    const c1 = v1 - (slopes[next] * dt) / 3;
+    const v = u ** 3 * v0 + 3 * u * u * r * c0 + 3 * u * r * r * c1 + r ** 3 * v1;
+    const total = (p.a + p.b) * u + (q.a + q.b) * r;
+    const a = Math.max(0, Math.min(total, (total + v) / 2));
+    return { min: minute, a, b: total - a };
+  };
+
+  const pinMap = new Map();
+  goals.forEach(g => {
+    const key = `${g.team}-${g.min}`;
+    if (!pinMap.has(key)) pinMap.set(key, { key, min: g.min, team: g.team, players: [] });
+    pinMap.get(key).players.push(g.player || 'Qol');
+  });
+  const pins = Array.from(pinMap.values()).sort((p, q) => p.min - q.min);
+
+  return { pts, slopes, fullTime, shareA, shareB: 100 - shareA, at, pins, isEstimated: isTemplate || isEstimated };
 };
+
+const hexToRgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mixWithWhite = (hex, w) =>
+  `#${hexToRgb(hex).map(c => Math.round(c + (255 - c) * w).toString(16).padStart(2, '0')).join('')}`;
+const getLuminance = (hex) => {
+  const [r, g, b] = hexToRgb(hex).map(c => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+// Lift dark team colors until they reach 3:1 against the near-black chart surface
+const liftForDark = (hex, start = 0) => {
+  let w = start;
+  while (w < 0.8 && (getLuminance(mixWithWhite(hex, w)) + 0.05) / 0.055 < 3.2) w += 0.1;
+  return mixWithWhite(hex, w);
+};
+// Team colors are hashed from the class name, so two teams can share (nearly) the same hue
+const getChartColors = (colorA, colorB) => {
+  const a = hexToRgb(colorA);
+  const b = hexToRgb(colorB);
+  const isClose = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 100;
+  return [liftForDark(colorA), liftForDark(colorB, isClose ? 0.55 : 0)];
+};
+
+const MOMENTUM_GEO = { height: 270, left: 14, right: 18, top: 46, mid: 126, bottom: 206, tickY: 262 };
+
+function MomentumChart({ match, analytics, colorA, colorB }) {
+  const wrapRef = useRef(null);
+  const uid = useId().replace(/:/g, '');
+  const [width, setWidth] = useState(640);
+  const [activeMin, setActiveMin] = useState(null);
+  const model = useMemo(() => buildMomentumModel(analytics, match), [analytics, match]);
+  const hasModel = Boolean(model);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => { if (el.clientWidth > 0) setWidth(el.clientWidth); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasModel]);
+
+  if (!model) {
+    return html`
+      <div className="border border-white/12 rounded-2xl p-8 text-center text-xs text-slate-400">
+        Bu oyun üçün momentum məlumatı yoxdur.
+      </div>
+    `;
+  }
+
+  const { pts, slopes, fullTime, shareA, shareB, pins } = model;
+  const [inkA, inkB] = getChartColors(colorA, colorB);
+  const geo = MOMENTUM_GEO;
+  const plotW = Math.max(60, width - geo.left - geo.right);
+  const peak = Math.max(60, ...pts.map(p => Math.abs(p.v)));
+  const x = (min) => geo.left + (min / fullTime) * plotW;
+  const y = (v) => geo.mid - (v / peak) * (geo.mid - geo.top);
+  const point = (min, v) => `${x(min).toFixed(1)},${y(v).toFixed(1)}`;
+
+  const linePath = pts.slice(1).reduce((path, p, i) => {
+    const prev = pts[i];
+    const h = (p.min - prev.min) / 3;
+    return `${path} C${point(prev.min + h, prev.v + slopes[i] * h)} ${point(p.min - h, p.v - slopes[i + 1] * h)} ${point(p.min, p.v)}`;
+  }, `M${point(pts[0].min, pts[0].v)}`);
+  const areaPath = `${linePath} L${point(fullTime, 0)} L${point(0, 0)} Z`;
+
+  const ticks = [0, 10, 20, 30].filter(m => m === 0 || x(fullTime) - x(m) > 18);
+
+  // Neighbouring pins of the same team step onto a second lane instead of overlapping
+  const lastPin = { A: null, B: null };
+  const placedPins = pins.map(pin => {
+    const prev = lastPin[pin.team];
+    const lane = prev && prev.lane === 0 && x(pin.min) - prev.cx < 20 ? 1 : 0;
+    const placed = { ...pin, lane, cx: x(pin.min), cy: pin.team === 'A' ? 32 - lane * 19 : 220 + lane * 19 };
+    lastPin[pin.team] = placed;
+    return placed;
+  });
+
+  const readMinute = (minute) => {
+    const s = model.at(minute);
+    const total = s.a + s.b;
+    const pctA = total > 0 ? Math.round((s.a / total) * 100) : 50;
+    const isEven = Math.abs(pctA - 50) < 3;
+    return {
+      isUpperHalf: s.a >= s.b,
+      pctA,
+      leader: isEven ? 'Bərabər oyun' : `${pctA > 50 ? match.teamA : match.teamB} üstündür`,
+      ink: isEven ? '#94a3b8' : pctA > 50 ? inkA : inkB,
+      goals: pins.filter(p => p.min === minute)
+    };
+  };
+
+  const active = activeMin === null ? null : readMinute(activeMin);
+  const current = active || readMinute(0);
+  const formatMinute = (m) => (m === fullTime ? `FT (${m}')` : `${m}'`);
+  const valueText = [
+    `${formatMinute(activeMin ?? 0)}: ${current.leader}`,
+    `${match.teamA} ${current.pctA}%`,
+    `${match.teamB} ${100 - current.pctA}%`,
+    ...current.goals.map(g => `qol: ${g.players.join(', ')}`)
+  ].join(', ');
+
+  const selectMinute = (m) => setActiveMin(Math.max(0, Math.min(fullTime, m)));
+  const handlePointer = (e) => {
+    const rect = wrapRef.current.getBoundingClientRect();
+    selectMinute(Math.round(((e.clientX - rect.left - geo.left) / plotW) * fullTime));
+  };
+  const handleKeys = (e) => {
+    const now = activeMin ?? 0;
+    const target = {
+      ArrowRight: now + 1,
+      ArrowUp: now + 1,
+      ArrowLeft: now - 1,
+      ArrowDown: now - 1,
+      PageUp: now + 5,
+      PageDown: now - 5,
+      Home: 0,
+      End: fullTime
+    }[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    selectMinute(target);
+  };
+
+  return html`
+    <div className="bg-[#0b0713] border border-white/12 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div>
+          <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+            <i className="fas fa-chart-line text-emerald-400" aria-hidden="true"></i> Matç Momentumu
+          </h3>
+          <p className="text-xs text-slate-400 mt-1">
+            ${fullTime} dəqiqə ərzində hücum təzyiqi${model.isEstimated ? ' • təxmini model' : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-4 text-xs font-bold text-slate-200">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style=${{ background: inkA }}></span>${match.teamA}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style=${{ background: inkB }}></span>${match.teamB}</span>
+        </div>
+      </div>
+
+      <!-- Pressure share summary -->
+      <div>
+        <div className="flex items-baseline justify-between gap-2 mb-1.5 text-slate-100">
+          <span className="text-base font-black tabular-nums">${shareA}%</span>
+          <span className="text-[11px] font-bold text-slate-400">Təzyiq payı</span>
+          <span className="text-base font-black tabular-nums">${shareB}%</span>
+        </div>
+        <div
+          className="flex gap-[2px] h-2 rounded-full overflow-hidden"
+          role="img"
+          aria-label=${`Təzyiq payı: ${match.teamA} ${shareA}%, ${match.teamB} ${shareB}%`}
+        >
+          <div style=${{ width: `${shareA}%`, background: inkA }}></div>
+          <div className="flex-1" style=${{ background: inkB }}></div>
+        </div>
+      </div>
+
+      <!-- Momentum wave: team A above the midline, team B below -->
+      <div
+        ref=${wrapRef}
+        role="slider"
+        tabIndex=${0}
+        aria-label="Matç momentumu, dəqiqə seçimi"
+        aria-valuemin=${0}
+        aria-valuemax=${fullTime}
+        aria-valuenow=${activeMin ?? 0}
+        aria-valuetext=${valueText}
+        className="relative w-full select-none cursor-crosshair rounded-lg"
+        style=${{ height: `${geo.height}px`, touchAction: 'pan-y' }}
+        onPointerMove=${handlePointer}
+        onPointerDown=${handlePointer}
+        onPointerLeave=${(e) => { if (e.pointerType === 'mouse') setActiveMin(null); }}
+        onFocus=${() => setActiveMin(m => m ?? 0)}
+        onBlur=${() => setActiveMin(null)}
+        onKeyDown=${handleKeys}
+      >
+        <svg width=${width} height=${geo.height} className="absolute inset-0 block" aria-hidden="true">
+          <defs>
+            <linearGradient id=${`${uid}-fillA`} gradientUnits="userSpaceOnUse" x1="0" y1=${geo.top} x2="0" y2=${geo.mid}>
+              <stop offset="0%" stopColor=${inkA} stopOpacity="0.8" />
+              <stop offset="100%" stopColor=${inkA} stopOpacity="0.2" />
+            </linearGradient>
+            <linearGradient id=${`${uid}-fillB`} gradientUnits="userSpaceOnUse" x1="0" y1=${geo.mid} x2="0" y2=${geo.bottom}>
+              <stop offset="0%" stopColor=${inkB} stopOpacity="0.2" />
+              <stop offset="100%" stopColor=${inkB} stopOpacity="0.8" />
+            </linearGradient>
+            <clipPath id=${`${uid}-clipA`}>
+              <rect x="0" y="0" width=${width} height=${geo.mid} />
+            </clipPath>
+            <clipPath id=${`${uid}-clipB`}>
+              <rect x="0" y=${geo.mid} width=${width} height=${geo.height - geo.mid} />
+            </clipPath>
+          </defs>
+
+          ${[...ticks, fullTime].map(m => html`
+            <g key=${`tick-${m}`}>
+              <line x1=${x(m)} x2=${x(m)} y1=${geo.top} y2=${geo.bottom} stroke="#ffffff" strokeOpacity="0.07" />
+              <text x=${x(m)} y=${geo.tickY} textAnchor="middle" fontSize="11" fontWeight="600" fill="#94a3b8">
+                ${m === fullTime ? 'FT' : `${m}'`}
+              </text>
+            </g>
+          `)}
+
+          <g clipPath=${`url(#${uid}-clipA)`}>
+            <path d=${areaPath} fill=${`url(#${uid}-fillA)`} />
+            <path d=${linePath} fill="none" stroke=${inkA} strokeWidth="2" strokeLinejoin="round" />
+          </g>
+          <g clipPath=${`url(#${uid}-clipB)`}>
+            <path d=${areaPath} fill=${`url(#${uid}-fillB)`} />
+            <path d=${linePath} fill="none" stroke=${inkB} strokeWidth="2" strokeLinejoin="round" />
+          </g>
+
+          <line x1=${geo.left} x2=${x(fullTime)} y1=${geo.mid} y2=${geo.mid} stroke="#ffffff" strokeOpacity="0.4" />
+
+          ${placedPins.map(pin => html`
+            <g key=${pin.key}>
+              <line x1=${pin.cx} x2=${pin.cx} y1=${pin.cy} y2=${geo.mid} stroke="#ffffff" strokeOpacity="0.45" />
+              <circle cx=${pin.cx} cy=${pin.cy} r="8" fill="#ffffff" stroke=${pin.team === 'A' ? inkA : inkB} strokeWidth="2.5" />
+              ${pin.players.length > 1 ? html`
+                <text x=${pin.cx} y=${pin.cy + 3.5} textAnchor="middle" fontSize="10" fontWeight="800" fill="#111418">${pin.players.length}</text>
+              ` : html`
+                <path d="M0,-3.6 L3.4,-1.1 L2.1,2.9 L-2.1,2.9 L-3.4,-1.1 Z" transform=${`translate(${pin.cx} ${pin.cy})`} fill="#111418" />
+              `}
+            </g>
+          `)}
+
+          ${active ? html`
+            <g>
+              <line x1=${x(activeMin)} x2=${x(activeMin)} y1=${geo.top} y2=${geo.bottom} stroke="#ffffff" strokeOpacity="0.7" strokeDasharray="3 3" />
+              <circle cx=${x(activeMin)} cy=${geo.mid} r="4" fill=${active.ink} stroke="#0b0713" strokeWidth="2" />
+            </g>
+          ` : null}
+        </svg>
+
+        <!-- Tooltip sits on the quieter half so the wave being read stays visible -->
+        ${active ? html`
+          <div
+            className="absolute z-10 w-44 px-2.5 py-2 rounded-lg bg-[#1F242C] border border-white/20 shadow-xl pointer-events-none text-[11px] text-slate-200"
+            style=${{
+              left: `${Math.max(88, Math.min(width - 88, x(activeMin)))}px`,
+              top: `${active.isUpperHalf ? geo.mid + 12 : geo.top - 6}px`,
+              transform: 'translateX(-50%)'
+            }}
+          >
+            <div className="flex items-center gap-1.5 font-bold text-white">
+              <span className="tabular-nums shrink-0">${formatMinute(activeMin)}</span>
+              <span className="w-2 h-2 rounded-full shrink-0" style=${{ background: active.ink }}></span>
+              <span className="truncate">${active.leader}</span>
+            </div>
+            <div className="flex justify-between gap-2 mt-1 tabular-nums">
+              <span className="truncate">${match.teamA} ${active.pctA}%</span>
+              <span className="truncate">${match.teamB} ${100 - active.pctA}%</span>
+            </div>
+            ${active.goals.map(g => html`
+              <div key=${g.key} className="mt-1 flex items-center gap-1.5 text-white">
+                <i className="fas fa-futbol text-[10px]" aria-hidden="true"></i>
+                <span className="truncate">${g.players.join(', ')}</span>
+              </div>
+            `)}
+          </div>
+        ` : null}
+      </div>
+    </div>
+  `;
+}
 
 const OUTCOME_BADGES = {
   goal: { text: 'Qol', icon: 'fa-futbol', bg: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' },
@@ -87,7 +407,11 @@ const OUTCOME_BADGES = {
 
 const getOutcomeBadge = (outcome) => OUTCOME_BADGES[outcome] || OUTCOME_BADGES.missed;
 
-export default function MatchAnalyticsModal({ match, isOpen = true, onClose, allPlayers = [], lang = 'az' }) {
+/**
+ * Fixed modal by default. With `embedded`, renders as an in-page sticky panel sized by
+ * `panelStyle`: no backdrop, scroll lock or focus trap.
+ */
+export default function MatchAnalyticsModal({ match, isOpen = true, onClose, allPlayers = [], lang = 'az', embedded = false, panelStyle }) {
   const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
@@ -112,7 +436,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   const [selectedShotIndex, setSelectedShotIndex] = useState(0);
   const [shotFilter, setShotFilter] = useState('all');
   const [heatmapFilter, setHeatmapFilter] = useState('all');
-  const [selectedHeatmapPlayer, setSelectedHeatmapPlayer] = useState('Murad Abdullayev');
+  const [selectedHeatmapPlayer, setSelectedHeatmapPlayer] = useState('');
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [showSubstitutions, setShowSubstitutions] = useState(true);
@@ -123,6 +447,11 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   const [showBroadcastIntro, setShowBroadcastIntro] = useState(false);
 
   const dialogRef = useRef(null);
+  const scrollRef = useRef(null);
+  const hasHistoryEntryRef = useRef(false);
+  const ownsHistoryEntryRef = useRef(false); // false when opened from a direct #match/ link
+  const selectedPlayerRef = useRef(null);
+  selectedPlayerRef.current = selectedPlayer;
   const stingerTimersRef = useRef([]);
 
   const clearStingerTimers = () => {
@@ -140,6 +469,22 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   };
 
   useEffect(() => clearStingerTimers, []);
+
+  // The embedded panel stays mounted while the user steps through matches
+  useEffect(() => {
+    setSelectedShotIndex(0);
+    setSelectedHeatmapPlayer(analytics?.lineupA?.[0]?.name || analytics?.lineupB?.[0]?.name || '');
+    setSelectedPlayer(null);
+    setDrawerOpen(false);
+    setIsFavorite(false);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [match?.id]);
+
+  // Runs again when the real lineups replace the generated ones; a still valid choice is kept
+  useEffect(() => {
+    const names = [...(analytics?.lineupA || []), ...(analytics?.lineupB || [])].map(p => p.name);
+    setSelectedHeatmapPlayer(name => (names.includes(name) ? name : names[0] || ''));
+  }, [analytics]);
 
   const allShots = analytics?.shots || [];
   const goalCount = allShots.filter(s => s.outcome === 'goal').length;
@@ -165,35 +510,66 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   const handlePrevShot = () => stepShot(-1);
   const handleNextShot = () => stepShot(1);
 
+  // Every close control goes through here: step back over our own history entry (popstate then
+  // calls onClose) so no duplicate entry is left behind for the browser's Back button
+  const handleBack = () => {
+    if (ownsHistoryEntryRef.current && window.location.hash.startsWith('#match/')) {
+      ownsHistoryEntryRef.current = false;
+      window.history.back();
+    } else {
+      onClose();
+    }
+  };
+
   useEffect(() => {
-    if (!isOpen || !match) return;
+    if (!isOpen || !match) {
+      hasHistoryEntryRef.current = false;
+      ownsHistoryEntryRef.current = false;
+      return;
+    }
 
     const matchHash = `#match/${match.id || 'current'}`;
     if (window.location.hash !== matchHash) {
-      window.history.pushState({ matchView: true, matchId: match.id }, '', matchHash);
+      // One history entry per open: switching match (or layout) reuses it
+      const method = hasHistoryEntryRef.current ? 'replaceState' : 'pushState';
+      if (method === 'pushState') ownsHistoryEntryRef.current = true;
+      window.history[method]({ matchView: ownsHistoryEntryRef.current, matchId: match.id }, '', matchHash);
+    } else if (!hasHistoryEntryRef.current) {
+      // Page reload keeps the state of an entry we pushed earlier
+      ownsHistoryEntryRef.current = Boolean(window.history.state?.matchView);
     }
+    hasHistoryEntryRef.current = true;
 
     const handlePopState = () => onClose();
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      if (embedded) {
+        // The page around the panel stays usable, so Escape goes to whatever is on top first
+        if (selectedPlayerRef.current) {
+          setSelectedPlayer(null);
+          return;
+        }
+        if (e.target.closest?.('input, select, textarea') || document.querySelector('[aria-modal="true"]')) return;
+      }
+      handleBack();
     };
 
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
+    if (!embedded) document.body.style.overflow = 'hidden';
 
     return () => {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
+      if (!embedded) document.body.style.overflow = '';
       if (window.location.hash.startsWith('#match/')) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     };
-  }, [isOpen, match?.id]);
+  }, [isOpen, match?.id, embedded]);
 
   // Dialog focus: move in on open, trap Tab while open, restore on close
-  const isDialogVisible = Boolean(isOpen && match);
+  const isDialogVisible = Boolean(isOpen && match && !embedded);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!isDialogVisible || !dialog) return;
@@ -235,20 +611,11 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
   const stats = analytics?.stats || {};
   const commentaryList = analytics?.commentary || [];
-  const momentumData = analytics?.momentum || [];
   const teamRatings = analytics?.teamRatings || { teamA: 8.0, teamB: 7.2 };
 
   const filteredCommentary = commentaryFilter === 'key' 
     ? commentaryList.filter(c => c.isKey) 
     : commentaryList;
-
-  const handleBack = () => {
-    if (window.location.hash.startsWith('#match/')) {
-      window.history.back();
-    } else {
-      onClose();
-    }
-  };
 
   const mvpPlayer = analytics?.lineupA?.find(p => p.isMvp) || analytics?.lineupB?.find(p => p.isMvp) || analytics?.lineupA?.[4] || analytics?.lineupA?.[0];
   const paletteA = getClassPalette(match.teamA);
@@ -260,20 +627,34 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
   const hasScorers = scorersA.length > 0 || scorersB.length > 0;
   const matchHashtag = `#${String(match.teamA || 'HOME').replace(/\s+/g, '')}v${String(match.teamB || 'AWAY').replace(/\s+/g, '')}`;
 
+  const playerModal = selectedPlayer ? html`
+    <${MatchPlayerProfileModal}
+      player=${selectedPlayer}
+      match=${match}
+      onClose=${() => setSelectedPlayer(null)}
+    />
+  ` : null;
+  // Breakpoints follow the viewport, but the embedded panel is narrower: show icons only
+  const labelSm = embedded ? 'hidden' : 'hidden sm:inline';
+  const labelMd = embedded ? 'hidden' : 'hidden md:inline';
+
   return html`
+    <${React.Fragment}>
     <div
       ref=${dialogRef}
       tabIndex=${-1}
-      style=${{ outline: 'none' }}
-      role="dialog"
-      aria-modal="true"
+      style=${embedded ? { outline: 'none', ...panelStyle } : { outline: 'none' }}
+      role=${embedded ? 'region' : 'dialog'}
+      aria-modal=${embedded ? undefined : 'true'}
       aria-label=${`Matç mərkəzi: ${match.teamA} – ${match.teamB}`}
-      className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden animate-fadeIn"
+      className=${embedded
+        ? 'sticky w-full h-full rounded-[12px] overflow-hidden animate-fadeIn'
+        : 'fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex flex-col justify-end sm:justify-center p-0 sm:p-4 overflow-hidden animate-fadeIn'}
     >
 
         <!--  FULL-SCREEN REPLAY STINGER WIPE (outside the scroll container so it always covers the viewport)  -->
         ${stingerActive ? html`
-          <div className="pl-stinger-fullscreen" aria-hidden="true">
+          <div className="pl-stinger-fullscreen" style=${embedded ? { position: 'absolute' } : undefined} aria-hidden="true">
             <div className="pl-stinger-blade pl-blade-volt"></div>
             <div className="pl-stinger-blade pl-blade-cyan"></div>
             <div className="pl-stinger-blade pl-blade-plate"></div>
@@ -291,7 +672,12 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
         ` : null}
 
       <!--  MAIN CONTAINER (TDV PREMIER LEAGUE BROADCAST MATCH CENTER)  -->
-      <div className="w-full max-w-6xl mx-auto h-[100dvh] sm:h-[94vh] bg-[#12041a] text-slate-100 rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-2xl overflow-y-auto no-scrollbar relative">
+      <div
+        ref=${scrollRef}
+        className=${`w-full bg-[#12041a] text-slate-100 overflow-y-auto no-scrollbar relative ${embedded
+          ? 'h-full rounded-[12px] border border-white/15'
+          : 'max-w-6xl mx-auto h-[100dvh] sm:h-[94vh] rounded-none sm:rounded-2xl border-0 sm:border sm:border-white/15 shadow-2xl'}`}
+      >
 
         <!--  PREMIER LEAGUE × TDV TOP BROADCAST HEADER (COMPACT, SCROLLS AWAY CLEANLY)  -->
         <header className="bg-gradient-to-b from-[#24002b] via-[#111418] to-[#12041a] border-b border-white/15 px-3 sm:px-5 pt-2.5 pb-2 relative">
@@ -300,10 +686,11 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
             <div className="flex items-center gap-2 min-w-0">
               <button
                 onClick=${handleBack}
+                aria-label="Geri"
                 className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <i className="fas fa-arrow-left text-xs"></i>
-                <span className="hidden sm:inline">Geri</span>
+                <span className=${labelSm}>Geri</span>
               </button>
               <div className="flex items-center gap-2 text-slate-300 text-[11px] truncate">
                 <span className="text-[#22C55E] font-broadcast uppercase tracking-wider flex items-center gap-1.5 shrink-0">
@@ -328,7 +715,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
                 }`}
               >
                 <i className="fas fa-tv text-[11px]"></i>
-                <span className="hidden md:inline">Intro</span>
+                <span className=${labelMd}>Intro</span>
               </button>
 
               <button
@@ -337,17 +724,18 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
                 className="px-2.5 py-1.5 rounded-lg bg-[#1F242C] hover:bg-[#750a41] border border-[#22C55E]/60 text-[#22C55E] font-broadcast text-[11px] uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
               >
                 <i className="fas fa-bolt text-[11px]"></i>
-                <span className="hidden sm:inline">Replay</span>
+                <span className=${labelSm}>Replay</span>
               </button>
 
               <a
                 href=${YOUTUBE_CONFIG.channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="TDV TV"
                 className="px-2.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-400 font-bold text-xs transition flex items-center gap-1.5"
               >
                 <i className="fab fa-youtube text-red-500 text-sm"></i>
-                <span className="hidden sm:inline">TDV TV</span>
+                <span className=${labelSm}>TDV TV</span>
               </a>
 
               <button
@@ -364,7 +752,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
               </button>
 
               <button
-                onClick=${onClose}
+                onClick=${handleBack}
                 aria-label="Matç analitikasını bağla"
                 className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer"
               >
@@ -660,48 +1048,13 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
           <!--  TAB 2: MATCH MOMENTUM GRAPH  -->
           ${activeTab === 'momentum' && html`
-            <div className="bg-transparent/90 border border-slate-800 rounded-2xl p-5 space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-wider text-indigo-400 flex items-center gap-2">
-                    <i className="fas fa-chart-line text-emerald-400"></i> Matç Momentumu
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-1">Komandaların 35 dəqiqə ərzində hücum təzyiqinin real-vaxt qrafiki</p>
-                </div>
-                <div className="flex items-center gap-4 text-xs font-bold">
-                  <span className="flex items-center gap-1.5 text-red-400"><span className="w-2.5 h-2.5 rounded-full bg-red-500"></span> ${match.teamA}</span>
-                  <span className="flex items-center gap-1.5 text-sky-400"><span className="w-2.5 h-2.5 rounded-full bg-sky-500"></span> ${match.teamB}</span>
-                </div>
-              </div>
-
-              <div className="w-full h-56 bg-slate-950 rounded-xl p-4 border border-slate-800 relative flex flex-col justify-between">
-                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-800 z-0"></div>
-
-                <div className="flex items-center justify-between h-full relative z-10 gap-[1px]">
-                  ${getDenseMomentum(momentumData, analytics, match).map((m) => html`
-                    <div key=${m.step} className="flex-1 flex flex-col items-center h-full justify-center group relative">
-                      <div className="w-full bg-transparent flex items-end justify-center h-1/2">
-                        <div
-                          style=${{ height: `${m.valA}%` }}
-                          className="w-full bg-red-500/80 rounded-t group-hover:bg-red-400 transition-all"
-                        ></div>
-                      </div>
-
-                      <div className="w-full bg-transparent flex items-start justify-center h-1/2">
-                        <div
-                          style=${{ height: `${m.valB}%` }}
-                          className="w-full bg-sky-500/80 rounded-b group-hover:bg-sky-400 transition-all"
-                        ></div>
-                      </div>
-
-                      ${m.event ? html`
-    <div className="absolute top-1/2 -translate-y-1/2 z-20 ${m.event.team === 'A' ? 'bg-red-500' : 'bg-sky-500'} w-2.5 h-2.5 rounded-full shadow-[0_0_8px_rgba(0,0,0,0.8)] border border-white/50"></div>
-  ` : null}
-                    </div>
-                  `)}
-                </div>
-              </div>
-            </div>
+            <${MomentumChart}
+              key=${match.id || 'momentum'}
+              match=${match}
+              analytics=${analytics}
+              colorA=${colorA}
+              colorB=${colorB}
+            />
           `}
 
           <!--  TAB 3: COMMENTARY TIMELINE  -->
@@ -1641,13 +1994,10 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
       </div>
     
-        ${selectedPlayer && html`
-          <${MatchPlayerProfileModal}
-            player=${selectedPlayer}
-            match=${match}
-            onClose=${() => setSelectedPlayer(null)}
-          />
-        `}
+        ${embedded ? null : playerModal}
       </div>
+      <!-- Embedded: rendered outside the sticky panel, whose stacking context would trap it under the site header -->
+      ${embedded ? playerModal : null}
+    <//>
   `;
 }
