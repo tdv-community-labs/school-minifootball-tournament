@@ -63,16 +63,16 @@ html.light {
   --border-strong: rgba(11, 13, 16, 0.16);
 
   --text-primary: #0B0D10;
-  --text-secondary: #4B5563;
-  --text-muted: #6B7280;
+  --text-secondary: #374151;
+  --text-muted: #525D6D;
 
-  --accent: #16A34A;
-  --accent-bright: #22C55E;
-  --accent-soft: rgba(22, 163, 74, 0.12);
+  --accent: #15803D;
+  --accent-bright: #16A34A;
+  --accent-soft: rgba(21, 128, 61, 0.12);
   --accent-ink: #FFFFFF;
 
-  --gold: #D97706;
-  --gold-soft: rgba(217, 119, 6, 0.12);
+  --gold: #B45309;
+  --gold-soft: rgba(180, 83, 9, 0.12);
   --sky: #0284C7;
   --sky-soft: rgba(2, 132, 199, 0.12);
   --crimson: #E11D48;
@@ -401,7 +401,20 @@ button, a, [role="button"] {
 /* Modal backdrop */
 .tdv-modal-backdrop {
   background: rgba(5, 7, 10, 0.72);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
+}
+
+/* Broadcast stinger/intro overlay safety (prevents layout jump if triggered) */
+.pl-stinger-fullscreen,
+.pl-intro-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(9, 13, 22, 0.88);
 }
 
 /* Reduced motion */

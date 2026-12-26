@@ -176,16 +176,16 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
           </div>
 
           <!-- Messages Scroll View -->
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-zinc-50/50 dark:bg-[#0B0E17]/60">
+          <div role="log" aria-live="polite" className="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-zinc-50/50 dark:bg-[#0B0E17]/60">
             ${messages.map((m, idx) => html`
               <div key=${idx} className=${`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className=${`max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-[var(--accent)] text-white rounded-br-sm'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium rounded-br-sm'
                     : 'bg-white dark:bg-[#1A2033] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 rounded-bl-sm whitespace-pre-line'
                 }`}>
                   ${m.role === 'model' && html`
-                    <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
                       TDV AI
                     </div>
                   `}
@@ -217,8 +217,9 @@ export default function PublicAiChatbot({ activeYear = '2022-2023', activeDivisi
             />
             <button
               type="submit"
+              aria-label=${lang === 'en' ? 'Send message' : 'Mesajı göndər'}
               disabled=${isLoading || !query.trim()}
-              className="w-9 h-9 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent)] text-white flex items-center justify-center text-xs disabled:opacity-40 cursor-pointer pressable shrink-0"
+              className="w-10 h-10 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-ink)] flex items-center justify-center text-xs disabled:opacity-40 cursor-pointer pressable shrink-0"
             >
               <i className="fas fa-paper-plane"></i>
             </button>

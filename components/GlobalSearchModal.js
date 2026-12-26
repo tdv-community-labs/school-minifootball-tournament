@@ -122,6 +122,9 @@ export default function GlobalSearchModal({
 
   return html`
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label=${lang === 'az' ? 'Qlobal axtarış' : 'Global search'}
       className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-10 sm:pt-16"
       onClick=${(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -130,17 +133,18 @@ export default function GlobalSearchModal({
       <div className="view-transition-enter bg-white dark:bg-[#11131B] rounded-2xl max-w-2xl w-full shadow-2xl border border-zinc-200 dark:border-white/[0.12] overflow-hidden flex flex-col max-h-[84vh]">
         <!-- Search Input Bar -->
         <div className="p-4 border-b border-zinc-200 dark:border-white/[0.08] flex items-center gap-3 bg-zinc-50 dark:bg-[#0B0D13]">
-          <${IconSearch} className="w-5 h-5 text-[var(--accent)] dark:text-[var(--accent)] shrink-0" />
+          <${IconSearch} className="w-5 h-5 text-[var(--accent)] shrink-0" />
           <input
             ref=${inputRef}
             type="text"
             value=${query}
             onChange=${(e) => setQuery(e.target.value)}
             onKeyDown=${handleEnterSelect}
+            aria-label=${lang === 'az' ? 'Sinif, oyunçu və ya matç axtarın' : 'Search class, player, or match'}
             placeholder=${lang === 'az'
               ? 'Sinif, oyunçu və ya matç axtarın... (Məs: 11A, 10F, Taleh)'
               : 'Search class, player, or match... (e.g. 11A, 10F, Taleh)'}
-            className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded"
           />
           ${loading && html`
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-[var(--border-hairline)] border-t-transparent shrink-0"></div>
@@ -158,7 +162,8 @@ export default function GlobalSearchModal({
           <button
             type="button"
             onClick=${onClose}
-            className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400 bg-zinc-200/80 dark:bg-white/[0.07] hover:bg-zinc-300 dark:hover:bg-white/[0.14] px-2 py-1 rounded-md cursor-pointer"
+            aria-label=${lang === 'az' ? 'Axtarışı bağla' : 'Close search'}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[11px] font-bold uppercase text-zinc-600 dark:text-zinc-300 bg-zinc-200/80 dark:bg-white/[0.07] hover:bg-zinc-300 dark:hover:bg-white/[0.14] px-2.5 py-1 rounded-md cursor-pointer"
           >
             ESC
           </button>

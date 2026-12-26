@@ -76,7 +76,8 @@ export default function Dashboard({
 
   const scrollTicker = (dir) => {
     if (!tickerRef.current) return;
-    tickerRef.current.scrollBy({ left: dir * 320, behavior: 'smooth' });
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    tickerRef.current.scrollBy({ left: dir * 320, behavior: reduce ? 'instant' : 'smooth' });
   };
 
   useEffect(() => {

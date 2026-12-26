@@ -275,6 +275,8 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
               <button
                 onClick=${() => setIsFavorite(!isFavorite)}
+                aria-label=${isFavorite ? 'Seçilmişlərdən çıxar' : 'Seçilmişlərə əlavə et'}
+                aria-pressed=${isFavorite}
                 className=${`p-2 sm:px-2.5 sm:py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 border cursor-pointer ${
                   isFavorite 
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-300' 
@@ -286,6 +288,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
 
               <button
                 onClick=${onClose}
+                aria-label="Matç analitikasını bağla"
                 className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer"
               >
                 <i className="fas fa-times text-sm"></i>
@@ -746,25 +749,22 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
                 <!-- Filter Pills -->
                 <div className="flex items-center gap-1.5 flex-wrap">
                   ${[
-                    { id: 'all', label: `Hamısı (${allShots.length})`, color: 'bg-[var(--bg-elevated)] text-white' },
-                    { id: 'goal', label: `⚽ Qollar (${goalCount})`, color: 'bg-emerald-600 text-white' },
-                    { id: 'saved', label: `🧤 Seyvlər (${saveCount})`, color: 'bg-sky-600 text-white' },
+                    { id: 'all', label: `Hamısı (${allShots.length})`, color: 'bg-slate-700 text-white' },
+                    { id: 'goal', label: `⚽ Qollar (${goalCount})`, color: 'bg-emerald-700 text-white' },
+                    { id: 'saved', label: `🧤 Seyvlər (${saveCount})`, color: 'bg-sky-700 text-white' },
                     { id: 'teamA', label: `🔴 ${match.teamA} (${shotsACount})`, color: 'bg-red-700 text-white' },
                     { id: 'teamB', label: `🔵 ${match.teamB} (${shotsBCount})`, color: 'bg-sky-700 text-white' }
                   ].map(f => html`
                     <button
+                      type="button"
                       key=${f.id}
+                      aria-pressed=${shotFilter === f.id}
                       onClick=${() => { setShotFilter(f.id); setSelectedShotIndex(0); }}
                       className=${`px-2.5 py-1 rounded-[8px] text-[11px] font-black transition cursor-pointer ${
                         shotFilter === f.id
                           ? `${f.color} shadow-md ring-2 ring-emerald-400/50`
-                          : 'bg-slate-800 text-slate-400 hover:text-white'
+                          : 'bg-slate-800 text-slate-300 hover:text-white'
                       }`}
-
-                        <!-- ================================================================= -->
-            <!-- TAB 1: ZƏRBƏLƏR & BİRLƏŞDİRİLMİŞ 3D QAPI POV STADİONU -->
-          <!-- ================================================================= -->
-          
                     >
                       ${f.label}
                     </button>
@@ -1565,7 +1565,7 @@ export default function MatchAnalyticsModal({ match, isOpen = true, onClose, all
       </div>
     
         ${selectedPlayer && html`
-          <MatchPlayerProfileModal
+          <${MatchPlayerProfileModal}
             player=${selectedPlayer}
             match=${match}
             onClose=${() => setSelectedPlayer(null)}
