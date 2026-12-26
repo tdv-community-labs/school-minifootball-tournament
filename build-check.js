@@ -56,7 +56,7 @@ console.log('\n--- 3. Design Token Verification ---');
 const stylesCss = fs.readFileSync('styles.css', 'utf8');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 
-const expectedCssTokens = ['--color-zinc-950', '--color-zinc-900', '--color-zinc-800', '--color-zinc-50', '--color-zinc-200'];
+const expectedCssTokens = ['--bg-canvas', '--bg-surface', '--bg-elevated', '--text-primary', '--accent', '--brand-purple'];
 for (const token of expectedCssTokens) {
   if (stylesCss.includes(token)) {
     console.log(`  ✓ styles.css contains ${token}`);
@@ -66,10 +66,10 @@ for (const token of expectedCssTokens) {
   }
 }
 
-if (indexHtml.includes('zinc-950') && indexHtml.includes('emerald')) {
-  console.log('  ✓ index.html configured with zinc-950 dark base and emerald accents');
+if (indexHtml.includes('styles.css') && indexHtml.includes('manifest.json') && indexHtml.includes('Content-Security-Policy')) {
+  console.log('  ✓ index.html configured with v2 stylesheet, manifest, and CSP');
 } else {
-  console.error('  ✗ index.html missing zinc-950 or emerald config');
+  console.error('  ✗ index.html missing styles.css, manifest.json, or CSP');
   failed = true;
 }
 
