@@ -185,16 +185,59 @@
     })();
   </script>
 
+  <!-- App loading splash (replaced when React mounts) -->
+  <style>
+    .app-splash {
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 100dvh; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; background: var(--bg-canvas); color: var(--text-primary);
+    }
+    .app-splash-mark { position: relative; width: clamp(88px, 7vw, 104px); aspect-ratio: 1; }
+    .app-splash-mark::before {
+      content: ''; position: absolute; z-index: -1; left: 50%; top: 50%;
+      width: 460px; height: 460px; transform: translate(-50%, -50%); pointer-events: none;
+      background:
+        radial-gradient(closest-side, rgba(34,197,94,0.20), transparent 60%),
+        radial-gradient(closest-side, rgba(126,34,206,0.26), transparent);
+    }
+    .app-splash-logo {
+      display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: contain;
+      padding: 7px; border-radius: 50%; background: #fff;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.16);
+    }
+    .app-splash-title {
+      margin-top: 24px; font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: clamp(26px, 2.4vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+    }
+    .app-splash-subtitle {
+      margin-top: 6px; font-family: Inter, system-ui, sans-serif;
+      font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--text-secondary);
+    }
+    .app-splash-track {
+      margin-top: 28px; width: clamp(220px, 18vw, 260px); height: 4px;
+      border-radius: 999px; overflow: hidden; background: var(--bg-subtle);
+    }
+    .app-splash-bar {
+      width: 40%; height: 100%; border-radius: inherit; background: #22C55E;
+      animation: bootProgress 900ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+    }
+    @keyframes bootProgress { from { transform: translateX(0); } to { transform: translateX(150%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .app-splash-bar { animation: none; }
+    }
+  </style>
   <div id="root" data-booting="1" class="min-h-[100dvh] flex flex-col">
-    <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg-canvas);color:var(--text-primary)">
-      <img src="assets/tdv-logo.png" alt="TDV Football" style="width:40px;height:40px;object-fit:contain;border-radius:999px;border:1px solid var(--border-hairline);background:#fff;padding:3px" />
-      <div style="font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:-0.01em">TDV BTL Football</div>
-      <div style="width:120px;height:2px;background:var(--bg-subtle);border-radius:999px;overflow:hidden">
-        <div style="width:40%;height:100%;background:#22C55E;animation:bootProgress 900ms cubic-bezier(0.23,1,0.32,1) infinite alternate"></div>
+    <div class="app-splash" role="status">
+      <div class="app-splash-mark">
+        <img class="app-splash-logo" src="assets/tdv-logo.png" alt="" width="104" height="104" />
       </div>
+      <div class="app-splash-title">TDV BTL Football</div>
+      <div class="app-splash-subtitle">Məktəb Minifutbol Turniri</div>
+      <div class="app-splash-track" aria-hidden="true"><div class="app-splash-bar"></div></div>
     </div>
   </div>
-  <style>@keyframes bootProgress{from{transform:translateX(-10%)}to{transform:translateX(160%)}}</style>
 
   <!-- Module Bootstrap -->
   <script type="module">
