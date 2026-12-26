@@ -107,6 +107,8 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedPlayerProfile, setSelectedPlayerProfile] = useState(null);
   const [selectedTeamProfile, setSelectedTeamProfile] = useState(null);
+  // True while Matches shows its desktop split view, which needs a wider workspace
+  const [isMatchSplitOpen, setIsMatchSplitOpen] = useState(false);
 
   const [lang, setLang] = useState(() => localStorage.getItem('btl_language') || 'en');
   const [theme, setTheme] = useState(() => localStorage.getItem('btl_theme') || localStorage.getItem('tdv_theme') || 'dark');
@@ -289,7 +291,7 @@ export default function App() {
       case 'playoffs':
         return html`<${Standings} initialViewMode="bracket" activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} onOpenTeamProfile=${(cls) => setSelectedTeamProfile(cls)} />`;
       case 'matches':
-        return html`<${Matches} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
+        return html`<${Matches} onSplitChange=${setIsMatchSplitOpen} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
       case 'players':
         return html`<${Players} activeDivision=${activeDivision} activeYear=${activeYear} lang=${lang} t=${curT} onOpenPlayerProfile=${(name) => setSelectedPlayerProfile(name)} />`;
       case 'admin':
@@ -561,7 +563,11 @@ export default function App() {
       </header>
 
       <!-- Main Workspace -->
-      <main className="flex-1 min-w-0 max-w-[1200px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 lg:pb-10">
+      <!-- Inline max-width: the Tailwind CDN generates new classes late, which would skip the first transition -->
+      <main
+        className="flex-1 min-w-0 w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 lg:pb-10 transition-[max-width] duration-300 ease-out motion-reduce:transition-none"
+        style=${{ maxWidth: isMatchSplitOpen ? '1680px' : '1200px' }}
+      >
         <div
           key=${activeTab}
           className=${tabDirection === 'left' ? 'view-enter-left' : tabDirection === 'right' ? 'view-enter-right' : 'animate-fadeIn'}

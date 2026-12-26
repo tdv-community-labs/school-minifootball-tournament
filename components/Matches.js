@@ -35,7 +35,8 @@ export default function Matches({
   activeYear,
   lang = 'en',
   t = (k) => fallbackT(k, lang),
-  onOpenPlayerProfile
+  onOpenPlayerProfile,
+  onSplitChange
 }) {
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
@@ -49,6 +50,12 @@ export default function Matches({
   const listScrollRef = useRef(null);
   const lastRowRef = useRef(null);
   const wasSplitRef = useRef(false);
+
+  // Let the app shell widen its container; reset when leaving the page
+  useLayoutEffect(() => {
+    onSplitChange?.(isSplit);
+    return () => onSplitChange?.(false);
+  }, [isSplit, onSplitChange]);
 
   // Both panes sit right below the sticky site header, whatever its height
   useEffect(() => {
@@ -219,7 +226,7 @@ export default function Matches({
   };
 
   return html`
-    <div className=${isSplit ? 'grid grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] gap-4 items-stretch' : ''}>
+    <div className=${isSplit ? 'grid grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)] 2xl:grid-cols-[420px_minmax(0,1fr)] gap-4 items-stretch' : ''}>
     <div className="min-w-0">
     <div
       className=${isSplit ? 'sticky flex flex-col gap-3' : 'space-y-4'}
@@ -304,14 +311,14 @@ export default function Matches({
                       type="button"
                       aria-current=${isSelected ? 'true' : undefined}
                       onClick=${(e) => { lastRowRef.current = e.currentTarget; setSelectedMatch(m); }}
-                      className="w-full tdv-row tdv-row-interactive cursor-pointer text-left"
+                      className=${`w-full tdv-row tdv-row-interactive cursor-pointer text-left ${isSplit ? '!px-2.5 !gap-2' : ''}`}
                       style=${isSelected ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)' } : undefined}
                     >
-                      <div className="w-11 shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
+                      <div className=${`${isSplit ? 'w-8' : 'w-11'} shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]`}>
                         ${hasScore ? 'FT' : (m.time || '—')}
                       </div>
 
-                      <div className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+                      <div className=${`flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 ${isSplit ? '' : 'sm:gap-3'}`}>
                         <div className="flex items-center justify-end gap-2 min-w-0">
                           <span className=${`text-[13px] truncate ${aWon ? 'font-bold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]'}`}>
                             ${m.teamA || '—'}
