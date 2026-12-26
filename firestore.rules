@@ -1,11 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
     // Turnir statistikası və oyunları hər kəs oxuya bilər
     match /{document=**} {
       allow read: if true;
-      // Yalnız sistem inzibatçıları və autentifikasiya olunmuş istifadəçilər məlumatları dəyişə/silə bilər
-      allow write: if request.auth != null;
+      // Yalnız Firebase Auth ilə `admin: true` custom claim-i olan inzibatçılar yaza/silə bilər.
+      // QEYD: Bu qaydaları deploy etməzdən əvvəl Firebase Auth və admin custom claim quraşdırın.
+      allow write: if isAdmin();
     }
   }
 }

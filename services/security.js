@@ -228,9 +228,22 @@ export function validateImportJSON(data) {
     throw new Error('Fayl etibarlı JSON obyekti deyil.');
   }
 
-  // Anti-prototype pollution check
-  const jsonStr = JSON.stringify(data);
-  if (jsonStr.includes('__proto__') || jsonStr.includes('prototype') || jsonStr.includes('constructor')) {
+  // Anti-prototype pollution check (inspect actual object keys recursively, not prose values)
+  const DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+  const hasDangerousKey = (val, seen = new WeakSet()) => {
+    if (!val || typeof val !== 'object') return false;
+    if (seen.has(val)) return false;
+    seen.add(val);
+    if (Array.isArray(val)) {
+      return val.some((item) => hasDangerousKey(item, seen));
+    }
+    for (const key of Object.keys(val)) {
+      if (DANGEROUS_KEYS.has(key)) return true;
+      if (hasDangerousKey(val[key], seen)) return true;
+    }
+    return false;
+  };
+  if (hasDangerousKey(data)) {
     throw new Error('Təhlükəsizlik xətası: Zərərli prototip inyeksiyası aşkar edildi.');
   }
 

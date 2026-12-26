@@ -136,25 +136,23 @@ const executeSingleGeminiCall = async (prompt, key, model, systemInstruction) =>
  */
 export const callGeminiWithKeyPool = async (prompt, keyPool = [], options = {}, systemInstruction = ADMIN_SYSTEM_INSTRUCTION) => {
   const {
-    proxyUrl = localStorage.getItem('btl_gemini_proxy_url') || '',
+    proxyUrl = getSafeEnv('GEMINI_PROXY_URL') || localStorage.getItem('btl_gemini_proxy_url') || '',
     model = localStorage.getItem('btl_gemini_model') || DEFAULT_MODEL
   } = options;
 
-  // 1. If Serverless Proxy is configured, use it first
+  // 1. If Serverless Proxy is configured, use it exclusively (do not fall back to browser keys)
   if (proxyUrl && proxyUrl.trim()) {
-    try {
-      const response = await fetch(proxyUrl.trim(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, model, systemInstruction })
-      });
-      if (response.ok) {
-        const data = await response.json();
-        return data.text || data.reply || 'Cavab alındı.';
-      }
-    } catch (e) {
-      console.warn('Proxy xətası, birbaşa açar hovuzuna keçilir:', e);
+    const mode = systemInstruction === PUBLIC_SYSTEM_INSTRUCTION ? 'public' : 'admin';
+    const response = await fetch(proxyUrl.trim(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, model, mode })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || `Gemini proxy xətası (HTTP ${response.status}).`);
     }
+    return data.text || data.reply || 'Cavab alındı.';
   }
 
   // 2. Try keys in the pool sequentially

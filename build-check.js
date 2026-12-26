@@ -6,30 +6,21 @@ console.log('🚀 Starting TDV BTL Minifootball Tournament Build Verification...
 
 let failed = false;
 
-// 1. Check syntax of all JS files
+// 1. Auto-discover and syntax-check all core JS modules
+function listJsFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((name) => name.endsWith('.js'))
+    .sort()
+    .map((name) => path.posix.join(dir, name));
+}
+
 const filesToCheck = [
   'sw.js',
   'app.js',
-  'components/ui.js',
-  'components/UnifiedAuthBarrier.js',
-  'components/Dashboard.js',
-  'components/Standings.js',
-  'components/Matches.js',
-  'components/Players.js',
-  'components/PlayerProfileModal.js',
-  'components/GlobalSearchModal.js',
-  'components/PublicAiChatbot.js',
-  'components/MatchAnalyticsModal.js',
-  'components/AdminDashboard.js',
-  'services/database.js',
-  'services/authService.js',
-  'services/i18n.js',
-  'services/matchAnalyticsData.js',
-  'services/matchUtils.js',
-  'services/ratings.js',
-  'services/security.js',
-  'services/selfHealing.js',
-  'services/tournamentGroups.js'
+  ...listJsFiles('components'),
+  ...listJsFiles('services'),
+  ...listJsFiles('serverless')
 ];
 
 console.log('--- 1. JavaScript Syntax Verification ---');
@@ -102,5 +93,5 @@ if (failed) {
   console.error('\n❌ Build verification FAILED.');
   process.exit(1);
 } else {
-  console.log('\n✅ All 21 JS modules, design tokens, primitives, and types verified successfully! 100% PASS.');
+  console.log(`\n✅ All ${filesToCheck.length} JS modules, design tokens, primitives, and types verified successfully! 100% PASS.`);
 }

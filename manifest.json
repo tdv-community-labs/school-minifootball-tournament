@@ -9,8 +9,9 @@
   "icons": [
     {
       "src": "assets/tdv-logo.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png"
+      "sizes": "300x300",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

@@ -92,6 +92,40 @@ function invalidateCache(key) {
   try { localStorage.removeItem('tdv_cache_' + key); } catch {}
 }
 
+const _inflightCol = new Map();
+
+function invalidateAllTournamentCaches() {
+  _memCache.clear();
+  _inflightCol.clear();
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('tdv_cache_')) keysToRemove.push(k);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch {}
+}
+
+async function loadCollection(name) {
+  const key = 'raw_' + name;
+  const cached = getCached(key);
+  if (cached) return cached;
+  if (_inflightCol.has(key)) return _inflightCol.get(key);
+  const req = getDocs(collection(firestore, name))
+    .then(snap => {
+      const rows = [];
+      snap.forEach(d => rows.push(sanitizeObject(d.data())));
+      setCached(key, rows);
+      return rows;
+    })
+    .finally(() => {
+      _inflightCol.delete(key);
+    });
+  _inflightCol.set(key, req);
+  return req;
+}
+
 // Initialize Firebase if useRealFirebase toggle is true
 
 let firestore = null;
@@ -882,6 +916,7 @@ export const db = {
     }
 
     recalculateData();
+    invalidateAllTournamentCaches();
   },
 
   // Classes CRUD
@@ -903,19 +938,18 @@ export const db = {
     }
 
     let list = [];
+    let fetchedFromFirebase = false;
     if (useRealFirebase && firestore) {
       console.log("Firebase: Fetching classes...");
       try {
-        const querySnapshot = await getDocs(collection(firestore, "classes"));
-        querySnapshot.forEach(docSnap => {
-          list.push(sanitizeObject(docSnap.data()));
-        });
+        list = await loadCollection("classes");
+        fetchedFromFirebase = true;
         console.log(`Firebase: Classes fetched: ${list.length} records. Filtering by year: ${year || 'all'}`);
       } catch (err) {
         console.error("Firebase: getClasses failed with error: ", err);
       }
     }
-    if (list.length === 0) {
+    if (!fetchedFromFirebase) {
       list = JSON.parse(localStorage.getItem('minifootball_classes') || '[]');
     }
 
@@ -937,9 +971,9 @@ export const db = {
 
   addClass: async (cls) => {
     const newClass = {
-      id: cls.id || "c_" + Date.now(),
+      ...cls,
       year: cls.year || "2025-2026",
-      ...cls
+      id: cls.id || ("c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))
     };
     if (useRealFirebase && firestore) {
       try {
@@ -1013,17 +1047,11 @@ export const db = {
     if (useRealFirebase && firestore) {
       console.log(`Firebase: Fetching players, classes, and matches for year: ${year || 'all'}...`);
       try {
-        const [cSnap, pSnap, mSnap] = await Promise.all([
-          getDocs(collection(firestore, "classes")),
-          getDocs(collection(firestore, "players")),
-          getDocs(collection(firestore, "matches"))
+        const [classes, players, matches] = await Promise.all([
+          loadCollection("classes"),
+          loadCollection("players"),
+          loadCollection("matches")
         ]);
-        const classes = [];
-        cSnap.forEach(d => classes.push(sanitizeObject(d.data())));
-        const players = [];
-        pSnap.forEach(d => players.push(sanitizeObject(d.data())));
-        const matches = [];
-        mSnap.forEach(d => matches.push(sanitizeObject(d.data())));
         const baseYears = ["2025-2026", "2024-2025", "2023-2024", "2022-2023", "2021-2022", "2018-2019", "2017-2018"];
         
         // Strip out stale archive records from Firestore to prevent duplication
@@ -1090,14 +1118,14 @@ export const db = {
     const year = player.year || (classInfo ? classInfo.year : "2025-2026");
 
     const newPlayer = {
-      id: player.id || "p_" + Date.now(),
       goals: 0,
       assists: 0,
       matchesPlayed: 0,
       overallRating: 6.0,
+      ...player,
       division,
       year,
-      ...player
+      id: player.id || ("p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))
     };
     if (useRealFirebase && firestore) {
 
@@ -1111,6 +1139,7 @@ export const db = {
     players.push(newPlayer);
     localStorage.setItem('minifootball_players', JSON.stringify(players));
     recalculateData();
+    invalidateAllTournamentCaches();
     return newPlayer;
   },
 
@@ -1133,6 +1162,7 @@ export const db = {
     players = players.map(p => p.id === fullPlayer.id ? fullPlayer : p);
     localStorage.setItem('minifootball_players', JSON.stringify(players));
     recalculateData();
+    invalidateAllTournamentCaches();
     return fullPlayer;
   },
 
@@ -1160,6 +1190,7 @@ export const db = {
     });
     localStorage.setItem('minifootball_matches', JSON.stringify(matches));
     recalculateData();
+    invalidateAllTournamentCaches();
   },
 
   // Matches CRUD
@@ -1176,19 +1207,18 @@ export const db = {
     }
 
     let list = [];
+    let fetchedFromFirebase = false;
     if (useRealFirebase && firestore) {
       console.log("Firebase: Fetching matches...");
       try {
-        const querySnapshot = await getDocs(collection(firestore, "matches"));
-        querySnapshot.forEach(docSnap => {
-          list.push(sanitizeObject(docSnap.data()));
-        });
+        list = await loadCollection("matches");
+        fetchedFromFirebase = true;
         console.log(`Firebase: Matches fetched: ${list.length} records. Filtering by year: ${year || 'all'}`);
       } catch (err) {
         console.error("Firebase: getMatches failed with error: ", err);
       }
     }
-    if (list.length === 0) {
+    if (!fetchedFromFirebase) {
       list = JSON.parse(localStorage.getItem('minifootball_matches') || '[]');
     }
 
@@ -1212,11 +1242,11 @@ export const db = {
     const year = match.year || (classInfo ? classInfo.year : "2025-2026");
 
     const newMatch = {
-      id: match.id || "m_" + Date.now(),
       playerStats: [],
+      ...match,
       division,
       year,
-      ...match
+      id: match.id || ("m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))
     };
 
     if (useRealFirebase && firestore) {
@@ -1230,6 +1260,7 @@ export const db = {
     matches.push(newMatch);
     localStorage.setItem('minifootball_matches', JSON.stringify(matches));
     recalculateData();
+    invalidateAllTournamentCaches();
     return newMatch;
   },
 
@@ -1252,6 +1283,7 @@ export const db = {
     matches = matches.map(m => m.id === fullMatch.id ? fullMatch : m);
     localStorage.setItem('minifootball_matches', JSON.stringify(matches));
     recalculateData();
+    invalidateAllTournamentCaches();
     return fullMatch;
   },
 
@@ -1267,6 +1299,7 @@ export const db = {
     matches = matches.filter(m => m.id !== id);
     localStorage.setItem('minifootball_matches', JSON.stringify(matches));
     recalculateData();
+    invalidateAllTournamentCaches();
   },
 
   // Standings Read (Divided by active division & year)
@@ -1274,17 +1307,11 @@ export const db = {
     if (useRealFirebase && firestore) {
       console.log(`Firebase: Fetching standings for division: ${division}, year: ${year}...`);
       try {
-        const [cSnap, pSnap, mSnap] = await Promise.all([
-          getDocs(collection(firestore, "classes")),
-          getDocs(collection(firestore, "players")),
-          getDocs(collection(firestore, "matches"))
+        const [classes, players, matches] = await Promise.all([
+          loadCollection("classes"),
+          loadCollection("players"),
+          loadCollection("matches")
         ]);
-        const classes = [];
-        cSnap.forEach(d => classes.push(sanitizeObject(d.data())));
-        const players = [];
-        pSnap.forEach(d => players.push(sanitizeObject(d.data())));
-        const matches = [];
-        mSnap.forEach(d => matches.push(sanitizeObject(d.data())));
         const baseYears = ["2025-2026", "2024-2025", "2023-2024", "2022-2023", "2021-2022", "2018-2019", "2017-2018"];
         
         // Strip out stale archive records from Firestore to prevent duplication
@@ -1347,17 +1374,21 @@ export const db = {
           getDocs(collection(firestore, "players")),
           getDocs(collection(firestore, "matches"))
         ]);
-        cSnap.forEach(d => deleteDoc(doc(firestore, "classes", d.id)));
-        pSnap.forEach(d => deleteDoc(doc(firestore, "players", d.id)));
-        mSnap.forEach(d => deleteDoc(doc(firestore, "matches", d.id)));
+        const deletions = [];
+        cSnap.forEach(d => deletions.push(deleteDoc(doc(firestore, "classes", d.id))));
+        pSnap.forEach(d => deletions.push(deleteDoc(doc(firestore, "players", d.id))));
+        mSnap.forEach(d => deletions.push(deleteDoc(doc(firestore, "matches", d.id))));
+        await Promise.all(deletions);
       } catch (e) {
         console.error("Firebase resetDatabase failed:", e);
+        throw e;
       }
     }
     localStorage.setItem('minifootball_classes', JSON.stringify(initialClasses));
     localStorage.setItem('minifootball_players', JSON.stringify(initialPlayers));
     localStorage.setItem('minifootball_matches', JSON.stringify(initialMatches));
     recalculateData();
+    invalidateAllTournamentCaches();
   },
 
   importData: async (data) => {
@@ -1390,8 +1421,8 @@ export const db = {
       for (let c of data.classes) {
         if (!classes.some(existing => existing.name === c.name && existing.year === c.year)) {
           const newClass = {
-            id: c.id || "c_" + Math.random().toString(36).substr(2, 9),
-            ...c
+            ...c,
+            id: c.id || ("c_" + Math.random().toString(36).slice(2, 11))
           };
           classes.push(newClass);
           if (useRealFirebase && firestore) {
@@ -1408,12 +1439,12 @@ export const db = {
       for (let p of data.players) {
         if (!players.some(existing => existing.name === p.name && existing.class === p.class && existing.year === p.year)) {
           const newPlayer = {
-            id: p.id || "p_" + Math.random().toString(36).substr(2, 9),
             goals: p.goals || 0,
             assists: p.assists || 0,
             matchesPlayed: p.matchesPlayed || 0,
             overallRating: p.overallRating || 6.0,
-            ...p
+            ...p,
+            id: p.id || ("p_" + Math.random().toString(36).slice(2, 11))
           };
           players.push(newPlayer);
           if (useRealFirebase && firestore) {
@@ -1430,8 +1461,8 @@ export const db = {
       for (let m of data.matches) {
         if (!matches.some(existing => existing.teamA === m.teamA && existing.teamB === m.teamB && existing.year === m.year && existing.date === m.date)) {
           const newMatch = {
-            id: m.id || "m_" + Math.random().toString(36).substr(2, 9),
-            ...m
+            ...m,
+            id: m.id || ("m_" + Math.random().toString(36).slice(2, 11))
           };
           matches.push(newMatch);
           if (useRealFirebase && firestore) {
@@ -1443,6 +1474,7 @@ export const db = {
     }
 
     recalculateData();
+    invalidateAllTournamentCaches();
   },
 
   // Get Unified Player Profile across all seasons
